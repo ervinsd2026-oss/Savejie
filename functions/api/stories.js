@@ -5,7 +5,7 @@ function json(data, status = 200) {
 }
 
 async function cleanExpired(env) {
-  const expired = await env.DB.prepare("SELECT id,media_key FROM stories WHERE expires_at <= ?").bind(user.id,new Date().toISOString()).all();
+  const expired = await env.DB.prepare("SELECT id,media_key FROM stories WHERE expires_at <= ?").bind(new Date().toISOString()).all();
   for (const story of expired.results || []) {
     if (env.MEDIA && story.media_key) await env.MEDIA.delete(story.media_key);
     await env.DB.prepare("DELETE FROM stories WHERE id=? AND expires_at <= ?").bind(story.id,new Date().toISOString()).run();
@@ -23,7 +23,7 @@ export async function onRequest({ request, env }) {
   if (request.method === "GET") {
     const rows = await env.DB.prepare(
       "SELECT s.id,s.user_id,s.media_key,s.media_type,s.expires_at,s.created_at,u.username,u.display_name,u.avatar_url,(SELECT COUNT(*) FROM story_likes l WHERE l.story_id=s.id) AS likes,(SELECT COUNT(*) FROM story_likes l WHERE l.story_id=s.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM story_comments c WHERE c.story_id=s.id) AS comments FROM stories s JOIN users u ON u.id=s.user_id WHERE s.expires_at > ? ORDER BY s.created_at DESC LIMIT 100"
-    ).bind(new Date().toISOString()).all();
+    ).bind(user.id,new Date().toISOString()).all();
     const stories = await Promise.all((rows.results || []).map(async s => {
       const object = await env.MEDIA.head(s.media_key);
       return { ...s, title: object?.customMetadata?.title || "", description: object?.customMetadata?.description || "", liked:!!s.liked, media_url: "/api/story-media/" + s.id };
