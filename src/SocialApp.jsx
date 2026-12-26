@@ -264,7 +264,7 @@ export default function SocialApp({ user: initialUser }) {
   const safeEnd=Math.max(safeStart,Math.min(current.length,saved.end));
   const rawIndexForVisibleOffset=(raw,offset)=>{
    let visible=0,index=0;
-   const pattern=/\\[\\[sj:[a-z0-9_-]+\\]\\]/gi;
+   const pattern=/\[\[sj:[a-z0-9_-]+\]\]/gi;
    while(index<raw.length){
     pattern.lastIndex=index;
     const match=pattern.exec(raw);
@@ -286,7 +286,7 @@ export default function SocialApp({ user: initialUser }) {
    next=messageDraft.slice(0,rawStart)+sticker+messageDraft.slice(rawStart);
   }else{
    const after=current.slice(safeEnd);
-   const inserted=key+(/^[\\s]/.test(after)?'':' ');
+   const inserted=key+(/^\s/.test(after)?'':' ');
    const rawInserted=messageDraft.slice(0,rawStart)+inserted+messageDraft.slice(rawEnd);
    next=rawInserted;
    caret=safeStart+inserted.length;
