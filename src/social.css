@@ -383,3 +383,21 @@
 .sj-reaction-chip.animated:first-child{animation-delay:.2s}
 .sj-demo-reactions .sj-demo-3d{transform-style:preserve-3d;animation:sjReaction3D 2.2s ease-in-out infinite}
 @keyframes sjReaction3D{0%,100%{transform:perspective(500px) rotateY(-12deg) rotateX(7deg) translateY(0) scale(1);filter:drop-shadow(0 4px 3px #0008)}50%{transform:perspective(500px) rotateY(18deg) rotateX(-8deg) translateY(-7px) scale(1.16);filter:drop-shadow(0 10px 6px #0009)}}
+
+/* Premium 3D reaction library */
+.sj-reaction-picker-wrap{position:relative}
+.sj-reaction-library{position:absolute;z-index:60;right:0;bottom:calc(100% + 10px);width:min(390px,calc(100vw - 42px));max-height:420px;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;padding:13px;border:1px solid #80613d;border-radius:17px;background:linear-gradient(145deg,#282225,#171619 78%);box-shadow:0 22px 60px #000d,inset 0 1px #ffffff12;color:#f8eee3}
+.sj-reaction-library-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.sj-reaction-library-head b{font-size:12px}.sj-reaction-library-head span{font-size:8px;font-weight:900;letter-spacing:1px;color:#edc47f}
+.sj-reaction-library-tabs{display:flex;gap:5px;overflow-x:auto;padding:2px 0 5px}.sj-reaction-library-tabs button{flex:none;width:34px;height:32px;border:1px solid #51433b;border-radius:9px;background:#302a2b;font-size:17px;cursor:pointer}.sj-reaction-library-tabs button.active{border-color:#e4b66e;background:linear-gradient(145deg,#62452a,#30231d);box-shadow:0 0 0 2px #e6b45a22}
+.sj-reaction-library-label{font-size:8px;font-weight:900;letter-spacing:1.5px;color:#c6a77e}
+.sj-reaction-library-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;overflow:auto;overscroll-behavior:contain;padding:3px 3px 8px;min-height:110px}
+.sj-reaction-library-grid button{display:grid;place-items:center;aspect-ratio:1;border:1px solid #51443c;border-radius:12px;background:radial-gradient(circle at 35% 25%,#55433b,#292326 70%);cursor:pointer;transition:transform .18s,border-color .18s,filter .18s}
+.sj-reaction-library-grid button:hover{transform:translateY(-3px) scale(1.05);border-color:#e4b66e;filter:brightness(1.2)}
+.sj-3d-reaction{perspective:500px}.sj-3d-reaction span{font-size:29px;line-height:1;filter:drop-shadow(0 4px 2px #000b) drop-shadow(0 0 7px #f4c77e44);transform:rotateX(9deg) rotateY(-12deg);text-shadow:1px 2px 0 #ffffff35,2px 4px 0 #0005;animation:sjStickerFloat 3s ease-in-out infinite}
+.sj-reaction-library-grid button:nth-child(3n) span{animation-delay:.7s}.sj-reaction-library-grid button:nth-child(4n) span{animation-delay:1.2s}
+.sj-3d-flag{width:37px;height:27px;object-fit:cover;border-radius:5px;box-shadow:0 4px 7px #000b,0 0 0 1px #ffffff30;transform:perspective(120px) rotateY(-10deg);animation:sjFlagWave 2.8s ease-in-out infinite}
+.sj-reaction-library-foot{font-size:8px;color:#958984;text-align:center;padding-top:7px;border-top:1px solid #ffffff12}
+.sj-reaction-flag{width:20px;height:14px;object-fit:cover;border-radius:3px;box-shadow:0 2px 4px #0008;vertical-align:middle}
+@keyframes sjStickerFloat{0%,100%{transform:translateY(0) rotateX(9deg) rotateY(-12deg) scale(1)}50%{transform:translateY(-3px) rotateX(-7deg) rotateY(13deg) scale(1.09)}}
+@keyframes sjFlagWave{0%,100%{transform:perspective(120px) rotateY(-10deg) skewY(0)}50%{transform:perspective(120px) rotateY(12deg) skewY(-2deg)}}
+@media(max-width:700px){.sj-reaction-library{right:auto;left:0;width:min(350px,calc(100vw - 36px));max-height:55vh}.sj-reaction-library-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
