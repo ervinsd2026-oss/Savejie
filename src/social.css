@@ -423,3 +423,6 @@
 .sj-demo-reactions .sj-reaction-art{width:42px;height:42px;max-width:42px;max-height:42px;object-fit:contain;filter:drop-shadow(0 5px 5px #0009);animation:sjRealStickerFloat 3s ease-in-out infinite}
 .sj-demo-reactions-expanded .sj-reaction-art{width:40px;height:40px;max-width:40px;max-height:40px}
 .sj-demo-reactions .sj-reaction-art:nth-child(2n){animation-delay:.7s}
+
+/* Inline 3D stickers inside posts and comment text */
+.sj-inline-sticker{display:inline-block;width:34px;height:34px;max-width:34px;max-height:34px;object-fit:contain;vertical-align:middle;margin:0 2px;filter:drop-shadow(0 3px 4px #0008);}
