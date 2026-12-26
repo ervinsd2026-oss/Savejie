@@ -80,3 +80,25 @@
  .sj-interest-options{grid-template-columns:repeat(2,minmax(0,1fr));max-height:160px}
  .sj-interest-options button{padding:7px 6px;font-size:9px}
 }
+
+/* 24-hour photo/video moments in the home composer */
+.sj-stories{margin:0 0 17px;padding:15px 16px;border:1px solid #3a3438;border-radius:17px;background:linear-gradient(145deg,#252326,#19191d)}
+.sj-stories-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sj-stories-heading b{font-size:14px;color:#f5eee6}
+.sj-stories-heading small,.sj-stories-empty{font-size:10px;color:#aaa}
+.sj-stories-row{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:thin}
+.sj-story-card{position:relative;display:block;flex:0 0 92px;height:126px;overflow:hidden;border:1px solid #65472d;border-radius:13px;background:#282326;color:#fff;text-decoration:none}
+.sj-story-card img,.sj-story-card video{width:100%;height:100%;object-fit:cover}
+.sj-story-card:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#000b)}
+.sj-story-card span{position:absolute;z-index:1;left:7px;right:5px;bottom:7px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sj-stories-empty{padding:10px 0}
+.sj-compose-field{flex:1;min-width:0;display:grid;gap:9px}
+.sj-compose-field textarea{width:100%;min-height:75px;resize:vertical;border:1px solid #3b3b40;border-radius:13px;background:#252528;color:white;padding:13px;outline:none;font:13px inherit}
+.sj-attach-button{justify-self:start;display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #62472d;border-radius:9px;background:#30261f;color:#ffc16a;font-size:11px}
+.sj-story-upload-preview{display:flex;align-items:center;gap:11px;margin:12px 0 0 57px;padding:9px;border:1px solid #4a3b30;border-radius:12px;background:#211e1d;min-width:0}
+.sj-story-upload-preview img,.sj-story-upload-preview video{width:76px;height:76px;object-fit:cover;border-radius:8px;background:#111}
+.sj-story-upload-preview>div{display:grid;gap:5px;min-width:0;flex:1}
+.sj-story-upload-preview b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sj-story-upload-preview small{font-size:10px;color:#d4a65f}
+.sj-story-upload-preview>button{border:0;background:none;color:#aaa;padding:6px}
+@media(max-width:700px){.sj-stories{padding:12px}.sj-story-card{flex-basis:82px;height:112px}.sj-stories-heading{align-items:flex-start;flex-direction:column;gap:4px}.sj-story-upload-preview{margin-left:0}.sj-story-upload-preview img,.sj-story-upload-preview video{width:64px;height:64px}.sj-compose-field textarea{min-height:68px}}
