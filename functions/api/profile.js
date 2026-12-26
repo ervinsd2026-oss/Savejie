@@ -3,25 +3,33 @@ import { currentUser } from "./_auth.js";
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 }
+const cleanInterests = value => Array.isArray(value) ? [...new Set(value.map(x => String(x).trim()).filter(Boolean))].slice(0, 20) : [];
 
 export async function onRequest({ request, env }) {
   if (!env.DB) return json({ error: "Datubāze nav pieslēgta." }, 503);
-  const user = await currentUser(request, env);
-  if (!user) return json({ error: "Lai turpinātu, pieslēdzies savam kontam." }, 401);
+  const sessionUser = await currentUser(request, env);
+  if (!sessionUser) return json({ error: "Lai turpinātu, pieslēdzies savam kontam." }, 401);
 
-  if (request.method === "GET") return json({ user });
+  if (request.method === "GET") {
+    const user = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests FROM users WHERE id=?").bind(sessionUser.id).first();
+    let interests = [];
+    try { interests = JSON.parse(user.interests || "[]"); } catch {}
+    return json({ user: { ...user, interests } });
+  }
 
   if (request.method === "PUT") {
     let body;
     try { body = await request.json(); } catch { return json({ error: "Nepareizi ievadīti dati." }, 400); }
-    const displayName = String(body.displayName ?? user.display_name).trim();
-    const bio = String(body.bio ?? user.bio ?? "").trim();
-    const avatarUrl = String(body.avatarUrl ?? user.avatar_url ?? "").trim();
-    if (displayName.length < 2 || displayName.length > 48) return json({ error: "Vārdam jābūt 2–48 rakstzīmes garam." }, 400);
-    if (bio.length > 240) return json({ error: "Apraksts nedrīkst pārsniegt 240 rakstzīmes." }, 400);
-    if (avatarUrl && (!/^https:\/\//i.test(avatarUrl) || avatarUrl.length > 1000)) return json({ error: "Profila attēla adrese nav derīga." }, 400);
-    await env.DB.prepare("UPDATE users SET display_name=?, bio=?, avatar_url=? WHERE id=?").bind(displayName, bio, avatarUrl || null, user.id).run();
-    const updated = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio FROM users WHERE id=?").bind(user.id).first();
+    const displayName = String(body.displayName ?? sessionUser.display_name).trim();
+    const bio = String(body.bio ?? sessionUser.bio ?? "").trim();
+    const avatarUrl = String(body.avatarUrl ?? sessionUser.avatar_url ?? "").trim();
+    const interests = cleanInterests(body.interests);
+    if (displayName.length < 2 || displayName.length > 48) return json({ error: "Vārdam un uzvārdam jābūt 2–48 rakstzīmes garam." }, 400);
+    if (bio.length > 500) return json({ error: "Apraksts nedrīkst pārsniegt 500 rakstzīmes." }, 400);
+    if (avatarUrl && (!(/^(https:\/\/|\/api\/avatar\/)/i.test(avatarUrl)) || avatarUrl.length > 1000)) return json({ error: "Profila attēla adrese nav derīga." }, 400);
+    await env.DB.prepare("UPDATE users SET display_name=?, bio=?, avatar_url=?, interests=? WHERE id=?").bind(displayName, bio, avatarUrl || null, JSON.stringify(interests), sessionUser.id).run();
+    const updated = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests FROM users WHERE id=?").bind(sessionUser.id).first();
+    try { updated.interests = JSON.parse(updated.interests || "[]"); } catch { updated.interests = []; }
     return json({ user: updated });
   }
   return json({ error: "Nepareiza pieprasījuma metode." }, 405);
