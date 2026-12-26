@@ -263,11 +263,11 @@ export default function SocialApp({ user: initialUser }) {
  const insertComposerReaction=(name,key,draft,commit)=>{
   const current=visibleDraft(draft),saved=composerCaretRefs.current[name]||{start:current.length,end:current.length};
   const start=Math.max(0,Math.min(current.length,saved.start)),end=Math.max(start,Math.min(current.length,saved.end));
-  const rawOffset=offset=>{let raw=0,visible=0;const pattern=/\\[\\[sj:[a-z0-9_-]+\\]\\]/gi;while(raw<draft.length){pattern.lastIndex=raw;const match=pattern.exec(draft),stop=match?match.index:draft.length,step=Math.min(stop-raw,Math.max(0,offset-visible));raw+=step;visible+=step;if(visible>=offset)return raw;if(!match)break;raw=pattern.lastIndex}return draft.length};
-  const rawStart=rawOffset(start),rawEnd=rawOffset(end),isSticker=!!PREMIUM_REACTION_MAP[key]||/^flag-[A-Z]{2}$/.test(key);
+  const rawOffset=offset=>{let raw=0,visible=0;const pattern=/\[\[sj:[a-z0-9_-]+\]\]/gi;while(raw<draft.length){pattern.lastIndex=raw;const match=pattern.exec(draft),stop=match?match.index:draft.length,step=Math.min(stop-raw,Math.max(0,offset-visible));raw+=step;visible+=step;if(visible>=offset)return raw;if(!match)break;raw=pattern.lastIndex}return draft.length};
+  const rawStart=rawOffset(start),rawEnd=rawOffset(end),isSticker=!!PREMIUM_REACTION_MAP[key];
   let next,caret=start;
   if(isSticker)next=draft.slice(0,rawStart)+'[[sj:'+key+']]'+draft.slice(rawStart);
-  else{const after=current.slice(end),inserted=key+(/^\\s/.test(after)?'':' ');next=draft.slice(0,rawStart)+inserted+draft.slice(rawEnd);caret=start+inserted.length}
+  else{const after=current.slice(end),value=/^flag-([A-Z]{2})$/.test(key)?flagEmoji(key.slice(5)):key,inserted=value+(/^\s/.test(after)?'':' ');next=draft.slice(0,rawStart)+inserted+draft.slice(rawEnd);caret=start+inserted.length}
   composerCaretRefs.current[name]={start:caret,end:caret};commit(next);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const field=composerInputRefs.current[name];if(field){field.focus();field.setSelectionRange(caret,caret);saveComposerCaret(name,field)}}));
  }
@@ -293,7 +293,7 @@ export default function SocialApp({ user: initialUser }) {
   };
   const rawStart=rawIndexForVisibleOffset(messageDraft,safeStart);
   const rawEnd=rawIndexForVisibleOffset(messageDraft,safeEnd);
-  const token=!!PREMIUM_REACTION_MAP[key]||/^flag-[A-Z]{2}$/.test(key);
+  const token=!!PREMIUM_REACTION_MAP[key];
   let next,caret=safeStart;
   if(token){
    const sticker='[[sj:'+key+']]';
