@@ -1,4 +1,4 @@
-import { currentUser } from "../../_auth.js";
+import { currentUser } from "../_auth.js";
 
 export async function onRequest({ request, env, params }) {
   const user = await currentUser(request, env);
