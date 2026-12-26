@@ -370,3 +370,9 @@
 .sj-storage-track{height:8px;overflow:hidden;border-radius:10px;background:#40383a}
 .sj-storage-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#f1cb85,#c37b37);transition:width .3s ease}
 @media(max-width:700px){.sj-premium-current{grid-template-columns:1fr}}
+
+.sj-profile-theme-gold .sj-cover{background:radial-gradient(ellipse at 30% 20%,#b77a3455,transparent 55%),linear-gradient(115deg,#332519,#1e1a1b 70%)}
+.sj-profile-theme-midnight .sj-cover{background:radial-gradient(ellipse at 80% 10%,#687aa555,transparent 55%),linear-gradient(115deg,#172231,#1c1b27 70%)}
+.sj-profile-theme-aurora .sj-cover{background:radial-gradient(ellipse at 20% 20%,#6b4c9c77,transparent 48%),radial-gradient(ellipse at 85% 70%,#347b7977,transparent 48%),linear-gradient(115deg,#1d1b2b,#1b2428)}
+.sj-theme-select-label select{width:100%;margin-top:7px;padding:11px 12px;border:1px solid #55463d;border-radius:10px;background:#242124;color:#f2e9df;font:inherit}
+.sj-theme-select-label small{display:block;margin-top:6px;color:#d8aa6a;font-size:10px}
