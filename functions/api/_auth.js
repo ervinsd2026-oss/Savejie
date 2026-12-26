@@ -1,0 +1,109 @@
+const COOKIE = "savejie_session";
+const SESSION_DAYS = 30;
+const encoder = new TextEncoder();
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers }
+  });
+}
+function cookieValue(request, name) {
+  const raw = request.headers.get("Cookie") || "";
+  for (const part of raw.split(";")) {
+    const [key, ...value] = part.trim().split("=");
+    if (key === name) return value.join("=");
+  }
+  return null;
+}
+function toBase64(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+function fromBase64(value) {
+  return Uint8Array.from(atob(value), c => c.charCodeAt(0));
+}
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  return toBase64(new Uint8Array(digest));
+}
+async function passwordHash(password, salt = crypto.getRandomValues(new Uint8Array(16))) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 310000 }, key, 256);
+  return `pbkdf2$310000$${toBase64(salt)}$${toBase64(new Uint8Array(bits))}`;
+}
+async function verifyPassword(password, stored) {
+  try {
+    const [kind, rounds, salt, expected] = stored.split("$");
+    if (kind !== "pbkdf2" || rounds !== "310000") return false;
+    const actual = await passwordHash(password, fromBase64(salt));
+    const actualBytes = fromBase64(actual.split("$")[3]);
+    const expectedBytes = fromBase64(expected);
+    if (actualBytes.length !== expectedBytes.length) return false;
+    let diff = 0;
+    for (let i = 0; i < actualBytes.length; i++) diff |= actualBytes[i] ^ expectedBytes[i];
+    return diff === 0;
+  } catch { return false; }
+}
+export async function createSession(userId, env) {
+  const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+  const token = toBase64(tokenBytes).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  const tokenHash = await sha256(token);
+  const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
+  await env.DB.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)").bind(tokenHash,userId,expires).run();
+  return `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`;
+}
+export async function currentUser(request, env) {
+  const token = cookieValue(request, COOKIE);
+  if (!token) return null;
+  const tokenHash = await sha256(token);
+  const row = await env.DB.prepare(
+    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+  ).bind(tokenHash,new Date().toISOString()).first();
+  return row || null;
+}
+export async function handleAuth(request, env, action) {
+  if (!env.DB) return json({ error: "Datubāze nav pieslēgta." }, 503);
+  if (request.method !== "POST" && action !== "me") return json({ error: "Nepareiza metode." }, 405);
+  if (action === "me") {
+    const user = await currentUser(request, env);
+    return json({ user });
+  }
+  if (action === "logout") {
+    const token = cookieValue(request, COOKIE);
+    if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256(token)).run();
+    return json({ ok: true }, 200, { "set-cookie": `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
+  }
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Pārbaudi ievadītos datus." }, 400); }
+  const email = String(body.email || "").trim().toLowerCase();
+  const password = String(body.password || "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10 || password.length > 128) {
+    return json({ error: "Ievadi derīgu e-pastu un paroli ar vismaz 10 rakstzīmēm." }, 400);
+  }
+  if (action === "register") {
+    const username = String(body.username || "").trim().toLowerCase();
+    const displayName = String(body.displayName || "").trim();
+    if (!/^[a-z0-9_.]{3,24}$/.test(username) || displayName.length < 2 || displayName.length > 48) {
+      return json({ error: "Lietotājvārdam jābūt 3–24 rakstzīmes, vārdam 2–48 rakstzīmes." }, 400);
+    }
+    const passwordDigest = await passwordHash(password);
+    const id = crypto.randomUUID();
+    try {
+      await env.DB.prepare("INSERT INTO users (id,email,username,display_name,password_hash) VALUES (?,?,?,?,?)")
+        .bind(id,email,username,displayName,passwordDigest).run();
+    } catch (error) {
+      const message = String(error);
+      if (message.includes("UNIQUE")) return json({ error: "Šis e-pasts vai lietotājvārds jau ir reģistrēts." }, 409);
+      throw error;
+    }
+    return json({ user: { id,email,username,display_name:displayName } }, 201, { "set-cookie": await createSession(id,env) });
+  }
+  if (action === "login") {
+    const user = await env.DB.prepare("SELECT id,email,username,display_name,password_hash FROM users WHERE email=?").bind(email).first();
+    if (!user || !(await verifyPassword(password,user.password_hash))) return json({ error: "E-pasts vai parole nav pareiza." }, 401);
+    return json({ user: { id:user.id,email:user.email,username:user.username,display_name:user.display_name } }, 200, { "set-cookie": await createSession(user.id,env) });
+  }
+  return json({ error: "Neatrasta darbība." }, 404);
+}
