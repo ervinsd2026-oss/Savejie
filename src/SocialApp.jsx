@@ -10,7 +10,8 @@ async function api(url, options = {}) {
   if (!response.ok) throw new Error(data.error || 'Pieprasījums neizdevās.')
   return data
 }
-const INTEREST_OPTIONS = ['Spēles un tehnoloģijas','Mūzika','Filmas un seriāli','Sports','Ceļošana','Ēdiena gatavošana','Dzīvnieki','Fotogrāfija','Māksla un radošums','Programmēšana','Daba','Ģimene un draugi','Grāmatas','Mode un skaistums','Auto un motocikli','Veselība un fitness','Dārzkopība','Makšķerēšana','Dejas','Brīvprātīgais darbs']\nconst initials = name => (name || '?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
+const INTEREST_OPTIONS = ['Spēles un tehnoloģijas','Mūzika','Filmas un seriāli','Sports','Ceļošana','Ēdiena gatavošana','Dzīvnieki','Fotogrāfija','Māksla un radošums','Programmēšana','Daba','Ģimene un draugi','Grāmatas','Mode un skaistums','Auto un motocikli','Veselība un fitness','Dārzkopība','Makšķerēšana','Dejas','Brīvprātīgais darbs']
+const initials = name => (name || '?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
 function Avatar({user,size=44}) { return <span className="sj-avatar" style={{width:size,height:size}}>{user?.avatar_url ? <img src={user.avatar_url} alt="" /> : initials(user?.display_name || user?.username)}</span> }
 function dateLabel(value) { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('lv-LV',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) }
 export default function SocialApp({ user: initialUser }) {
