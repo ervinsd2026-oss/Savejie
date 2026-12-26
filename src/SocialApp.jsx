@@ -38,7 +38,7 @@ const PREMIUM_3D_GROUPS = [
  ]}
 ];
 const PREMIUM_REACTION_MAP = Object.fromEntries(PREMIUM_3D_GROUPS.flatMap(g=>g.items.map(([key,slug,set,hash])=>[key,{src:'https://img.mistjar.com/a/'+set+'/'+slug+'-1024.webp?v='+hash,slug} ])));
-const PLUS_ONLY_REACTIONS = new Set(PREMIUM_3D_GROUPS.find(g=>g.id==='premium_plus').items.map(([key])=>key));
+const PLUS_ONLY_REACTIONS = new Set(PREMIUM_3D_GROUPS.filter(g=>g.id==='premium_plus'||g.id.startsWith('plus_')).flatMap(g=>g.items.map(([key])=>key)));
 function ReactionArtwork({reactionKey,className=''}) {
  const art=PREMIUM_REACTION_MAP[reactionKey];
  return art?<img className={'sj-reaction-art '+className} src={art.src} alt={reactionKey.replaceAll('_',' ')} loading="lazy"/>:<span className={className}>{'✨'}</span>;
@@ -46,7 +46,7 @@ function ReactionArtwork({reactionKey,className=''}) {
 function PremiumReactionPicker({plan,onPick}) {
  const [category,setCategory]=useState('premium_faces');
  const [showFlags,setShowFlags]=useState(false);
- const groups=PREMIUM_3D_GROUPS.filter(g=>g.id!=='premium_plus'||plan==='premium_plus');
+ const groups=PREMIUM_3D_GROUPS.filter(g=>!(g.id==='premium_plus'||g.id.startsWith('plus_'))||plan==='premium_plus');
  const current=groups.find(g=>g.id===category)||groups[0];
  return <div className="sj-reaction-library"><div className="sj-reaction-library-head"><b>Īstās 3D uzlīmes</b><span>{plan==='premium_plus'?'PREMIUM PLUS':'PREMIUM'}</span></div><div className="sj-reaction-library-tabs">{groups.map(g=><button type="button" className={category===g.id&&!showFlags?'active':''} key={g.id} onClick={()=>{setCategory(g.id);setShowFlags(false)}} title={g.label}>{g.icon}</button>)}<button type="button" className={showFlags?'active':''} onClick={()=>setShowFlags(true)} title="Pasaules karogi">🌍</button></div><div className="sj-reaction-library-label">{showFlags?'PASAULES KAROGI':current.label.toUpperCase()+' · '+current.items.length+' UZLĪMES'}</div><div className="sj-reaction-library-grid">{showFlags?FLAG_CODES.map(code=><button type="button" key={code} title={code} onClick={()=>onPick('flag-'+code)}><img className="sj-3d-flag" src={'https://flagcdn.com/w80/'+code.toLowerCase()+'.png'} alt={code}/></button>):current.items.map(([key])=><button type="button" key={key} className={'sj-3d-reaction '+(PLUS_ONLY_REACTIONS.has(key)?'sj-plus-exclusive':'')} onClick={()=>onPick(key)} title={key.replaceAll('_',' ')}><ReactionArtwork reactionKey={key}/></button>)}</div><div className="sj-reaction-library-foot">Augstas izšķirtspējas 3D attēli ar caurspīdīgu fonu</div></div>
 }
