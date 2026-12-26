@@ -223,3 +223,6 @@
 .sj-reply-form .sj-composer-wrap>button{width:33px;height:33px}
 .sj-reply-form .sj-emoji-picker{width:min(290px,calc(100vw - 100px))}
 @media(max-width:600px){.sj-emoji-picker{width:min(300px,calc(100vw - 42px));max-height:225px}.sj-emoji-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+.sj-emoji-grid button:has(.sj-flag-image){display:grid;place-items:center;padding:3px}
+.sj-flag-image{display:block;width:25px;height:19px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #ffffff30}
