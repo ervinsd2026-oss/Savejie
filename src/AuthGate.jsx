@@ -32,7 +32,7 @@ export default function AuthGate({ children }) {
   }
 
   if(loading) return <div className="auth-loading"><span className="auth-mark">S</span><p>Savējie ielādējas…</p></div>
-  if(user) return <>{children}</>
+  if(user) return <><div className="auth-session-bar"><span>Pieslēdzies kā <b>{user.display_name || user.username}</b></span><button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setForm({displayName:'',username:'',email:'',password:''})}}>Iziet</button></div>{children}</>
 
   return <main className="auth-screen">
     <section className="auth-card">
