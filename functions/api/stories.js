@@ -52,7 +52,7 @@ export async function onRequest({ request, env }) {
     const expires = new Date(now.getTime() + 24 * 60 * 60 * 1000);
     await env.MEDIA.put(key, await file.arrayBuffer(), {
       httpMetadata: { contentType: file.type, cacheControl: "private, max-age=60" },
-      customMetadata: { ownerId: user.id, expiresAt: expires.toISOString(), caption: String(form.get("caption") || "").trim().slice(0, 180) }
+      customMetadata: { ownerId: user.id, expiresAt: expires.toISOString(), title: String(form.get("title") || "").trim().slice(0, 60), description: String(form.get("description") || "").trim().slice(0, 180) }
     });
     try {
       await env.DB.prepare("INSERT INTO stories (id,user_id,media_key,media_type,expires_at) VALUES (?,?,?,?,?)")
