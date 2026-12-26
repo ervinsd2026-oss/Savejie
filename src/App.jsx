@@ -38,7 +38,7 @@ function App(){
  return <div className="app-shell">
   <header className="topbar">
    <button className="mobile-menu icon-btn" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Izvēlne">{mobileMenu?<X/>:<Menu/>}</button>
-   <button className="brand" onClick={()=>selectNav('home')}><span>Savējie</span></button>
+   <button className="brand" onClick={()=>selectNav('home')} aria-label="Savējie sākumlapa"><svg className="brand-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="12" r="5.2"/><circle cx="12.5" cy="17" r="4.1"/><circle cx="35.5" cy="17" r="4.1"/><path d="M14.5 36.5c.6-7.1 4.3-11 9.5-11s8.9 3.9 9.5 11" /><path d="M4.5 34c.4-5.3 3.2-8.3 7.7-8.3 2.2 0 4 .8 5.3 2.3M43.5 34c-.4-5.3-3.2-8.3-7.7-8.3-2.2 0-4 .8-5.3 2.3"/></svg><span>Savējie</span></button>
    <label className="searchbox"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Meklē cilvēkus, grupas un mirkļus..."/></label>
    <div className="top-actions"><button className="icon-btn notification-btn" onClick={()=>selectNav('notifications')}><Bell size={19}/><i/></button><button className="user-chip" onClick={()=>selectNav('profile')}><Avatar src={people[2].photo} size={34}/><span>Elīna</span></button></div>
   </header>
