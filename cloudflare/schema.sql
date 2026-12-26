@@ -74,3 +74,31 @@ CREATE TABLE IF NOT EXISTS call_signals (
   payload TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+
+CREATE TABLE IF NOT EXISTS message_reads (
+  message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  read_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY(message_id,user_id)
+);
+CREATE TABLE IF NOT EXISTS message_typing (
+  conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  PRIMARY KEY(conversation_id,user_id)
+);
+CREATE TABLE IF NOT EXISTS message_blocks (
+  blocker_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  blocked_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY(blocker_id,blocked_id),
+  CHECK(blocker_id <> blocked_id)
+);
+CREATE TABLE IF NOT EXISTS message_deletions (
+  message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  deleted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY(message_id,user_id)
+);
+CREATE INDEX IF NOT EXISTS messages_created_idx ON messages(conversation_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS message_typing_expiry_idx ON message_typing(expires_at);
