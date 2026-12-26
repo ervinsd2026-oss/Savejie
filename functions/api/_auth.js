@@ -63,7 +63,7 @@ export async function currentUser(request, env) {
   ).bind(tokenHash,new Date().toISOString()).first();
   return row || null;
 }
-export async function handleAuth(request, env, action) {
+async function handleAuthInternal(request, env, action) {
   if (!env.DB) return json({ error: "Datubāze nav pieslēgta." }, 503);
   if (request.method !== "POST" && action !== "me") return json({ error: "Nepareiza metode." }, 405);
   if (action === "me") {
@@ -106,4 +106,14 @@ export async function handleAuth(request, env, action) {
     return json({ user: { id:user.id,email:user.email,username:user.username,display_name:user.display_name } }, 200, { "set-cookie": await createSession(user.id,env) });
   }
   return json({ error: "Neatrasta darbība." }, 404);
+}
+
+
+export async function handleAuth(request, env, action) {
+  try {
+    return await handleAuthInternal(request, env, action);
+  } catch (error) {
+    console.error("Savējie auth API error:", error);
+    return json({ error: "Servera kļūda, apstrādājot pieprasījumu. Lūdzu, mēģini vēlreiz." }, 500);
+  }
 }
