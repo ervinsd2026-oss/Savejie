@@ -472,3 +472,33 @@
 @media(max-width:760px){.sj-messages-layout{grid-template-columns:1fr;min-height:calc(100vh - 250px)}.sj-message-inbox{border-right:0;border-bottom:1px solid #443a36}.sj-conversation-list{max-height:220px}.sj-message-thread{min-height:430px}.sj-message-history{max-height:340px;padding:14px}.sj-thread-head{padding:11px 13px}.sj-chat-message{max-width:94%}}
 
 .sj-message-emoji{position:relative;display:flex;align-items:center;flex:none}.sj-message-emoji .sj-emoji-picker,.sj-message-emoji .sj-reaction-library{right:0;left:auto;bottom:calc(100% + 10px)}
+
+
+/* Private-chat emoji picker: centered on desktop and mobile */
+.sj-message-emoji .sj-emoji-picker,
+.sj-message-emoji .sj-reaction-library{
+  left:50%;
+  right:auto;
+  bottom:calc(100% + 12px);
+  transform:translateX(-50%);
+  width:min(390px,calc(100vw - 28px));
+  max-width:calc(100vw - 28px);
+  box-sizing:border-box;
+}
+.sj-message-emoji .sj-emoji-picker{max-height:min(310px,55vh)}
+.sj-message-emoji .sj-reaction-library{max-height:min(430px,60vh)}
+.sj-message-sticker-preview{display:flex;align-items:center;gap:2px;flex:none;max-width:84px;overflow:hidden}
+.sj-message-sticker-preview:empty{display:none}
+.sj-message-sticker-preview .sj-inline-sticker{width:29px;height:29px;max-width:29px;max-height:29px}
+@media(max-width:760px){
+  .sj-message-composer{gap:5px;margin:9px 8px 12px;padding:6px}
+  .sj-message-composer>input:not([type=file]){font-size:12px;padding:8px 2px}
+  .sj-message-emoji .sj-emoji-picker,
+  .sj-message-emoji .sj-reaction-library{
+    left:50%;
+    right:auto;
+    width:calc(100vw - 24px);
+    max-width:390px;
+    transform:translateX(-50%);
+  }
+}
