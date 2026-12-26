@@ -1,4 +1,5 @@
 import { currentUser } from "./_auth.js";
+import { storageAllowance, formatBytes } from "./_premium.js";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -46,6 +47,8 @@ export async function onRequest({ request, env }) {
     if (file.size > maxBytes) return json({ error: isVideo ? "Video nedrīkst būt lielāks par 50 MB." : "Attēls nedrīkst būt lielāks par 12 MB." }, 400);
     if (file.size === 0) return json({ error: "Izvēlētais fails ir tukšs." }, 400);
 
+    const allowance = await storageAllowance(user.id,env);
+    if (file.size > allowance.available) return json({ error: `Krātuves limits sasniegts. Tavs ${allowance.plan} plāns ļauj izmantot vēl ${formatBytes(allowance.available)}. Apskati Premium plānus.` }, 413);
     const id = crypto.randomUUID();
     const key = `stories/${user.id}/${id}.${ext}`;
     const now = new Date();
