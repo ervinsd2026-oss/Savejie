@@ -30,13 +30,13 @@ async function sha256(value) {
 }
 async function passwordHash(password, salt = crypto.getRandomValues(new Uint8Array(16))) {
   const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 310000 }, key, 256);
-  return `pbkdf2$310000$${toBase64(salt)}$${toBase64(new Uint8Array(bits))}`;
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256);
+  return `pbkdf2$100000$${toBase64(salt)}$${toBase64(new Uint8Array(bits))}`;
 }
 async function verifyPassword(password, stored) {
   try {
     const [kind, rounds, salt, expected] = stored.split("$");
-    if (kind !== "pbkdf2" || rounds !== "310000") return false;
+    if (kind !== "pbkdf2" || rounds !== "100000") return false;
     const actual = await passwordHash(password, fromBase64(salt));
     const actualBytes = fromBase64(actual.split("$")[3]);
     const expectedBytes = fromBase64(expected);
