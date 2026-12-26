@@ -11,7 +11,7 @@ export async function onRequest({ request, env }) {
   if (!sessionUser) return json({ error: "Lai turpinātu, pieslēdzies savam kontam." }, 401);
 
   if (request.method === "GET") {
-    const user = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests,subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(sessionUser.id).first();
+    const user = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests,subscription_plan,subscription_status,subscription_ends_at,profile_theme FROM users WHERE id=?").bind(sessionUser.id).first();
     let interests = [];
     try { interests = JSON.parse(user.interests || "[]"); } catch {}
     return json({ user: { ...user, interests } });
@@ -27,7 +27,10 @@ export async function onRequest({ request, env }) {
     if (displayName.length < 2 || displayName.length > 48) return json({ error: "Vārdam un uzvārdam jābūt 2–48 rakstzīmes garam." }, 400);
     if (bio.length > 500) return json({ error: "Apraksts nedrīkst pārsniegt 500 rakstzīmes." }, 400);
     if (avatarUrl && (!(/^(https:\/\/|\/api\/avatar\/)/i.test(avatarUrl)) || avatarUrl.length > 1000)) return json({ error: "Profila attēla adrese nav derīga." }, 400);
-    await env.DB.prepare("UPDATE users SET display_name=?, bio=?, avatar_url=?, interests=? WHERE id=?").bind(displayName, bio, avatarUrl || null, JSON.stringify(interests), sessionUser.id).run();
+    const requestedTheme = ["default","gold","midnight","aurora"].includes(body.profileTheme) ? body.profileTheme : "default";
+    const activePlan = sessionUser.subscription_status === "active" && ["premium","premium_plus"].includes(sessionUser.subscription_plan) && (!sessionUser.subscription_ends_at || sessionUser.subscription_ends_at > new Date().toISOString());
+    if (!activePlan && requestedTheme !== "default") return json({ error: "Profila noformējuma tēmas pieejamas Premium abonentiem." }, 403);
+    await env.DB.prepare("UPDATE users SET display_name=?, bio=?, avatar_url=?, interests=?, profile_theme=? WHERE id=?").bind(displayName, bio, avatarUrl || null, JSON.stringify(interests), requestedTheme, sessionUser.id).run();
     const updated = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests FROM users WHERE id=?").bind(sessionUser.id).first();
     try { updated.interests = JSON.parse(updated.interests || "[]"); } catch { updated.interests = []; }
     return json({ user: updated });
