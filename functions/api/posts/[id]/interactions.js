@@ -35,13 +35,13 @@ export async function onRequest({request,env,params}){
   }
   if(data.action==="reaction"){
    const key=String(data.reaction||"");
-   const allowed=["fire","clap","heart_eyes","star"];
-   const plusOnly=["sparkle","crown"];
+   const allowed=["heart_bloom","royal_heart","heart_fire","heart_wings","heart_spark","heart_blue","heart_purple","heart_gold","broken_heart","healing_heart","kiss","love_letter","golden_laugh","love_eyes","star_eyes","heart_smile","cool","mind_blown","party_face","cry_laugh","shy","wink","hug","fire_face","diamond","crown","sparkle","galaxy","lightning","magic_wand","crystal","comet","rainbow","sun","moon","fireworks","dragon","phoenix","butterfly","lion","tiger","wolf","fox","panda","cat","dog","unicorn","dolphin","owl","bee","celebration","confetti","gift","balloon","trophy","medal","champagne","cake","party_popper","clap","hands","fire","rose","sunflower","blossom","lotus","leaf","ocean","mountain","snowflake","rain","tornado","earth","star","strawberry","peach","cherry","pineapple","pizza","burger","sushi","donut","icecream","coffee","bubbletea","watermelon","football","basketball","racing","tennis","boxing","gaming","music","microphone","camera","rocket","car","plane"];
+   const plusOnly=["royal_heart","galaxy","lightning","magic_wand","crystal","comet","fireworks","phoenix","dragon","unicorn","trophy","medal","party_popper","tornado","earth","rocket"];
    const plan=await env.DB.prepare("SELECT subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(user.id).first();
    const activePlan=(plan?.subscription_status==="active"&&(!plan.subscription_ends_at||plan.subscription_ends_at>new Date().toISOString()))?plan.subscription_plan:"free";
-   if(!allowed.includes(key)&&!plusOnly.includes(key))return json({error:"Šī reakcija nav pieejama."},400);
+   if(!allowed.includes(key)&&!/^flag-[A-Z]{2}$/.test(key))return json({error:"Šī reakcija nav pieejama."},400);
    if(activePlan==="free")return json({error:"Īpašās reakcijas pieejamas Premium abonentiem."},403);
-   if(plusOnly.includes(key)&&activePlan!=="premium_plus")return json({error:"Šī animētā reakcija pieejama tikai Premium Plus."},403);
+   if((plusOnly.includes(key)||key.startsWith("flag-"))&&activePlan!=="premium_plus")return json({error:"Šī ekskluzīvā reakcija pieejama tikai Premium Plus."},403);
    const existing=await env.DB.prepare("SELECT reaction_key FROM post_reactions WHERE post_id=? AND user_id=?").bind(params.id,user.id).first();
    if(existing?.reaction_key===key)await env.DB.prepare("DELETE FROM post_reactions WHERE post_id=? AND user_id=?").bind(params.id,user.id).run();
    else await env.DB.prepare("INSERT INTO post_reactions (post_id,user_id,reaction_key) VALUES (?,?,?) ON CONFLICT(post_id,user_id) DO UPDATE SET reaction_key=excluded.reaction_key,created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(params.id,user.id,key).run();
