@@ -154,3 +154,17 @@
 .sj-story-comments input{flex:1;min-width:0;border:1px solid #494147;border-radius:20px;background:#292629;color:#fff;padding:11px 14px;font-size:12px}
 .sj-story-comments form button{width:40px;border:0;border-radius:50%;background:#e99a37;color:#21170f}
 @media(max-width:600px){.sj-story-viewer{padding:0}.sj-story-stage{width:100%;height:100dvh;min-height:0;border:0;border-radius:0}.sj-story-arrow.left{left:5px}.sj-story-arrow.right{right:5px}.sj-story-controls{bottom:22px;gap:17px}.sj-story-title{bottom:120px}}
+
+
+/* Persistent feed reactions and inline comment threads */
+.sj-post-actions button{cursor:pointer;transition:color .15s ease}
+.sj-post-actions button.liked{color:#ff7189}
+.sj-post-actions button span{font-size:10px;color:#d9b17a;font-weight:700}
+.sj-post-comments{margin-top:12px;padding:12px 0 0;border-top:1px solid #393438}
+.sj-post-comment-list{display:grid;gap:12px;max-height:300px;overflow:auto;padding:3px 1px 12px}
+.sj-post-comment-list>small{padding:10px;text-align:center;color:#aaa;font-size:11px}
+.sj-post-comment-list .sj-story-comment small{display:block;margin-top:5px;color:#898184;font-size:9px}
+.sj-post-comments form{display:flex;gap:8px;padding-top:10px;border-top:1px solid #393438}
+.sj-post-comments input{flex:1;min-width:0;border:1px solid #494147;border-radius:20px;background:#292629;color:#fff;padding:11px 14px;font-size:12px;outline:none}
+.sj-post-comments form button{width:40px;flex:none;border:0;border-radius:50%;background:#e99a37;color:#21170f;display:grid;place-items:center}
+.sj-post-comments form button:disabled{opacity:.45}
