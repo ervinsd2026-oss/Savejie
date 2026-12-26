@@ -24,7 +24,9 @@ export default function SocialApp({ user: initialUser }) {
  const [error,setError]=useState('')
  const [notice,setNotice]=useState('')
  const [editing,setEditing]=useState(false)
- const [profile,setProfile]=useState({displayName:initialUser?.display_name||'',bio:initialUser?.bio||'',avatarUrl:initialUser?.avatar_url||'',interests:[]})\n const [avatarBusy,setAvatarBusy]=useState(false)\n const avatarInput=useRef(null)
+ const [profile,setProfile]=useState({displayName:initialUser?.display_name||'',bio:initialUser?.bio||'',avatarUrl:initialUser?.avatar_url||'',interests:[]})
+ const [avatarBusy,setAvatarBusy]=useState(false)
+ const avatarInput=useRef(null)
  const [active,setActive]=useState('home')
  const [mobileMenu,setMobileMenu]=useState(false)
  const [liked,setLiked]=useState([])
@@ -32,7 +34,9 @@ export default function SocialApp({ user: initialUser }) {
  useEffect(()=>{ Promise.all([api('/api/profile'),api('/api/posts')]).then(([p,f])=>{setUser(p.user);setProfile({displayName:p.user.display_name||'',bio:p.user.bio||'',avatarUrl:p.user.avatar_url||'',interests:p.user.interests||[]});setPosts(f.posts||[]);setStats(f.stats||{posts:0,friends:0,groups:0}) }).catch(e=>setError(e.message)).finally(()=>setLoading(false)) },[])
  const publish=async e=>{e.preventDefault();if(!draft.trim()||busy)return;setBusy(true);setError('');try{const data=await api('/api/posts',{method:'POST',body:JSON.stringify({body:draft})});setPosts(v=>[data.post,...v]);setStats(v=>({...v,posts:v.posts+1}));setDraft('');setNotice('Ieraksts publicēts!')}catch(e){setError(e.message)}finally{setBusy(false)}}
  const saveProfile=async e=>{e.preventDefault();setBusy(true);setError('');try{const data=await api('/api/profile',{method:'PUT',body:JSON.stringify(profile)});setUser(data.user);setProfile({displayName:data.user.display_name,bio:data.user.bio||'',avatarUrl:data.user.avatar_url||'',interests:data.user.interests||[]});setEditing(false);setNotice('Profils saglabāts!')}catch(e){setError(e.message)}finally{setBusy(false)}}
- const uploadAvatar=async file=>{if(!file)return;setAvatarBusy(true);setError('');try{const form=new FormData();form.append('avatar',file);const response=await fetch('/api/profile/avatar',{method:'POST',credentials:'same-origin',body:form});const data=await response.json();if(!response.ok)throw new Error(data.error||'Attēlu neizdevās augšupielādēt.');setProfile(v=>({...v,avatarUrl:data.avatarUrl}));setUser(v=>({...v,avatar_url:data.avatarUrl}));setNotice('Profila attēls augšupielādēts!')}catch(e){setError(e.message)}finally{setAvatarBusy(false);if(avatarInput.current)avatarInput.current.value=''}}\n const toggleInterest=value=>setProfile(v=>({...v,interests:v.interests.includes(value)?v.interests.filter(x=>x!==value):[...v.interests,value]}))\n const nav=[['home','Sākums',Home],['profile','Mans profils',UserRound],['friends','Draugi',Users],['messages','Ziņas',MessageCircle],['notifications','Paziņojumi',Bell]]
+ const uploadAvatar=async file=>{if(!file)return;setAvatarBusy(true);setError('');try{const form=new FormData();form.append('avatar',file);const response=await fetch('/api/profile/avatar',{method:'POST',credentials:'same-origin',body:form});const data=await response.json();if(!response.ok)throw new Error(data.error||'Attēlu neizdevās augšupielādēt.');setProfile(v=>({...v,avatarUrl:data.avatarUrl}));setUser(v=>({...v,avatar_url:data.avatarUrl}));setNotice('Profila attēls augšupielādēts!')}catch(e){setError(e.message)}finally{setAvatarBusy(false);if(avatarInput.current)avatarInput.current.value=''}}
+ const toggleInterest=value=>setProfile(v=>({...v,interests:v.interests.includes(value)?v.interests.filter(x=>x!==value):[...v.interests,value]}))
+ const nav=[['home','Sākums',Home],['profile','Mans profils',UserRound],['friends','Draugi',Users],['messages','Ziņas',MessageCircle],['notifications','Paziņojumi',Bell]]
  const filtered=posts.filter(p=>(p.body+' '+p.display_name+' '+p.username).toLowerCase().includes(search.toLowerCase()))
  if(loading)return <div className="sj-loading">Savējie ielādējas…</div>
  return <div className="sj-app">
