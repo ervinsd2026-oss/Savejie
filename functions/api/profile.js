@@ -11,7 +11,7 @@ export async function onRequest({ request, env }) {
   if (!sessionUser) return json({ error: "Lai turpinātu, pieslēdzies savam kontam." }, 401);
 
   if (request.method === "GET") {
-    const user = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests FROM users WHERE id=?").bind(sessionUser.id).first();
+    const user = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests,subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(sessionUser.id).first();
     let interests = [];
     try { interests = JSON.parse(user.interests || "[]"); } catch {}
     return json({ user: { ...user, interests } });
