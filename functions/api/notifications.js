@@ -5,7 +5,7 @@ export async function onRequest({request,env}){
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  if(request.method==="GET"){
   const [rows,count]=await Promise.all([
-   env.DB.prepare("SELECT n.id,n.type,n.post_id,n.comment_id,n.reply_id,n.read_at,n.created_at,u.id AS user_id,u.display_name AS actor_name,u.username,u.avatar_url,r.body AS reply_body FROM notifications n JOIN users u ON u.id=n.actor_id LEFT JOIN post_comment_replies r ON r.id=n.reply_id WHERE n.recipient_id=? ORDER BY n.created_at DESC LIMIT 50").bind(user.id).all(),
+   env.DB.prepare("SELECT n.id,n.type,n.post_id,n.comment_id,n.reply_id,n.read_at,n.created_at,u.id AS user_id,u.display_name AS actor_name,u.display_name,u.username,u.avatar_url,r.body AS reply_body FROM notifications n JOIN users u ON u.id=n.actor_id LEFT JOIN post_comment_replies r ON r.id=n.reply_id WHERE n.recipient_id=? ORDER BY n.created_at DESC LIMIT 50").bind(user.id).all(),
    env.DB.prepare("SELECT COUNT(*) AS unread FROM notifications WHERE recipient_id=? AND read_at IS NULL").bind(user.id).first()
   ]);
   return json({notifications:rows.results||[],unread:count?.unread||0});
