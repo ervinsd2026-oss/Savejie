@@ -130,7 +130,7 @@ function dateLabel(value) { const d = new Date(value); return Number.isNaN(d.get
 function RichText({text=''}) {
  const raw=String(text);
  const tokens=raw.split(/(\[\[sj:[a-z0-9_-]+\]\])/gi);
- return <>{tokens.map((token,index)=>{
+ return <bdi dir="ltr" className="sj-rich-text-ltr">{tokens.map((token,index)=>{
   const match=token.match(/^\[\[sj:([a-z0-9_-]+)\]\]$/i);
   if(match){
    const key=match[1];
@@ -150,7 +150,7 @@ function RichText({text=''}) {
    parts.push(<span key={i}>{chars[i]}</span>);
   }
   return <React.Fragment key={index}>{parts}</React.Fragment>;
- })}</>;
+ })}</bdi>;
 }
 
 export default function SocialApp({ user: initialUser }) {
