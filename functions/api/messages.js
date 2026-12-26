@@ -15,13 +15,15 @@ export async function onRequest({request,env}){
     (SELECT m.body FROM messages m WHERE m.conversation_id=c.id AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 1) AS last_message,
     (SELECT m.media_key FROM messages m WHERE m.conversation_id=c.id AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 1) AS last_media,
     (SELECT m.created_at FROM messages m WHERE m.conversation_id=c.id AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 1) AS last_at,
+    (SELECT m.sender_id FROM messages m WHERE m.conversation_id=c.id AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 1) AS last_sender_id,
+    (SELECT u2.display_name FROM messages m JOIN users u2 ON u2.id=m.sender_id WHERE m.conversation_id=c.id AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 1) AS last_sender_name,
     (SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.sender_id<>? AND NOT EXISTS(SELECT 1 FROM message_reads r WHERE r.message_id=m.id AND r.user_id=?) AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?)) AS unread,
     EXISTS(SELECT 1 FROM message_blocks b WHERE (b.blocker_id=? AND b.blocked_id=u.id) OR (b.blocker_id=u.id AND b.blocked_id=?)) AS blocked
     FROM conversation_members mine JOIN conversations c ON c.id=mine.conversation_id
     JOIN conversation_members other ON other.conversation_id=c.id AND other.user_id<>?
     JOIN users u ON u.id=other.user_id
     WHERE mine.user_id=? AND c.is_group=0
-    ORDER BY COALESCE(last_at,c.created_at) DESC LIMIT 100`).bind(me.id,me.id,me.id,me.id,me.id,me.id,me.id,me.id,me.id,me.id).all();
+    ORDER BY COALESCE(last_at,c.created_at) DESC LIMIT 100`).bind(me.id,me.id,me.id,me.id,me.id,me.id,me.id,me.id,me.id,me.id,me.id,me.id).all();
    return json({conversations:rows.results||[]});
   }
   if(request.method==="POST"){
