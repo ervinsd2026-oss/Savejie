@@ -59,7 +59,7 @@ export async function currentUser(request, env) {
   if (!token) return null;
   const tokenHash = await sha256(token);
   const row = await env.DB.prepare(
-    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(tokenHash,new Date().toISOString()).first();
   return row || null;
 }
