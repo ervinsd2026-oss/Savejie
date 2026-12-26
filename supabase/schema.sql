@@ -60,6 +60,19 @@ create policy "Recipients can respond to friend requests"
   using (auth.uid() = recipient_id) with check (auth.uid() = recipient_id);
 
 -- Conversations and membership groundwork for private and group chats.
+create or replace function public.is_conversation_member(target_conversation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.conversation_members
+    where conversation_id = target_conversation_id and user_id = auth.uid()
+  );
+$;
+
 create table if not exists public.conversations (
   id uuid primary key default gen_random_uuid(),
   title text,
@@ -88,13 +101,13 @@ alter table public.messages enable row level security;
 
 create policy "Members can view conversations"
   on public.conversations for select to authenticated
-  using (exists (select 1 from public.conversation_members m where m.conversation_id = id and m.user_id = auth.uid()));
+  using (public.is_conversation_member(id));
 create policy "Users can create conversations"
   on public.conversations for insert to authenticated
   with check (auth.uid() = created_by);
 create policy "Members can view membership"
   on public.conversation_members for select to authenticated
-  using (exists (select 1 from public.conversation_members m where m.conversation_id = conversation_id and m.user_id = auth.uid()));
+  using (public.is_conversation_member(conversation_id));
 create policy "Conversation creator can add members"
   on public.conversation_members for insert to authenticated
   with check (exists (select 1 from public.conversations c where c.id = conversation_id and c.created_by = auth.uid()) or auth.uid() = user_id);
