@@ -419,3 +419,7 @@
 .sj-plus-exclusive{border-color:#9c80c5!important;background:radial-gradient(circle at 30% 20%,#57426d,#30263b 75%)!important}
 @keyframes sjRealStickerFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.055)}}
 @media(max-width:700px){.sj-3d-reaction .sj-reaction-art{width:44px;height:44px}}
+
+.sj-demo-reactions .sj-reaction-art{width:42px;height:42px;max-width:42px;max-height:42px;object-fit:contain;filter:drop-shadow(0 5px 5px #0009);animation:sjRealStickerFloat 3s ease-in-out infinite}
+.sj-demo-reactions-expanded .sj-reaction-art{width:40px;height:40px;max-width:40px;max-height:40px}
+.sj-demo-reactions .sj-reaction-art:nth-child(2n){animation-delay:.7s}
