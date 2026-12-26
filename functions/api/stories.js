@@ -1,0 +1,63 @@
+import { currentUser } from "./_auth.js";
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+}
+
+async function cleanExpired(env) {
+  const expired = await env.DB.prepare("SELECT id,media_key FROM stories WHERE expires_at <= ?").bind(new Date().toISOString()).all();
+  for (const story of expired.results || []) {
+    if (env.MEDIA && story.media_key) await env.MEDIA.delete(story.media_key);
+    await env.DB.prepare("DELETE FROM stories WHERE id=? AND expires_at <= ?").bind(story.id,new Date().toISOString()).run();
+  }
+}
+
+export async function onRequest({ request, env }) {
+  if (!env.DB) return json({ error: "Datubāze nav pieslēgta." }, 503);
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "Lai turpinātu, pieslēdzies savam kontam." }, 401);
+  if (!env.MEDIA) return json({ error: "Failu krātuve nav pieslēgta." }, 503);
+
+  await cleanExpired(env);
+
+  if (request.method === "GET") {
+    const rows = await env.DB.prepare(
+      "SELECT s.id,s.user_id,s.media_type,s.expires_at,s.created_at,u.username,u.display_name,u.avatar_url FROM stories s JOIN users u ON u.id=s.user_id WHERE s.expires_at > ? ORDER BY s.created_at DESC LIMIT 100"
+    ).bind(new Date().toISOString()).all();
+    return json({ stories: (rows.results || []).map(s => ({ ...s, media_url: "/api/story-media/" + s.id })) });
+  }
+
+  if (request.method === "POST") {
+    let form;
+    try { form = await request.formData(); } catch { return json({ error: "Neizdevās nolasīt izvēlēto failu." }, 400); }
+    const file = form.get("media");
+    if (!file || typeof file.arrayBuffer !== "function") return json({ error: "Izvēlies fotoattēlu vai video." }, 400);
+
+    const imageTypes = { "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "image/gif":"gif" };
+    const videoTypes = { "video/mp4":"mp4", "video/webm":"webm", "video/quicktime":"mov" };
+    const ext = imageTypes[file.type] || videoTypes[file.type];
+    if (!ext) return json({ error: "Atļauti JPG, PNG, WEBP, GIF, MP4, WEBM vai MOV faili." }, 400);
+    const isVideo = !!videoTypes[file.type];
+    const maxBytes = isVideo ? 50 * 1024 * 1024 : 12 * 1024 * 1024;
+    if (file.size > maxBytes) return json({ error: isVideo ? "Video nedrīkst būt lielāks par 50 MB." : "Attēls nedrīkst būt lielāks par 12 MB." }, 400);
+    if (file.size === 0) return json({ error: "Izvēlētais fails ir tukšs." }, 400);
+
+    const id = crypto.randomUUID();
+    const key = `stories/${user.id}/${id}.${ext}`;
+    const now = new Date();
+    const expires = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    await env.MEDIA.put(key, await file.arrayBuffer(), {
+      httpMetadata: { contentType: file.type, cacheControl: "private, max-age=60" },
+      customMetadata: { ownerId: user.id, expiresAt: expires.toISOString() }
+    });
+    try {
+      await env.DB.prepare("INSERT INTO stories (id,user_id,media_key,media_type,expires_at) VALUES (?,?,?,?,?)")
+        .bind(id,user.id,key,isVideo ? "video" : "image",expires.toISOString()).run();
+    } catch (error) {
+      await env.MEDIA.delete(key);
+      throw error;
+    }
+    return json({ story: { id, user_id:user.id, username:user.username, display_name:user.display_name, avatar_url:user.avatar_url, media_type:isVideo?"video":"image", media_url:"/api/story-media/"+id, expires_at:expires.toISOString(), created_at:now.toISOString() } }, 201);
+  }
+  return json({ error: "Nepareiza pieprasījuma metode." }, 405);
+}
