@@ -13,7 +13,8 @@ export async function onRequest({ request, env }) {
     const result = await env.DB.prepare(
       "SELECT p.id,p.body,p.media_key,p.media_type,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url FROM posts p JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 50"
     ).all();
-    return json({ posts: result.results || [] });
+    const stats = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM posts WHERE user_id=?) AS posts, (SELECT COUNT(*) FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)) AS friends, (SELECT COUNT(*) FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.user_id=? AND c.is_group=1) AS groups").bind(user.id,user.id,user.id,user.id).first();
+    return json({ posts: result.results || [], stats: stats || { posts: 0, friends: 0, groups: 0 } });
   }
 
   if (request.method === "POST") {
