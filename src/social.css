@@ -536,3 +536,65 @@
   .sj-profile-actions{width:100%;display:flex;flex-wrap:wrap}
   .sj-profile-actions .sj-mobile-logout{display:flex!important;align-items:center;gap:7px}
 }
+
+/* Desktop private-chat emoji glyph alignment: center the actual emoji artwork inside each cell */
+@media(min-width:761px){
+  .sj-message-emoji .sj-emoji-grid{
+    align-items:center;
+    justify-items:stretch;
+  }
+  .sj-message-emoji .sj-emoji-grid>button{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    align-self:center;
+    justify-self:stretch;
+    box-sizing:border-box;
+    height:36px;
+    min-height:36px;
+    margin:0;
+    padding:0!important;
+    line-height:1!important;
+    text-align:center;
+    vertical-align:middle;
+    font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+    font-size:22px;
+    transform:none!important;
+  }
+  .sj-message-emoji .sj-emoji-grid>button .sj-flag-image{
+    display:block;
+    width:22px;
+    height:16px;
+    margin:auto;
+    object-fit:cover;
+    flex:none;
+  }
+  .sj-message-emoji .sj-reaction-library-grid{
+    align-items:center;
+    justify-items:center;
+  }
+  .sj-message-emoji .sj-reaction-library-grid>button{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    box-sizing:border-box;
+    margin:0;
+    padding:4px!important;
+    line-height:1!important;
+    text-align:center;
+    vertical-align:middle;
+    transform:none!important;
+  }
+  .sj-message-emoji .sj-reaction-library-grid>button img,
+  .sj-message-emoji .sj-reaction-library-grid>button .sj-reaction-art{
+    display:block;
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    margin:auto;
+    object-fit:contain;
+    object-position:center center;
+    flex:none;
+  }
+}
