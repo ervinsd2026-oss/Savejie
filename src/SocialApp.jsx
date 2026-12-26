@@ -261,7 +261,9 @@ export default function SocialApp({ user: initialUser }) {
  const sendDirectMessage=async e=>{e.preventDefault();if(!selectedConversation||messageBusy||(!messageDraft.trim()&&!messageFile)||messageBlocked)return;setMessageBusy(true);setError('');try{let data;if(messageFile){const form=new FormData();form.append('action','send');form.append('body',messageDraft);form.append('media',messageFile);const response=await fetch('/api/messages/'+selectedConversation,{method:'POST',credentials:'same-origin',body:form});const raw=await response.text();data=raw?JSON.parse(raw):{};if(!response.ok)throw new Error(data.error||'Ziņu neizdevās nosūtīt.')}else data=await api('/api/messages/'+selectedConversation,{method:'POST',body:JSON.stringify({action:'send',body:messageDraft})});if(data.message)setMessages(v=>[...v,data.message]);setMessageDraft('');setMessageFile(null);if(messageFileInput.current)messageFileInput.current.value='';api('/api/messages').then(d=>setConversations(d.conversations||[])).catch(()=>{})}catch(e){setError(e.message)}finally{setMessageBusy(false)}}
  const saveComposerCaret=(name,field)=>{if(field)composerCaretRefs.current[name]={start:field.selectionStart??0,end:field.selectionEnd??field.selectionStart??0}}
  const insertComposerReaction=(name,key,draft,commit)=>{
-  const current=visibleDraft(draft),saved=composerCaretRefs.current[name]||{start:current.length,end:current.length};
+  const current=visibleDraft(draft),field=composerInputRefs.current[name];
+  const live=field&&typeof document!=='undefined'&&document.activeElement===field?{start:field.selectionStart??0,end:field.selectionEnd??field.selectionStart??0}:null;
+  const saved=live||composerCaretRefs.current[name]||{start:current.length,end:current.length};
   const start=Math.max(0,Math.min(current.length,saved.start)),end=Math.max(start,Math.min(current.length,saved.end));
   const rawOffset=offset=>{let raw=0,visible=0;const pattern=/\[\[sj:[a-z0-9_-]+\]\]/gi;while(raw<draft.length){pattern.lastIndex=raw;const match=pattern.exec(draft),stop=match?match.index:draft.length,step=Math.min(stop-raw,Math.max(0,offset-visible));raw+=step;visible+=step;if(visible>=offset)return raw;if(!match)break;raw=pattern.lastIndex}return draft.length};
   const rawStart=rawOffset(start),rawEnd=rawOffset(end),isSticker=!!PREMIUM_REACTION_MAP[key];
@@ -272,8 +274,9 @@ export default function SocialApp({ user: initialUser }) {
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const field=composerInputRefs.current[name];if(field){field.focus();field.setSelectionRange(caret,caret);saveComposerCaret(name,field)}}));
  }
  const insertMessageReaction=key=>{
-  const current=visibleDraft(messageDraft);
-  const saved=messageCaretRef.current||{start:current.length,end:current.length};
+  const current=visibleDraft(messageDraft),field=messageInputRef.current;
+  const live=field&&typeof document!=='undefined'&&document.activeElement===field?{start:field.selectionStart??0,end:field.selectionEnd??field.selectionStart??0}:null;
+  const saved=live||messageCaretRef.current||{start:current.length,end:current.length};
   const safeStart=Math.max(0,Math.min(current.length,saved.start));
   const safeEnd=Math.max(safeStart,Math.min(current.length,saved.end));
   const rawIndexForVisibleOffset=(raw,offset)=>{
