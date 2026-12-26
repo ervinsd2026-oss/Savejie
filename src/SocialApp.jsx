@@ -94,7 +94,7 @@ function AccountEmojiPicker({plan,onPick}) {
   : <EmojiPicker onPick={onPick}/>;
 }
 function appendPickedReaction(current,key) {
- return current+(current&&!/\\s$/.test(current)?' ':'')+(PREMIUM_REACTION_MAP[key]||/^flag-[A-Z]{2}$/.test(key)?'[[sj:'+key+']]':key);
+ return current+(current&&!/\s$/.test(current)?' ':'')+(PREMIUM_REACTION_MAP[key]||/^flag-[A-Z]{2}$/.test(key)?'[[sj:'+key+']]':key);
 }
 function EmojiPicker({onPick}) {
  const [category,setCategory]=useState('faces');
@@ -118,9 +118,9 @@ function Avatar({user,size=44}) { const plan=user?.subscription_status==='active
 function dateLabel(value) { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('lv-LV',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) }
 function RichText({text=''}) {
  const raw=String(text);
- const tokens=raw.split(/(\\[\\[sj:[a-z0-9_-]+\\]\\])/gi);
+ const tokens=raw.split(/(\[\[sj:[a-z0-9_-]+\]\])/gi);
  return <>{tokens.map((token,index)=>{
-  const match=token.match(/^\\[\\[sj:([a-z0-9_-]+)\\]\\]$/i);
+  const match=token.match(/^\[\[sj:([a-z0-9_-]+)\]\]$/i);
   if(match){
    const key=match[1];
    if(key.startsWith('flag-')){
