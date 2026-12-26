@@ -321,3 +321,40 @@
 @media(max-width:900px){.sj-premium-hero{padding:30px 26px;grid-template-columns:minmax(0,1.2fr) minmax(180px,.8fr)}.sj-plan-card{padding:20px 15px}.sj-plan-price strong{font-size:28px}}
 @media(max-width:700px){.sj-premium-page{gap:23px}.sj-premium-hero{grid-template-columns:1fr;padding:27px 22px 18px;min-height:0}.sj-premium-hero-art{min-height:165px}.sj-premium-emblem{width:135px;height:135px}.sj-premium-emblem svg{width:30px}.sj-premium-plans{grid-template-columns:1fr;gap:17px}.sj-plan-card{padding:21px}.sj-plan-desc{min-height:0}.sj-plan-card ul{gap:10px}.sj-compare-table{overflow-x:auto}.sj-compare-row{min-width:520px;padding:12px}.sj-premium-faq{padding:17px}.sj-premium-hero h1{font-size:34px}}
 @media(min-width:701px) and (max-width:1050px){.sj-premium-plans{grid-template-columns:1fr 1fr}.sj-plan-free{grid-column:1/-1}}
+
+/* Subscription identity and premium reaction interactions */
+.sj-plan-badge{display:inline-flex;vertical-align:middle;align-items:center;margin-left:7px;padding:3px 7px;border-radius:20px;font-size:8px;font-weight:900;letter-spacing:.7px;white-space:nowrap}
+.sj-plan-badge.premium{border:1px solid #bd8c4c;background:linear-gradient(110deg,#5b4024,#33271d);color:#f4c77e}
+.sj-plan-badge.plus{border:1px solid #a68bc8;background:linear-gradient(110deg,#46335f,#2b2437);color:#e0c8ff}
+.sj-avatar-premium{box-shadow:0 0 0 2px #dca957,0 0 0 5px #dca95732}
+.sj-avatar-plus{box-shadow:0 0 0 2px #b69bdc,0 0 0 5px #b69bdc35}
+.sj-post-reactions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 9px}
+.sj-reaction-list{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.sj-reaction-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #4b4038;border-radius:20px;background:#282321;color:#f1d3a2;font-size:13px}
+.sj-reaction-chip b{font-size:9px;color:#d9c8b7}
+.sj-reaction-chip.mine{border-color:#d5a257;background:#4a3522}
+.sj-reaction-chip.animated{animation:sjReactionPulse 1.8s ease-in-out infinite}
+.sj-reaction-picker-wrap{position:relative}
+.sj-reaction-open{border:1px solid #5b4938;border-radius:9px;background:#2c2521;color:#e8bc78;padding:7px 10px;font-size:10px;font-weight:800;cursor:pointer}
+.sj-reaction-picker{position:absolute;z-index:25;right:0;bottom:calc(100% + 8px);display:flex;gap:4px;padding:7px;border:1px solid #6b543d;border-radius:12px;background:#211e20;box-shadow:0 12px 30px #000b}
+.sj-reaction-picker button{display:grid;place-items:center;width:34px;height:34px;border:1px solid #514338;border-radius:9px;background:#302a27;font-size:19px;cursor:pointer}
+.sj-reaction-picker button.plus-only{border-color:#8e75ad;background:#342b40}
+.sj-reaction-picker button:hover{transform:translateY(-3px);box-shadow:0 5px 12px #0006}
+@keyframes sjReactionPulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.08)}}
+.sj-premium-demo{display:grid;gap:18px}
+.sj-premium-demo-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sj-premium-demo-card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:18px;border:1px solid #5d4834;border-radius:16px;background:linear-gradient(145deg,#292321,#1b1a1d)}
+.sj-premium-demo-card.plus{border-color:#79638f;background:linear-gradient(145deg,#2c2535,#1b1a1d)}
+.sj-demo-label{color:#e5b66f;font-size:8px;font-weight:900;letter-spacing:1.5px}
+.sj-premium-demo-card.plus .sj-demo-label{color:#d2b7f4}
+.sj-demo-reactions{display:flex;align-items:center;gap:10px;min-height:54px}
+.sj-demo-reactions i{font-size:26px;font-style:normal;filter:drop-shadow(0 5px 8px #0008)}
+.sj-demo-reactions .sj-demo-3d{font-size:36px;animation:sjReactionPulse 1.6s ease-in-out infinite}
+.sj-demo-reactions .delay{animation-delay:.45s}
+.sj-premium-demo-card>b{font-size:12px;color:#f5eee7}
+.sj-premium-demo-card>small{font-size:10px;color:#a99e98;line-height:1.6}
+.sj-demo-profile{display:flex;align-items:center;gap:11px;min-height:58px}
+.sj-demo-profile>div{display:grid;gap:4px}
+.sj-demo-profile b{font-size:11px;color:#f6eee7}
+.sj-demo-profile small{font-size:9px;color:#9f9691}
+@media(max-width:700px){.sj-premium-demo-cards{grid-template-columns:1fr}.sj-post-reactions{align-items:flex-start;flex-direction:column}.sj-reaction-picker{left:0;right:auto}}
