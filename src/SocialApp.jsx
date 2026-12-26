@@ -258,22 +258,41 @@ export default function SocialApp({ user: initialUser }) {
  const openDirectMessage=async person=>{setError('');setMessagePeople([]);setMessageSearch('');try{const d=await api('/api/messages',{method:'POST',body:JSON.stringify({recipientId:person.id})});setSelectedConversation(d.conversationId);setActive('messages');setConversationDetail({other:person,blocked:false});setMessageBlocked(false)}catch(e){setError(e.message)}}
  const sendDirectMessage=async e=>{e.preventDefault();if(!selectedConversation||messageBusy||(!messageDraft.trim()&&!messageFile)||messageBlocked)return;setMessageBusy(true);setError('');try{let data;if(messageFile){const form=new FormData();form.append('action','send');form.append('body',messageDraft);form.append('media',messageFile);const response=await fetch('/api/messages/'+selectedConversation,{method:'POST',credentials:'same-origin',body:form});const raw=await response.text();data=raw?JSON.parse(raw):{};if(!response.ok)throw new Error(data.error||'Ziņu neizdevās nosūtīt.')}else data=await api('/api/messages/'+selectedConversation,{method:'POST',body:JSON.stringify({action:'send',body:messageDraft})});if(data.message)setMessages(v=>[...v,data.message]);setMessageDraft('');setMessageFile(null);if(messageFileInput.current)messageFileInput.current.value='';api('/api/messages').then(d=>setConversations(d.conversations||[])).catch(()=>{})}catch(e){setError(e.message)}finally{setMessageBusy(false)}}
  const insertMessageReaction=key=>{
-  const input=messageInputRef.current;
   const current=visibleDraft(messageDraft);
   const saved=messageCaretRef.current||{start:current.length,end:current.length};
-  const start=input&&document.activeElement===input&&typeof input.selectionStart==='number'?input.selectionStart:saved.start;
-  const end=input&&document.activeElement===input&&typeof input.selectionEnd==='number'?input.selectionEnd:saved.end;
-  const safeStart=Math.max(0,Math.min(current.length,start));
-  const safeEnd=Math.max(safeStart,Math.min(current.length,end));
-  const token=PREMIUM_REACTION_MAP[key]||/^flag-[A-Z]{2}$/.test(key);
-  if(token){setMessageDraft(v=>appendPickedReaction(v,key));return}
-  const before=current.slice(0,safeStart),after=current.slice(safeEnd);
-  const inserted=key+(/^[\s]/.test(after)?'':' ');
-  const next=before+inserted+after;
-  const hidden=stickerTokens(messageDraft);
-  const caret=before.length+inserted.length;
+  const safeStart=Math.max(0,Math.min(current.length,saved.start));
+  const safeEnd=Math.max(safeStart,Math.min(current.length,saved.end));
+  const rawIndexForVisibleOffset=(raw,offset)=>{
+   let visible=0,index=0;
+   const pattern=/\\[\\[sj:[a-z0-9_-]+\\]\\]/gi;
+   while(index<raw.length){
+    pattern.lastIndex=index;
+    const match=pattern.exec(raw);
+    const stop=match?match.index:raw.length;
+    const count=Math.min(stop-index,Math.max(0,offset-visible));
+    visible+=count;index+=count;
+    if(visible>=offset)return index;
+    if(!match){break}
+    index=pattern.lastIndex;
+   }
+   return raw.length;
+  };
+  const rawStart=rawIndexForVisibleOffset(messageDraft,safeStart);
+  const rawEnd=rawIndexForVisibleOffset(messageDraft,safeEnd);
+  const token=!!PREMIUM_REACTION_MAP[key]||/^flag-[A-Z]{2}$/.test(key);
+  let next,caret=safeStart;
+  if(token){
+   const sticker='[[sj:'+key+']]';
+   next=messageDraft.slice(0,rawStart)+sticker+messageDraft.slice(rawStart);
+  }else{
+   const after=current.slice(safeEnd);
+   const inserted=key+(/^[\\s]/.test(after)?'':' ');
+   const rawInserted=messageDraft.slice(0,rawStart)+inserted+messageDraft.slice(rawEnd);
+   next=rawInserted;
+   caret=safeStart+inserted.length;
+  }
   messageCaretRef.current={start:caret,end:caret};
-  setMessageDraft(next+(hidden?(next&&!/\s$/.test(next)?' ':'')+hidden:''));
+  setMessageDraft(next);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const field=messageInputRef.current;if(field){field.focus();field.setSelectionRange(caret,caret);messageCaretRef.current={start:caret,end:caret}}}));
  }
  const dismissMessageToast=id=>setMessageToasts(v=>v.filter(x=>x.id!==id))
@@ -315,7 +334,7 @@ export default function SocialApp({ user: initialUser }) {
         <header className="sj-thread-head"><Avatar user={conversationDetail?.other||{display_name:'Lietotājs'}} size={42}/><div><b>{conversationDetail?.other?.display_name||'Saruna'}</b><small>@{conversationDetail?.other?.username||''}</small></div><button type="button" className={messageBlocked?'blocked':''} onClick={toggleMessageBlock}>{messageBlocked?'Atbloķēt':'Bloķēt'}</button></header>
         <div className="sj-message-history">{messages.length===0?<div className="sj-message-empty-thread">Šī ir jūsu sarunas sākums. Pasaki sveiki! 👋</div>:messages.map(m=><article key={m.id} className={'sj-chat-message '+(m.sender_id===user.id?'mine':'theirs')}><div className="sj-chat-bubble">{m.body&&<p><RichText text={m.body}/></p>}{m.media_url&&<img className="sj-chat-image" src={m.media_url} alt="Pievienotais attēls"/>}<small>{dateLabel(m.created_at)}{m.sender_id===user.id&&<span>{m.is_read?' · Izlasīts':' · Nosūtīts'}</span>}</small></div>{m.sender_id===user.id&&<button type="button" className="sj-message-delete" onClick={()=>deleteDirectMessage(m.id)} title="Dzēst ziņu"><Trash2 size={13}/></button>}</article>)}</div>
         {messageTyping.length>0&&<div className="sj-typing-indicator">{messageTyping[0].display_name} raksta <span>•••</span></div>}
-        {messageBlocked?<div className="sj-message-blocked">Šī sarakste ir bloķēta. Atbloķē lietotāju, lai turpinātu.</div>:<form className="sj-message-composer" onSubmit={sendDirectMessage}><input ref={messageFileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sj-file-input" onChange={e=>setMessageFile(e.target.files?.[0]||null)}/><button type="button" className="sj-message-attach" onClick={()=>messageFileInput.current?.click()} title="Pievienot attēlu"><Image size={18}/></button><span className="sj-message-emoji"><button type="button" className="sj-message-attach" onClick={()=>setEmojiPicker(v=>v==="message-composer"?"":"message-composer")} title="Pievienot emocijzīmi"><Smile size={18}/></button>{emojiPicker==="message-composer"&&<AccountEmojiPicker plan={user?.subscription_status==="active"?user.subscription_plan:"free"} multiSelect onPick={insertMessageReaction} onConfirm={keys=>{setMessageDraft(v=>keys.reduce((draft,key)=>appendPickedReaction(draft,key),v));setEmojiPicker("")}}/>}</span><input ref={messageInputRef} value={visibleDraft(messageDraft)} onSelect={e=>{messageCaretRef.current={start:e.currentTarget.selectionStart??0,end:e.currentTarget.selectionEnd??e.currentTarget.selectionStart??0}}} onClick={e=>{messageCaretRef.current={start:e.currentTarget.selectionStart??0,end:e.currentTarget.selectionEnd??e.currentTarget.selectionStart??0}}} onKeyUp={e=>{messageCaretRef.current={start:e.currentTarget.selectionStart??0,end:e.currentTarget.selectionEnd??e.currentTarget.selectionStart??0}}} onBlur={e=>{messageCaretRef.current={start:e.currentTarget.selectionStart??0,end:e.currentTarget.selectionEnd??e.currentTarget.selectionStart??0}}} onChange={e=>{messageCaretRef.current={start:e.target.selectionStart??e.target.value.length,end:e.target.selectionEnd??e.target.value.length};setMessageDraft(v=>updateDraftText(e.target.value,v));sendTypingSignal()}} maxLength={2000} placeholder="Raksti privātu ziņu…"/><span className="sj-message-sticker-preview"><RichText text={stickerTokens(messageDraft)}/></span><button type="submit" disabled={messageBusy||(!messageDraft.trim()&&!messageFile)}><Send size={17}/></button></form>}
+        {messageBlocked?<div className="sj-message-blocked">Šī sarakste ir bloķēta. Atbloķē lietotāju, lai turpinātu.</div>:<form className="sj-message-composer" onSubmit={sendDirectMessage}><input ref={messageFileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sj-file-input" onChange={e=>setMessageFile(e.target.files?.[0]||null)}/><button type="button" className="sj-message-attach" onClick={()=>messageFileInput.current?.click()} title="Pievienot attēlu"><Image size={18}/></button><span className="sj-message-emoji"><button type="button" className="sj-message-attach" onMouseDown={e=>{const field=messageInputRef.current;if(field){messageCaretRef.current={start:field.selectionStart??0,end:field.selectionEnd??field.selectionStart??0};e.preventDefault()}}} onClick={()=>setEmojiPicker(v=>v==="message-composer"?"":"message-composer")} title="Pievienot emocijzīmi"><Smile size={18}/></button>{emojiPicker==="message-composer"&&<AccountEmojiPicker plan={user?.subscription_status==="active"?user.subscription_plan:"free"} multiSelect onPick={insertMessageReaction} onConfirm={keys=>{setMessageDraft(v=>keys.reduce((draft,key)=>appendPickedReaction(draft,key),v));setEmojiPicker("")}}/>}</span><input ref={messageInputRef} dir="ltr" style={{direction:"ltr",unicodeBidi:"plaintext",textAlign:"left"}} value={visibleDraft(messageDraft)} onSelect={e=>{messageCaretRef.current={start:e.currentTarget.selectionStart??0,end:e.currentTarget.selectionEnd??e.currentTarget.selectionStart??0}}} onClick={e=>{messageCaretRef.current={start:e.currentTarget.selectionStart??0,end:e.currentTarget.selectionEnd??e.currentTarget.selectionStart??0}}} onKeyUp={e=>{messageCaretRef.current={start:e.currentTarget.selectionStart??0,end:e.currentTarget.selectionEnd??e.currentTarget.selectionStart??0}}} onBlur={e=>{messageCaretRef.current={start:e.currentTarget.selectionStart??0,end:e.currentTarget.selectionEnd??e.currentTarget.selectionStart??0}}} onChange={e=>{messageCaretRef.current={start:e.target.selectionStart??e.target.value.length,end:e.target.selectionEnd??e.target.value.length};setMessageDraft(v=>updateDraftText(e.target.value,v));sendTypingSignal()}} maxLength={2000} placeholder="Raksti privātu ziņu…"/><span className="sj-message-sticker-preview"><RichText text={stickerTokens(messageDraft)}/></span><button type="submit" disabled={messageBusy||(!messageDraft.trim()&&!messageFile)}><Send size={17}/></button></form>}
         {messageFile&&<div className="sj-message-file-label">📎 {messageFile.name}<button type="button" onClick={()=>{setMessageFile(null);if(messageFileInput.current)messageFileInput.current.value=''}}>Noņemt</button></div>}
        </>}
       </div>
