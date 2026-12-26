@@ -245,3 +245,7 @@
 .sj-post-actions>button{cursor:pointer}
 .sj-post-actions>button:hover{color:#ffd08a}
 @media(max-width:700px){.sj-post-actions{gap:7px;flex-wrap:wrap}.sj-post-actions>button{font-size:10px}.sj-post-more{margin-left:auto}}
+
+.sj-inline-draft-flag-preview{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin-top:7px;padding:5px 8px;border:1px solid #49403a;border-radius:8px;background:#201e1e;color:#b9afa5;font-size:12px}
+.sj-inline-draft-flag-preview .sj-inline-flag,.sj-compose-flag-preview .sj-inline-flag{width:24px;height:18px;object-fit:cover;vertical-align:-3px;border-radius:2px}
+.sj-post-comments .sj-inline-draft-flag-preview{margin:6px 0 0 0}
