@@ -376,3 +376,10 @@
 .sj-profile-theme-aurora .sj-cover{background:radial-gradient(ellipse at 20% 20%,#6b4c9c77,transparent 48%),radial-gradient(ellipse at 85% 70%,#347b7977,transparent 48%),linear-gradient(115deg,#1d1b2b,#1b2428)}
 .sj-theme-select-label select{width:100%;margin-top:7px;padding:11px 12px;border:1px solid #55463d;border-radius:10px;background:#242124;color:#f2e9df;font:inherit}
 .sj-theme-select-label small{display:block;margin-top:6px;color:#d8aa6a;font-size:10px}
+
+.sj-manage-subscription{justify-self:start;padding:8px 11px;border:1px solid #6e563c;border-radius:9px;background:#30261d;color:#edc47f;font-size:10px;font-weight:800;cursor:pointer}
+.sj-manage-subscription:hover{background:#473522}
+.sj-reaction-chip.animated{perspective:500px;transform-style:preserve-3d;animation:sjReaction3D 2.4s ease-in-out infinite}
+.sj-reaction-chip.animated:first-child{animation-delay:.2s}
+.sj-demo-reactions .sj-demo-3d{transform-style:preserve-3d;animation:sjReaction3D 2.2s ease-in-out infinite}
+@keyframes sjReaction3D{0%,100%{transform:perspective(500px) rotateY(-12deg) rotateX(7deg) translateY(0) scale(1);filter:drop-shadow(0 4px 3px #0008)}50%{transform:perspective(500px) rotateY(18deg) rotateX(-8deg) translateY(-7px) scale(1.16);filter:drop-shadow(0 10px 6px #0009)}}
