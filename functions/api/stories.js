@@ -22,7 +22,7 @@ export async function onRequest({ request, env }) {
 
   if (request.method === "GET") {
     const rows = await env.DB.prepare(
-      "SELECT s.id,s.user_id,s.media_type,s.expires_at,s.created_at,u.username,u.display_name,u.avatar_url FROM stories s JOIN users u ON u.id=s.user_id WHERE s.expires_at > ? ORDER BY s.created_at DESC LIMIT 100"
+      "SELECT s.id,s.user_id,s.media_key,s.media_type,s.expires_at,s.created_at,u.username,u.display_name,u.avatar_url FROM stories s JOIN users u ON u.id=s.user_id WHERE s.expires_at > ? ORDER BY s.created_at DESC LIMIT 100"
     ).bind(new Date().toISOString()).all();
     const stories = await Promise.all((rows.results || []).map(async s => {
       const object = await env.MEDIA.head(s.media_key);
@@ -61,7 +61,7 @@ export async function onRequest({ request, env }) {
       await env.MEDIA.delete(key);
       throw error;
     }
-    return json({ story: { id, user_id:user.id, username:user.username, display_name:user.display_name, avatar_url:user.avatar_url, media_type:isVideo?"video":"image", media_url:"/api/story-media/"+id, expires_at:expires.toISOString(), created_at:now.toISOString() } }, 201);
+    return json({ story: { id, user_id:user.id, username:user.username, display_name:user.display_name, avatar_url:user.avatar_url, media_type:isVideo?"video":"image", title:String(form.get("title")||"").trim().slice(0,60), description:String(form.get("description")||"").trim().slice(0,180), media_url:"/api/story-media/"+id, expires_at:expires.toISOString(), created_at:now.toISOString() } }, 201);
   }
   return json({ error: "Nepareiza pieprasījuma metode." }, 405);
 }
