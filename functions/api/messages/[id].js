@@ -1,0 +1,63 @@
+import { currentUser } from "../_auth.js";
+function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
+async function member(db,id,userId){return db.prepare("SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,userId).first()}
+export async function onRequest({request,env,params}){
+ if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
+ const me=await currentUser(request,env);if(!me)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
+ const id=String(params.id||"");
+ try{
+  if(!await member(env.DB,id,me.id))return json({error:"Šī saruna nav pieejama."},404);
+  const other=await env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url FROM conversation_members cm JOIN users u ON u.id=cm.user_id WHERE cm.conversation_id=? AND cm.user_id<>? LIMIT 1").bind(id,me.id).first();
+  if(!other)return json({error:"Sarunas dalībnieks nav atrasts."},404);
+  if(request.method==="GET"){
+   await env.DB.prepare("INSERT OR IGNORE INTO message_reads(message_id,user_id) SELECT m.id,? FROM messages m WHERE m.conversation_id=? AND m.sender_id<>? AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?)").bind(me.id,id,me.id,me.id).run();
+   const [list,typing,blocked]=await Promise.all([
+    env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.sender_id,u.display_name,u.username,u.avatar_url,EXISTS(SELECT 1 FROM message_reads r WHERE r.message_id=m.id AND r.user_id<>m.sender_id) AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.conversation_id=? AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 100").bind(id,me.id).all(),
+    env.DB.prepare("SELECT u.id,u.display_name FROM message_typing t JOIN users u ON u.id=t.user_id WHERE t.conversation_id=? AND t.user_id<>? AND t.expires_at>?").bind(id,me.id,new Date().toISOString()).all(),
+    env.DB.prepare("SELECT 1 FROM message_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(me.id,other.id,other.id,me.id).first()
+   ]);
+   return json({conversation:{id,other,blocked:!!blocked},messages:(list.results||[]).reverse().map(m=>({...m,media_url:m.media_key?"/api/messages/media/"+m.id:null})),typing:typing.results||[]});
+  }
+  if(request.method==="POST"){
+   const type=request.headers.get("content-type")||"";
+   let body={},file=null;
+   if(type.includes("multipart/form-data")){const form=await request.formData();body={action:String(form.get("action")||"send"),body:String(form.get("body")||"")};file=form.get("media");if(file&&typeof file.arrayBuffer!=="function")file=null}
+   else body=await request.json().catch(()=>({}));
+   if(body.action==="typing"){
+    await env.DB.prepare("INSERT INTO message_typing(conversation_id,user_id,expires_at) VALUES(?,?,?) ON CONFLICT(conversation_id,user_id) DO UPDATE SET expires_at=excluded.expires_at").bind(id,me.id,new Date(Date.now()+6500).toISOString()).run();
+    return json({ok:true});
+   }
+   if(body.action==="block"||body.action==="unblock"){
+    if(body.action==="block")await env.DB.prepare("INSERT OR IGNORE INTO message_blocks(blocker_id,blocked_id) VALUES(?,?)").bind(me.id,other.id).run();
+    else await env.DB.prepare("DELETE FROM message_blocks WHERE blocker_id=? AND blocked_id=?").bind(me.id,other.id).run();
+    return json({ok:true,blocked:body.action==="block"});
+   }
+   if(body.action==="delete"){
+    const messageId=String(body.messageId||"");
+    const result=await env.DB.prepare("DELETE FROM messages WHERE id=? AND conversation_id=? AND sender_id=?").bind(messageId,id,me.id).run();
+    if(!result.meta?.changes)return json({error:"Ziņu nevar izdzēst."},404);
+    return json({ok:true});
+   }
+   if(body.action!=="send")return json({error:"Nezināma darbība."},400);
+   const text=String(body.body||"").trim();
+   if(!text&&!file)return json({error:"Ieraksti ziņu vai pievieno attēlu."},400);
+   if(text.length>2000)return json({error:"Ziņa nedrīkst pārsniegt 2000 rakstzīmes."},400);
+   const blocked=await env.DB.prepare("SELECT 1 FROM message_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(me.id,other.id,other.id,me.id).first();
+   if(blocked)return json({error:"Ziņu nosūtīšana šajā sarunā ir bloķēta."},403);
+   let key=null;
+   if(file){
+    if(!env.MEDIA)return json({error:"Failu krātuve nav pieslēgta."},503);
+    if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size<1||file.size>10*1024*1024)return json({error:"Pievieno JPG, PNG, WEBP vai GIF attēlu līdz 10 MB."},400);
+    key="messages/"+id+"/"+crypto.randomUUID();
+    await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"private, max-age=60"}});
+   }
+   const messageId=crypto.randomUUID();
+   try{await env.DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body,media_key) VALUES(?,?,?,?,?)").bind(messageId,id,me.id,text,key).run()}
+   catch(e){if(key)await env.MEDIA.delete(key);throw e}
+   await env.DB.prepare("DELETE FROM message_typing WHERE conversation_id=? AND user_id=?").bind(id,me.id).run();
+   const message=await env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.sender_id,u.display_name,u.username,u.avatar_url,0 AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?").bind(messageId).first();
+   return json({message:{...message,media_url:key?"/api/messages/media/"+messageId:null}},201);
+  }
+  return json({error:"Nepareiza pieprasījuma metode."},405);
+ }catch(e){console.error("conversation API",e);return json({error:"Neizdevās apstrādāt sarunu."},500)}
+}
