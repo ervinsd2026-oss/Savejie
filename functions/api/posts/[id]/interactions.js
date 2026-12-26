@@ -6,14 +6,15 @@ export async function onRequest({request,env,params}){
  const post=await env.DB.prepare("SELECT id FROM posts WHERE id=?").bind(params.id).first();
  if(!post)return json({error:"Šis ieraksts vairs nav pieejams."},404);
  if(request.method==="GET"){
-  const [comments,replies,counts]=await Promise.all([
+  const [comments,replies,counts,reactions]=await Promise.all([
    env.DB.prepare("SELECT c.id,c.body,c.created_at,u.id AS user_id,u.display_name,u.username,u.avatar_url FROM post_comments c JOIN users u ON u.id=c.user_id WHERE c.post_id=? ORDER BY c.created_at ASC").bind(params.id).all(),
    env.DB.prepare("SELECT r.id,r.comment_id,r.body,r.created_at,u.id AS user_id,u.display_name,u.username,u.avatar_url FROM post_comment_replies r JOIN users u ON u.id=r.user_id WHERE r.post_id=? ORDER BY r.created_at ASC").bind(params.id).all(),
-   env.DB.prepare("SELECT (SELECT COUNT(*) FROM post_likes WHERE post_id=?) AS likes,(SELECT COUNT(*) FROM post_likes WHERE post_id=? AND user_id=?) AS liked").bind(params.id,params.id,user.id).first()
+   env.DB.prepare("SELECT (SELECT COUNT(*) FROM post_likes WHERE post_id=?) AS likes,(SELECT COUNT(*) FROM post_likes WHERE post_id=? AND user_id=?) AS liked").bind(params.id,params.id,user.id).first(),
+   env.DB.prepare("SELECT reaction_key,COUNT(*) AS total,SUM(CASE WHEN user_id=? THEN 1 ELSE 0 END) AS mine FROM post_reactions WHERE post_id=? GROUP BY reaction_key").bind(user.id,params.id).all()
   ]);
   const byComment={};
   for(const reply of replies.results||[]){(byComment[reply.comment_id] ||= []).push(reply)}
-  return json({comments:(comments.results||[]).map(c=>({...c,replies:byComment[c.id]||[]})),likes:counts?.likes||0,liked:!!counts?.liked});
+  return json({comments:(comments.results||[]).map(c=>({...c,replies:byComment[c.id]||[]})),likes:counts?.likes||0,liked:!!counts?.liked,reactions:(reactions.results||[]).map(r=>({key:r.reaction_key,count:r.total,mine:!!r.mine}))});
  }
  if(request.method==="POST"){
   let data;try{data=await request.json()}catch{return json({error:"Nepareizs pieprasījums."},400)}
@@ -31,6 +32,21 @@ export async function onRequest({request,env,params}){
    await env.DB.prepare("INSERT INTO post_comments (id,post_id,user_id,body) VALUES (?,?,?,?)").bind(id,params.id,user.id,body).run();
    const comment=await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.id AS user_id,u.display_name,u.username,u.avatar_url FROM post_comments c JOIN users u ON u.id=c.user_id WHERE c.id=?").bind(id).first();
    return json({comment:{...comment,replies:[]}},201);
+  }
+  if(data.action==="reaction"){
+   const key=String(data.reaction||"");
+   const allowed=["fire","clap","heart_eyes","star"];
+   const plusOnly=["sparkle","crown"];
+   const plan=await env.DB.prepare("SELECT subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(user.id).first();
+   const activePlan=(plan?.subscription_status==="active"&&(!plan.subscription_ends_at||plan.subscription_ends_at>new Date().toISOString()))?plan.subscription_plan:"free";
+   if(!allowed.includes(key)&&!plusOnly.includes(key))return json({error:"Šī reakcija nav pieejama."},400);
+   if(activePlan==="free")return json({error:"Īpašās reakcijas pieejamas Premium abonentiem."},403);
+   if(plusOnly.includes(key)&&activePlan!=="premium_plus")return json({error:"Šī animētā reakcija pieejama tikai Premium Plus."},403);
+   const existing=await env.DB.prepare("SELECT reaction_key FROM post_reactions WHERE post_id=? AND user_id=?").bind(params.id,user.id).first();
+   if(existing?.reaction_key===key)await env.DB.prepare("DELETE FROM post_reactions WHERE post_id=? AND user_id=?").bind(params.id,user.id).run();
+   else await env.DB.prepare("INSERT INTO post_reactions (post_id,user_id,reaction_key) VALUES (?,?,?) ON CONFLICT(post_id,user_id) DO UPDATE SET reaction_key=excluded.reaction_key,created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(params.id,user.id,key).run();
+   const rows=await env.DB.prepare("SELECT reaction_key,COUNT(*) AS total,SUM(CASE WHEN user_id=? THEN 1 ELSE 0 END) AS mine FROM post_reactions WHERE post_id=? GROUP BY reaction_key").bind(user.id,params.id).all();
+   return json({reactions:(rows.results||[]).map(r=>({key:r.reaction_key,count:r.total,mine:!!r.mine})),selected:existing?.reaction_key===key?null:key});
   }
   if(data.action==="reply"){
    const commentId=String(data.commentId||"");
