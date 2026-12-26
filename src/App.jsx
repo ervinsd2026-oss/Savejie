@@ -38,7 +38,7 @@ function App(){
  return <div className="app-shell">
   <header className="topbar">
    <button className="mobile-menu icon-btn" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Izvēlne">{mobileMenu?<X/>:<Menu/>}</button>
-   <button className="brand" onClick={()=>selectNav('home')}><span className="brand-mark"><span/></span><span>SAVĒJIE</span></button>
+   <button className="brand" onClick={()=>selectNav('home')}><span>Savējie</span></button>
    <label className="searchbox"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Meklē cilvēkus, grupas un mirkļus..."/></label>
    <div className="top-actions"><button className="icon-btn notification-btn" onClick={()=>selectNav('notifications')}><Bell size={19}/><i/></button><button className="user-chip" onClick={()=>selectNav('profile')}><Avatar src={people[2].photo} size={34}/><span>Elīna</span></button></div>
   </header>
