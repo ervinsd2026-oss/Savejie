@@ -272,8 +272,9 @@ export default function SocialApp({ user: initialUser }) {
   const next=before+inserted+after;
   const hidden=stickerTokens(messageDraft);
   const caret=before.length+inserted.length;
+  messageCaretRef.current={start:caret,end:caret};
   setMessageDraft(next+(hidden?(next&&!/\s$/.test(next)?' ':'')+hidden:''));
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const field=messageInputRef.current;if(field){field.focus();field.setSelectionRange(caret,caret)}}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const field=messageInputRef.current;if(field){field.focus();field.setSelectionRange(caret,caret);messageCaretRef.current={start:caret,end:caret}}}));
  }
  const dismissMessageToast=id=>setMessageToasts(v=>v.filter(x=>x.id!==id))
  const sendTypingSignal=()=>{if(selectedConversation)fetch('/api/messages/'+selectedConversation,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'typing'})}).catch(()=>{})}
