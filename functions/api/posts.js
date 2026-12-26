@@ -7,8 +7,10 @@ export async function onRequest({request,env}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  if(request.method==="GET"){
-  const result=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM post_comments c WHERE c.post_id=p.id) AS comments FROM posts p JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 50").bind(user.id).all();
-  const posts=(result.results||[]).map(p=>({...p,media_url:p.media_key?"/api/post-media/"+p.id:null}));
+  const result=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url,u.subscription_plan,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM post_comments c WHERE c.post_id=p.id) AS comments FROM posts p JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 50").bind(user.id).all();
+  const reactionRows=await env.DB.prepare("SELECT r.post_id,r.reaction_key,COUNT(*) AS total,SUM(CASE WHEN r.user_id=? THEN 1 ELSE 0 END) AS mine FROM post_reactions r JOIN posts p ON p.id=r.post_id WHERE p.id IN (SELECT id FROM posts ORDER BY created_at DESC LIMIT 50) GROUP BY r.post_id,r.reaction_key").bind(user.id).all();
+  const reactionMap={};for(const r of reactionRows.results||[]){(reactionMap[r.post_id]||=[]).push({key:r.reaction_key,count:r.total,mine:!!r.mine})}
+  const posts=(result.results||[]).map(p=>({...p,reactions:reactionMap[p.id]||[],media_url:p.media_key?"/api/post-media/"+p.id:null}));
   const stats=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM posts WHERE user_id=?) AS posts,(SELECT COUNT(*) FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)) AS friends,(SELECT COUNT(*) FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.user_id=? AND c.is_group=1) AS groups").bind(user.id,user.id,user.id,user.id).first();
   return json({posts,stats:stats||{posts:0,friends:0,groups:0}});
  }
