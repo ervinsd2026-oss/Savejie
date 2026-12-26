@@ -39,3 +39,15 @@
 .sj-profile-interests>div{display:flex;flex-wrap:wrap;gap:7px}
 .sj-profile-interests span{display:inline-flex}
 @media(max-width:700px){.sj-edit{max-height:calc(100dvh - 24px);padding:17px}.sj-avatar-editor,.sj-interest-editor{padding:11px}.sj-interest-options button{padding:7px 9px}}
+
+.sj-discover{display:grid;gap:14px}
+.sj-discover-intro{font-size:12px;line-height:1.7;color:#aaa;margin:0 2px 6px}
+.sj-people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.sj-person-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:20px 14px;border:1px solid #3a3438;border-radius:17px;background:linear-gradient(145deg,#252326,#19191d)}
+.sj-person-card>b{font-size:14px}
+.sj-person-card>small{font-size:10px;color:#999}
+.sj-match-count{font-size:10px;color:#f4bd68;font-weight:700}
+.sj-person-card>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px}
+.sj-person-card i{font-style:normal;font-size:9px;color:#e8c68f;background:#3a2c20;border:1px solid #60472d;border-radius:14px;padding:5px 8px}
+.sj-profile-interests{display:grid;gap:9px;margin:17px 0}
+@media(max-width:700px){.sj-people-grid{grid-template-columns:1fr}}
