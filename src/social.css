@@ -17,3 +17,25 @@
 
 /* Compact profile statistics under the signed-in user's name */
 .sj-sidebar-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;margin-top:9px;padding-top:12px;border-top:1px solid #393438}.sj-sidebar-stats>div{display:grid;gap:4px;justify-items:center;min-width:0}.sj-sidebar-stats b{font-size:17px;color:#ffd078;font-weight:800}.sj-sidebar-stats span{font-size:9px;color:#aaa;white-space:nowrap}.sj-profile-stats{flex-wrap:wrap}
+
+/* Expanded profile editor: device uploads, interest chips and about section */
+.sj-edit{max-height:min(90vh,900px);overflow-y:auto;overscroll-behavior:contain}
+.sj-avatar-editor,.sj-interest-editor{display:grid;gap:11px;padding:13px;border:1px solid #39363a;border-radius:13px;background:#242326}
+.sj-avatar-preview{display:flex;align-items:center;gap:13px}
+.sj-avatar-preview>div{display:grid;gap:5px}
+.sj-avatar-preview b,.sj-interest-editor b{font-size:12px;color:#f4eee6}
+.sj-avatar-preview small,.sj-interest-editor small{font-size:10px;line-height:1.5;color:#aaa}
+.sj-file-input{display:none!important}
+.sj-avatar-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.sj-avatar-buttons button{display:flex;align-items:center;gap:7px}
+.sj-url-label{display:grid;gap:6px;font-size:10px;color:#bbb}
+.sj-url-label input{width:100%;border:1px solid #414146;border-radius:9px;background:#28282b;color:#fff;padding:10px;outline:none}
+.sj-interest-editor>div:first-child{display:grid;gap:4px}
+.sj-interest-options{display:flex;flex-wrap:wrap;gap:7px}
+.sj-interest-options button,.sj-profile-interests span{border:1px solid #494147;border-radius:20px;padding:7px 10px;background:#2b292c;color:#c9c0b9;font-size:10px;cursor:pointer}
+.sj-interest-options button.selected{border-color:#d58d3d;background:linear-gradient(110deg,#49321e,#3b2930);color:#ffd17d;box-shadow:inset 0 0 0 1px #d58d3d33}
+.sj-profile-interests{display:grid;gap:9px;margin:17px 0}
+.sj-profile-interests>b{font-size:11px;color:#e9b766}
+.sj-profile-interests>div{display:flex;flex-wrap:wrap;gap:7px}
+.sj-profile-interests span{display:inline-flex}
+@media(max-width:700px){.sj-edit{max-height:calc(100dvh - 24px);padding:17px}.sj-avatar-editor,.sj-interest-editor{padding:11px}.sj-interest-options button{padding:7px 9px}}
