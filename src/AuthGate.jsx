@@ -46,7 +46,7 @@ export default function AuthGate({ children }) {
   }
 
   if(loading) return <div className="auth-loading"><span className="auth-mark">S</span><p>Savējie ielādējas…</p></div>
-  if(user) return <><div className="auth-session-bar"><span>Pieslēdzies kā <b>{user.display_name || user.username}</b></span><button onClick={async()=>{try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setForm({displayName:'',username:'',email:'',password:''})}catch{setError('Neizdevās iziet no konta.')}}}>Iziet</button></div>{children}</>
+  if(user) return <><div className="auth-session-bar"><span>Pieslēdzies kā <b>{user.display_name || user.username}</b></span><button onClick={async()=>{try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setForm({displayName:'',username:'',email:'',password:''})}catch{setError('Neizdevās iziet no konta.')}}}>Iziet</button></div>{React.cloneElement(children, { user })}</>
 
   return <main className="auth-screen">
     <section className="auth-card">
