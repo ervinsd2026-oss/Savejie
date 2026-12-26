@@ -108,7 +108,7 @@ function updateDraftText(next,current) {
 function EmojiPicker({onPick,onConfirm,multiSelect=false}) {
  const [category,setCategory]=useState('faces');
  const [selected,setSelected]=useState([]);
- const choose=key=>{if(!multiSelect){onPick?.(key);return}setSelected(v=>v.includes(key)?v.filter(x=>x!==key):[...v,key])};
+ const choose=key=>{if(!multiSelect){onPick?.(key);return}if(typeof window!=='undefined'&&window.matchMedia('(min-width: 701px)').matches){onPick?.(key);return}setSelected(v=>v.includes(key)?v.filter(x=>x!==key):[...v,key])};
  const groups={
   faces:"😀 😃 😄 😁 😆 😅 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 🥱 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖".split(' '),
   hands:"👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 🫵 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🙏 ✍️ 💅 🤳 💪 🦾".split(' '),
