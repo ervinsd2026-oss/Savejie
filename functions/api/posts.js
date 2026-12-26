@@ -1,4 +1,5 @@
 import { currentUser } from "./_auth.js";
+import { storageAllowance, formatBytes } from "./_premium.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 const images={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
 const videos={"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
@@ -31,6 +32,8 @@ export async function onRequest({request,env}){
    if(!ext)return json({error:"Šo foto vai video formātu nevar pievienot."},400);
    const isVideo=!!videos[file.type];
    if(file.size===0||file.size>(isVideo?50:12)*1024*1024)return json({error:"Izvēlētais fails ir tukšs vai pārāk liels."},400);
+   const allowance=await storageAllowance(user.id,env);
+   if(file.size>allowance.available)return json({error:`Krātuves limits sasniegts. Tavs ${allowance.plan} plāns ļauj izmantot vēl ${formatBytes(allowance.available)}. Apskati Premium plānus.`},413);
    const id=crypto.randomUUID();key="posts/"+user.id+"/"+id+"."+ext;mediaType=isVideo?"video":"image";
    await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"private, max-age=60"}});
   }
