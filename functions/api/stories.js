@@ -24,7 +24,11 @@ export async function onRequest({ request, env }) {
     const rows = await env.DB.prepare(
       "SELECT s.id,s.user_id,s.media_type,s.expires_at,s.created_at,u.username,u.display_name,u.avatar_url FROM stories s JOIN users u ON u.id=s.user_id WHERE s.expires_at > ? ORDER BY s.created_at DESC LIMIT 100"
     ).bind(new Date().toISOString()).all();
-    return json({ stories: (rows.results || []).map(s => ({ ...s, media_url: "/api/story-media/" + s.id })) });
+    const stories = await Promise.all((rows.results || []).map(async s => {
+      const object = await env.MEDIA.head(s.media_key);
+      return { ...s, caption: object?.customMetadata?.caption || "", media_url: "/api/story-media/" + s.id };
+    }));
+    return json({ stories });
   }
 
   if (request.method === "POST") {
@@ -48,7 +52,7 @@ export async function onRequest({ request, env }) {
     const expires = new Date(now.getTime() + 24 * 60 * 60 * 1000);
     await env.MEDIA.put(key, await file.arrayBuffer(), {
       httpMetadata: { contentType: file.type, cacheControl: "private, max-age=60" },
-      customMetadata: { ownerId: user.id, expiresAt: expires.toISOString() }
+      customMetadata: { ownerId: user.id, expiresAt: expires.toISOString(), caption: String(form.get("caption") || "").trim().slice(0, 180) }
     });
     try {
       await env.DB.prepare("INSERT INTO stories (id,user_id,media_key,media_type,expires_at) VALUES (?,?,?,?,?)")
