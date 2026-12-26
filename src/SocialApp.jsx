@@ -33,14 +33,24 @@ const initials = name => (name || '?').trim().split(/\s+/).slice(0,2).map(x=>x[0
 function Avatar({user,size=44}) { return <span className="sj-avatar" style={{width:size,height:size}}>{user?.avatar_url ? <img src={user.avatar_url} alt="" /> : initials(user?.display_name || user?.username)}</span> }
 function dateLabel(value) { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('lv-LV',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) }
 function RichText({text=''}) {
- const parts=String(text).split(/([\\u{1F1E6}-\\u{1F1FF}]{2})/gu);
- return <>{parts.map((part,index)=>{
-  if (/^[\\u{1F1E6}-\\u{1F1FF}]{2}$/u.test(part)) {
-   const code=[...part].map(ch=>String.fromCharCode(ch.codePointAt(0)-0x1F1E6+65)).join('');
-   if (FLAG_CODES.includes(code)) return <img key={index} className="sj-inline-flag" src={'https://flagcdn.com/w40/'+code.toLowerCase()+'.png'} alt={code+' karogs'} title={code} loading="lazy"/>;
+ const chars=Array.from(String(text));
+ const parts=[];
+ for(let i=0;i<chars.length;i++){
+  const cp=chars[i].codePointAt(0);
+  const next=chars[i+1]?.codePointAt(0);
+  if(cp>=0x1F1E6&&cp<=0x1F1FF&&next>=0x1F1E6&&next<=0x1F1FF){
+   const code=String.fromCharCode(cp-0x1F1E6+65)+String.fromCharCode(next-0x1F1E6+65);
+   if(FLAG_CODES.includes(code)){
+    parts.push({type:'flag',code,key:i});
+    i++;
+    continue;
+   }
   }
-  return part;
- })}</>;
+  parts.push({type:'text',value:chars[i],key:i});
+ }
+ return <>{parts.map(part=>part.type==='flag'
+  ? <img key={part.key} className="sj-inline-flag" src={'https://flagcdn.com/w40/'+part.code.toLowerCase()+'.png'} alt={part.code+' karogs'} title={part.code} loading="lazy"/>
+  : <span key={part.key}>{part.value}</span>)}</>;
 }
 
 export default function SocialApp({ user: initialUser }) {
