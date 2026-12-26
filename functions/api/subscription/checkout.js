@@ -4,6 +4,7 @@ export async function onRequest({request,env}){
  if(request.method!=="POST")return json({error:"Nepareiza pieprasījuma metode."},405);
  const user=await currentUser(request,env);if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  if(!env.STRIPE_SECRET_KEY)return json({error:"Maksājumu sistēma vēl nav konfigurēta. Abonementu iegāde pašlaik nav pieejama."},503);
+ if(user.subscription_status==="active")return json({error:"Tev jau ir aktīvs abonements. Izmanto abonementa pārvaldību, lai to mainītu."},409);
  let body;try{body=await request.json()}catch{return json({error:"Nepareizs pieprasījums."},400)}
  const plan=body.plan==="premium_plus"?"premium_plus":body.plan==="premium"?"premium":null;
  if(!plan)return json({error:"Izvēlētais abonements nav derīgs."},400);
