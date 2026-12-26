@@ -228,3 +228,20 @@
 .sj-flag-image{display:block;width:25px;height:19px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #ffffff30}
 
 .sj-inline-flag{display:inline-block;width:24px;height:18px;object-fit:cover;vertical-align:-3px;margin:0 2px;border-radius:2px;box-shadow:0 0 0 1px #ffffff30}
+
+
+/* Post composer emoji picker, share and owner-only post menu */
+.sj-post-compose-tools{position:relative;display:flex;align-items:center;margin-top:8px}
+.sj-post-compose-tools>.sj-emoji-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #5b4631;border-radius:9px;padding:7px 10px;background:#302821;color:#f2bd70;font-size:11px;cursor:pointer}
+.sj-post-compose-tools .sj-emoji-picker{left:0;right:auto;bottom:calc(100% + 8px)}
+.sj-compose-flag-preview{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-height:26px;margin-top:5px;padding:4px 7px;border:1px solid #423a35;border-radius:8px;background:#201e1e;color:#aaa;font-size:12px}
+.sj-compose-flag-preview:empty{display:none}
+.sj-post-compose-tools .sj-emoji-grid button img{width:24px;height:17px;object-fit:cover;vertical-align:middle;border-radius:2px}
+.sj-post-more{position:relative;display:flex;align-items:center;margin-left:auto}
+.sj-post-actions .sj-post-more>button{display:grid;place-items:center;width:34px;height:32px;border:1px solid #494044;border-radius:9px;background:#292528;color:#c9b9a8;cursor:pointer}
+.sj-post-menu{position:absolute;z-index:25;right:0;bottom:calc(100% + 7px);min-width:170px;padding:5px;border:1px solid #57483c;border-radius:11px;background:#211e20;box-shadow:0 12px 30px #000b}
+.sj-post-actions .sj-post-menu>button{display:flex;width:100%;align-items:center;gap:8px;padding:10px;border:0;border-radius:7px;background:transparent;color:#ffb0a4;text-align:left;cursor:pointer}
+.sj-post-actions .sj-post-menu>button:hover{background:#47302c}
+.sj-post-actions>button{cursor:pointer}
+.sj-post-actions>button:hover{color:#ffd08a}
+@media(max-width:700px){.sj-post-actions{gap:7px;flex-wrap:wrap}.sj-post-actions>button{font-size:10px}.sj-post-more{margin-left:auto}}
