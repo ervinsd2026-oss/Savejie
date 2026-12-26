@@ -3,7 +3,7 @@ import { currentUser } from "./_auth.js";
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 }
-const cleanInterests = value => Array.isArray(value) ? [...new Set(value.map(x => String(x).trim()).filter(Boolean))].slice(0, 20) : [];
+const cleanInterests = value => Array.isArray(value) ? [...new Set(value.map(x => String(x).trim()).filter(Boolean))].slice(0, 60) : [];
 
 export async function onRequest({ request, env }) {
   if (!env.DB) return json({ error: "Datubāze nav pieslēgta." }, 503);
