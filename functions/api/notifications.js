@@ -1,0 +1,23 @@
+import { currentUser } from "./_auth.js";
+function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
+export async function onRequest({request,env}){
+ const user=await currentUser(request,env);
+ if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
+ if(request.method==="GET"){
+  const [rows,count]=await Promise.all([
+   env.DB.prepare("SELECT n.id,n.type,n.post_id,n.comment_id,n.reply_id,n.read_at,n.created_at,u.id AS user_id,u.display_name AS actor_name,u.username,u.avatar_url,r.body AS reply_body FROM notifications n JOIN users u ON u.id=n.actor_id LEFT JOIN post_comment_replies r ON r.id=n.reply_id WHERE n.recipient_id=? ORDER BY n.created_at DESC LIMIT 50").bind(user.id).all(),
+   env.DB.prepare("SELECT COUNT(*) AS unread FROM notifications WHERE recipient_id=? AND read_at IS NULL").bind(user.id).first()
+  ]);
+  return json({notifications:rows.results||[],unread:count?.unread||0});
+ }
+ if(request.method==="POST"){
+  let data;try{data=await request.json()}catch{return json({error:"Nepareizs pieprasījums."},400)}
+  if(data.action==="read"){
+   if(data.id)await env.DB.prepare("UPDATE notifications SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND recipient_id=?").bind(data.id,user.id).run();
+   else await env.DB.prepare("UPDATE notifications SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE recipient_id=? AND read_at IS NULL").bind(user.id).run();
+   return json({ok:true});
+  }
+  return json({error:"Nezināma darbība."},400);
+ }
+ return json({error:"Nepareiza pieprasījuma metode."},405);
+}
