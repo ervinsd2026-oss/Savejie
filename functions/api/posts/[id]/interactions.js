@@ -41,7 +41,7 @@ export async function onRequest({request,env,params}){
    const activePlan=(plan?.subscription_status==="active"&&(!plan.subscription_ends_at||plan.subscription_ends_at>new Date().toISOString()))?plan.subscription_plan:"free";
    if(!allowed.includes(key)&&!/^flag-[A-Z]{2}$/.test(key))return json({error:"Šī reakcija nav pieejama."},400);
    if(activePlan==="free")return json({error:"Īpašās reakcijas pieejamas Premium abonentiem."},403);
-   if((plusOnly.includes(key)||key.startsWith("flag-"))&&activePlan!=="premium_plus")return json({error:"Šī ekskluzīvā reakcija pieejama tikai Premium Plus."},403);
+   if(plusOnly.includes(key)&&activePlan!=="premium_plus")return json({error:"Šī ekskluzīvā reakcija pieejama tikai Premium Plus."},403);
    const existing=await env.DB.prepare("SELECT reaction_key FROM post_reactions WHERE post_id=? AND user_id=?").bind(params.id,user.id).first();
    if(existing?.reaction_key===key)await env.DB.prepare("DELETE FROM post_reactions WHERE post_id=? AND user_id=?").bind(params.id,user.id).run();
    else await env.DB.prepare("INSERT INTO post_reactions (post_id,user_id,reaction_key) VALUES (?,?,?) ON CONFLICT(post_id,user_id) DO UPDATE SET reaction_key=excluded.reaction_key,created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(params.id,user.id,key).run();
