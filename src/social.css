@@ -502,3 +502,37 @@
     transform:translateX(-50%);
   }
 }
+
+/* Private chat picker: anchor to the viewport so it is never clipped by the composer */
+.sj-message-emoji .sj-emoji-picker,
+.sj-message-emoji .sj-reaction-library{
+  position:fixed!important;
+  z-index:90;
+  left:50vw!important;
+  right:auto!important;
+  bottom:96px!important;
+  transform:translateX(-50%)!important;
+  width:min(390px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+  box-sizing:border-box;
+}
+.sj-message-emoji .sj-emoji-picker{max-height:min(62vh,420px)!important}
+.sj-message-emoji .sj-reaction-library{max-height:min(65vh,480px)!important}
+.sj-message-emoji .sj-reaction-library-grid{min-height:0;overflow:auto}
+.sj-profile-actions{display:flex;align-items:center;gap:8px}
+.sj-mobile-logout{display:none!important}
+@media(max-width:700px){
+  .sj-message-emoji .sj-emoji-picker,
+  .sj-message-emoji .sj-reaction-library{
+    left:50vw!important;
+    bottom:78px!important;
+    width:calc(100vw - 20px)!important;
+    max-width:420px!important;
+    max-height:calc(100dvh - 112px)!important;
+    transform:translateX(-50%)!important;
+  }
+  .sj-message-emoji .sj-emoji-picker{max-height:min(62dvh,460px)!important}
+  .sj-message-emoji .sj-reaction-library{max-height:min(68dvh,520px)!important}
+  .sj-profile-actions{width:100%;display:flex;flex-wrap:wrap}
+  .sj-profile-actions .sj-mobile-logout{display:flex!important;align-items:center;gap:7px}
+}
