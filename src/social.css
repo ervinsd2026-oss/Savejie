@@ -652,3 +652,18 @@
 .sj-message-toast-close{width:25px;height:25px;border:0;border-radius:50%;background:#ffffff10;color:#cbbfb6;font-size:18px;cursor:pointer}
 @keyframes sj-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){.sj-message-toasts{right:12px;bottom:14px;width:calc(100vw - 24px)}}
+
+/* Keep every composer in left-to-right order, including emoji-only drafts. */
+.sj-composer textarea,
+.sj-compose-field textarea,
+.sj-composer-wrap input,
+.sj-reply-form input,
+.sj-post-comment-form input,
+.sj-message-composer input:not([type="file"]),
+.sj-inline-draft-flag-preview,
+.sj-compose-flag-preview {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  text-align: left !important;
+  writing-mode: horizontal-tb !important;
+}
