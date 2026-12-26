@@ -99,11 +99,11 @@ function appendPickedReaction(current,key) {
  return current+(current&&!/\s$/.test(current)?' ':'')+(PREMIUM_REACTION_MAP[key]||/^flag-[A-Z]{2}$/.test(key)?'[[sj:'+key+']]':key);
 }
 function stickerTokens(value) { return (String(value||'').match(/\[\[sj:[a-z0-9_-]+\]\]/gi)||[]).join(' '); }
-function visibleDraft(value) { return String(value||'').replace(/\[\[sj:[a-z0-9_-]+\]\]/gi,'').trimStart(); }
+function visibleDraft(value) { return String(value||'').replace(/\[\[sj:[a-z0-9_-]+\]\]/gi,''); }
 function updateDraftText(next,current) {
  const tokens=stickerTokens(current);
- const text=String(next||'').trimEnd();
- return text+(tokens?(text?' ':'')+tokens:'');
+ const text=String(next??'');
+ return text+(tokens?(text&&!/\s$/.test(text)?' ':'')+tokens:'');
 }
 function EmojiPicker({onPick,onConfirm,multiSelect=false}) {
  const [category,setCategory]=useState('faces');
@@ -267,8 +267,9 @@ export default function SocialApp({ user: initialUser }) {
   const inserted=key+(/^[\s]/.test(after)?'':' ');
   const next=before+inserted+after;
   const hidden=stickerTokens(messageDraft);
-  setMessageDraft(next+(hidden?(next?' ':'')+hidden:''));
-  requestAnimationFrame(()=>{if(messageInputRef.current){const caret=before.length+inserted.length;messageInputRef.current.focus();messageInputRef.current.setSelectionRange(caret,caret)}});
+  const caret=before.length+inserted.length;
+  setMessageDraft(next+(hidden?(next&&!/\s$/.test(next)?' ':'')+hidden:''));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const field=messageInputRef.current;if(field){field.focus();field.setSelectionRange(caret,caret)}}));
  }
  const dismissMessageToast=id=>setMessageToasts(v=>v.filter(x=>x.id!==id))
  const sendTypingSignal=()=>{if(selectedConversation)fetch('/api/messages/'+selectedConversation,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'typing'})}).catch(()=>{})}
