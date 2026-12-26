@@ -470,3 +470,5 @@
 .sj-message-file-label{display:flex;justify-content:space-between;gap:8px;margin:0 17px 12px;color:#c7a575;font-size:9px}.sj-message-file-label button{border:0;background:transparent;color:#e6b66f;font-size:9px;cursor:pointer}
 .sj-person-message{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:12px;padding:9px;border:1px solid #8a653d;border-radius:9px;background:#34271e;color:#efc47e;font-size:10px;font-weight:800;cursor:pointer}
 @media(max-width:760px){.sj-messages-layout{grid-template-columns:1fr;min-height:calc(100vh - 250px)}.sj-message-inbox{border-right:0;border-bottom:1px solid #443a36}.sj-conversation-list{max-height:220px}.sj-message-thread{min-height:430px}.sj-message-history{max-height:340px;padding:14px}.sj-thread-head{padding:11px 13px}.sj-chat-message{max-width:94%}}
+
+.sj-message-emoji{position:relative;display:flex;align-items:center;flex:none}.sj-message-emoji .sj-emoji-picker,.sj-message-emoji .sj-reaction-library{right:0;left:auto;bottom:calc(100% + 10px)}
