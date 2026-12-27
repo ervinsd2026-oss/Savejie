@@ -40,3 +40,8 @@
 
 .sj-ads-order-actions{display:flex;align-items:center;gap:8px;flex:none}
 .sj-ads-order-actions button{padding:6px 10px;border:1px solid #76504a;border-radius:8px;background:#302022;color:#f0aaa0;font-size:9px;font-weight:800;cursor:pointer}
+
+.sj-ads-guest-note{margin-top:12px!important;padding:10px 13px;border-left:2px solid #d5a45d;background:#31271f;color:#e8c995!important;border-radius:0 9px 9px 0}
+.sj-ads-public-contact{max-width:1120px;margin:18px auto 0;padding:16px 3px;border-top:1px solid #3b3532;color:#aaa;font-size:11px}
+.sj-ads-public-contact a{color:#e8bd79;text-decoration:none}
+.sj-ads-public-contact a:hover{text-decoration:underline}
