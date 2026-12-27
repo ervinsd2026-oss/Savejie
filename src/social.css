@@ -1363,3 +1363,20 @@
 
 
 @media(max-width:700px){.sj-sidebar-backdrop{display:block;position:fixed;z-index:39;top:62px;right:0;bottom:0;left:0;width:100%;height:auto;padding:0;border:0;border-radius:0;background:rgba(0,0,0,.58);cursor:pointer;touch-action:manipulation}.sj-sidebar{z-index:40}}
+
+
+/* Mobile section back control and a very slight lift in the Riga background brightness. */
+.sj-mobile-back{display:none}
+@media(max-width:700px){
+ .sj-mobile-back{
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;
+  border:1px solid rgba(255,255,255,.19);border-radius:11px;
+  background:rgba(255,255,255,.055);backdrop-filter:blur(10px);
+  color:#f3dfc5;cursor:pointer;touch-action:manipulation;
+ }
+ .sj-app{
+  background-image:
+   linear-gradient(180deg,rgba(12,13,17,.75) 0%,rgba(12,13,17,.83) 42%,rgba(12,13,17,.90) 100%),
+   url("https://images.pexels.com/photos/33830451/pexels-photo-33830451/free-photo-of-aerial-view-of-riga-latvia-s-historic-center.jpeg?auto=compress&dpr=1&w=1920");
+ }
+}
