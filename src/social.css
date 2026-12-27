@@ -1849,3 +1849,10 @@
 @media(max-width:700px){
  .sj-message-composer .sj-message-emoji{display:none!important}
 }
+
+
+/* Mobile: use the phone's native emoji keyboard in both private and group chats. */
+@media(max-width:760px){
+  .sj-message-composer .sj-message-emoji,
+  .sj-group-composer .sj-message-emoji{display:none!important}
+}
