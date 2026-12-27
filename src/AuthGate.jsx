@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import './auth.css'
 
+const PHONE_COUNTRY_CODES = [
+['🇦🇱','Albānija','+355'],['🇦🇩','Andora','+376'],['🇦🇹','Austrija','+43'],['🇧🇾','Baltkrievija','+375'],['🇧🇪','Beļģija','+32'],['🇧🇦','Bosnija un Hercegovina','+387'],['🇧🇬','Bulgārija','+359'],['🇨🇿','Čehija','+420'],['🇩🇰','Dānija','+45'],['🇫🇷','Francija','+33'],['🇬🇷','Grieķija','+30'],['🇭🇷','Horvātija','+385'],['🇪🇪','Igaunija','+372'],['🇮🇪','Īrija','+353'],['🇮🇸','Islande','+354'],['🇮🇹','Itālija','+39'],['🇨🇾','Kipra','+357'],['🇽🇰','Kosova','+383'],['🇱🇮','Lihtenšteina','+423'],['🇱🇹','Lietuva','+370'],['🇱🇺','Luksemburga','+352'],['🇲🇹','Malta','+356'],['🇲🇩','Moldova','+373'],['🇲🇨','Monako','+377'],['🇳🇱','Nīderlande','+31'],['🇳🇴','Norvēģija','+47'],['🇵🇱','Polija','+48'],['🇵🇹','Portugāle','+351'],['🇷🇴','Rumānija','+40'],['🇸🇲','Sanmarīno','+378'],['🇷🇸','Serbija','+381'],['🇸🇰','Slovākija','+421'],['🇸🇮','Slovēnija','+386'],['🇫🇮','Somija','+358'],['🇪🇸','Spānija','+34'],['🇨🇭','Šveice','+41'],['🇹🇷','Turcija','+90'],['🇺🇦','Ukraina','+380'],['🇭🇺','Ungārija','+36'],['🇬🇧','Apvienotā Karaliste','+44'],['🇩🇪','Vācija','+49'],['🇸🇪','Zviedrija','+46'],['🇲🇪','Melnkalne','+382'],['🇲🇰','Ziemeļmaķedonija','+389'],['🇷🇺','Krievija','+7'],['🇻🇦','Vatikāns','+39']
+]
+
 async function readApiResponse(response) {
   const raw = await response.text()
   let data
@@ -28,6 +32,7 @@ export default function AuthGate({ children }) {
   const [error,setError]=useState('')
   const [showPassword,setShowPassword]=useState(false)
   const [showPasswordConfirm,setShowPasswordConfirm]=useState(false)
+  const [phoneCountryCode,setPhoneCountryCode]=useState('+371')
   const [form,setForm]=useState({firstName:'',lastName:'',username:'',email:'',emailConfirm:'',phoneNumber:'',password:'',passwordConfirm:'',gender:'',birthDay:'',birthMonth:'',birthYear:'',termsAccepted:false,privacyAccepted:false})
 
   useEffect(()=>{
@@ -61,7 +66,7 @@ export default function AuthGate({ children }) {
           if(!form.gender || !form.birthDay || !form.birthMonth || !form.birthYear) throw new Error('Aizpildi dzimumu un dzimšanas datumu.')
           if(!form.termsAccepted || !form.privacyAccepted) throw new Error('Lai turpinātu, jāpiekrīt Noteikumiem un Privātuma politikai.')
         }
-        const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(mode==='register'?{...form,phoneNumber:'+371'+form.phoneNumber}:form)})
+        const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(mode==='register'?{...form,phoneNumber:phoneCountryCode+form.phoneNumber}:form)})
         const data=await readApiResponse(response)
         if(!data.user) throw new Error('Serveris neapstiprināja konta izveidi. Mēģini vēlreiz.')
         setUser(data.user)
@@ -109,7 +114,7 @@ export default function AuthGate({ children }) {
               <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
               {mode==='register'&&<label>{t('Apstiprini e-pastu')}<input type="email" value={form.emailConfirm} onChange={e=>change('emailConfirm',e.target.value)} placeholder="Ievadi e-pastu vēlreiz" autoComplete="off" required/>{emailComparison==='mismatch'&&<span className="auth-email-match auth-email-mismatch" role="alert">E-pasti nesakrīt</span>}{emailComparison==='match'&&<span className="auth-email-match auth-email-success" role="status">E-pasti sakrīt</span>}</label>}
               {mode==='register'&&<>
-                <label>{t('Mobilā tālruņa numurs')}<span className="auth-phone-wrap"><span>🇱🇻 +371</span><input type="tel" value={form.phoneNumber} onChange={e=>change('phoneNumber',e.target.value.replace(/[^0-9]/g,'').slice(0,8))} placeholder="2XXXXXXX" autoComplete="tel-national" inputMode="numeric" required pattern="2[0-9]{7}" title="Ievadi Latvijas mobilā tālruņa 8 ciparus, sākot ar 2."/></span></label>
+                <label>{t('Mobilā tālruņa numurs')}<span className="auth-phone-wrap"><select className="auth-phone-country" aria-label="Valsts tālruņa kods" value={phoneCountryCode} onChange={e=>{setPhoneCountryCode(e.target.value);change('phoneNumber','')}} required>{PHONE_COUNTRY_CODES.map(([flag,name,code])=><option key={code+name} value={code}>{flag} {name} ({code})</option>)}</select><input type="tel" value={form.phoneNumber} onChange={e=>change('phoneNumber',e.target.value.replace(/[^0-9]/g,'').slice(0,15-phoneCountryCode.replace(/\D/g,'').length))} placeholder="Tālruņa numurs" autoComplete="tel-national" inputMode="numeric" required maxLength={15-phoneCountryCode.replace(/\D/g,'').length}/></span></label>
               </>}
               {mode==='register'&&<>
                 <div className="auth-name-grid"><label>{t('Vārds')}<input value={form.firstName} onChange={e=>change('firstName',e.target.value)} placeholder={t('Tavs vārds')} autoComplete="given-name" required minLength={1} maxLength={24}/></label><label>{t('Uzvārds')}<input value={form.lastName} onChange={e=>change('lastName',e.target.value)} placeholder={t('Tavs uzvārds')} autoComplete="family-name" required minLength={1} maxLength={24}/></label></div>
