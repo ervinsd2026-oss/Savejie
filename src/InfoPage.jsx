@@ -27,7 +27,7 @@ palidziba:{eyebrow:'SAVĒJIE · PALĪDZĪBA',title:'Kā varam palīdzēt?',intro
 ['Cik ilgi ir redzami Tirgus sludinājumi?','Free plānā — 24 stundas, Premium — 7 dienas, Premium Plus — 30 dienas. Termiņš tiek noteikts pēc lietotāja plāna sludinājuma publicēšanas brīdī.'],
 ['Cik ilgi darbojas apmaksātās reklāmas?','Reklāmas kampaņas ir paredzētas 7, 15 vai 30 dienām atkarībā no izvēlētā kampaņas plāna. Laika skaitīšana sākas pēc maksājuma apstiprināšanas.'],
 ['Kāpēc nevaru nopirkt abonementu vai dāvanu?','Maksājumu sistēma vēl nav pieslēgta. Kamēr tā nav aktivizēta, nauda netiek iekasēta un apmaksājamie pasūtījumi netiek izpildīti.'],
-['Kur ziņot par problēmu?','Oficiālais atbalsta e-pasts un saziņas forma vēl tiek sagatavoti un tiks publicēti pirms publiskās palaišanas. Neievieto paroles, maksājumu datus vai citus sensitīvus datus komentāros.']
+['Kur ziņot par problēmu?','Raksti uz savejie.id@gmail.com. Neievieto paroles, maksājumu datus vai citus sensitīvus datus publiskos komentāros.'],['Vai reklāmu var pievienot bez konta?','Jā. Atver sadaļu Reklāma, izvēlies kampaņas ilgumu un aizpildi pieteikumu. Savējie konts nav nepieciešams; vajadzīga e-pasta adrese pasūtījuma informācijai.']
 ],note:'Ja kāda funkcija tavā kontā vēl nav pieejama, tā var būt izstrādē vai gaidīt maksājumu un e-pasta pakalpojumu pieslēgšanu.'},
 izstradatajiem:{eyebrow:'SAVĒJIE · IZSTRĀDĀTĀJIEM',title:'Veidosim savienojumus.',intro:'Savējie ir platforma, kuru paredzēts pakāpeniski paplašināt ar drošām integrācijām un sadarbības iespējām.',sections:[
 ['Publiskais API','Publiska API dokumentācija pašlaik nav izlaista. Nav pieejamas publiskas API atslēgas, OAuth lietotņu reģistrācija vai webhook abonēšana.'],
@@ -39,7 +39,7 @@ par:{eyebrow:'SAVĒJIE · PAR MUMS',title:'Svarīgākais ir būt kopā.',intro:'
 ['Mūsu iecere','Radīt saprotamu un mājīgu digitālu vietu, kur cilvēki var sazināties ar draugiem, publicēt ierakstus, dalīties īslaicīgos mirkļos, veidot grupas un atklāt jaunus cilvēkus.'],
 ['Kas pieejams platformā?','Savējos tiek veidota draugu sistēma, sākuma plūsma, komentāri un reakcijas, privātās sarunas, mirkļi, grupas, dzimšanas dienas un virtuālās dāvanas, Tirgus sludinājumi un abonementu iespējas. Atsevišķas funkcijas vēl tiek pilnveidotas.'],
 ['Drošība un cieņa','Mēs vēlamies, lai kopiena būtu cieņpilna un droša. Tāpēc platformā tiek veidoti satura pārbaudes un administrēšanas mehānismi, kā arī skaidri satura glabāšanas termiņi.'],
-['Pārredzamība','Mēs centīsimies skaidri norādīt, kuras iespējas jau darbojas un kuras vēl tiek gatavotas. Maksājumi un publiska izstrādātāju piekļuve tiks aktivizēti tikai pēc atsevišķas sagatavošanas.']
+['Pārredzamība','Mēs centīsimies skaidri norādīt, kuras iespējas jau darbojas un kuras vēl tiek gatavotas. Maksājumi un publiska izstrādātāju piekļuve tiks aktivizēti tikai pēc atsevišķas sagatavošanas.'],['Saziņa','Jautājumiem un sadarbības piedāvājumiem: savejie.id@gmail.com. Reklāmu var pieteikt arī bez Savējie konta reklāmas sadaļā.']
 ],note:'Savējie — tavi cilvēki, tavi mirkļi, tava kopiena.'}}
 const links=[['noteikumi','Noteikumi',BookOpen],['palidziba','Palīdzība',LifeBuoy],['izstradatajiem','Izstrādātājiem',Code2],['par','Par mums',Info]]
 export default function InfoPage({page='noteikumi'}){
@@ -59,7 +59,7 @@ export default function InfoPage({page='noteikumi'}){
      <p><b>Sīkdatnes un tehniskie dati.</b> Platforma izmanto tehniskos datus, kas nepieciešami konta sesijai, drošībai un pakalpojuma darbībai. Precīzs sīkdatņu un tehnisko žurnālu saraksts tiks papildināts pirms publiskās palaišanas.</p>
     </section>}
     {data.note&&<p className="sj-info-note"><Clock3 size={16}/>{data.note}</p>}
-    <div className="sj-info-bottom-nav">{links.filter(([id])=>id!==page).map(([id,label])=><a key={id} href={'/'+(id==='par'?'par-mums':id)}>{label} <ExternalLink size={13}/></a>)}</div>
+    <div className="sj-info-bottom-nav"><a href="/reklama">Reklāma <ExternalLink size={13}/></a>{links.filter(([id])=>id!==page).map(([id,label])=><a key={id} href={'/'+(id==='par'?'par-mums':id)}>{label} <ExternalLink size={13}/></a>)}</div>
    </article>
   </div><footer className="sj-info-footer"><span>© {new Date().getFullYear()} Savējie</span><span>Vieta savējiem.</span></footer>
  </main>
