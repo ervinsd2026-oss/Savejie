@@ -2740,3 +2740,14 @@
 .sj-demo-greeting-sign span{font-style:normal}
 .sj-demo-greeting-center small{display:block;margin-top:15px;color:#a99b8c;font-size:9px}
 @media(max-width:700px){.sj-demo-greeting{padding:17px 14px 20px;margin:-2px 0 18px;border-radius:16px}.sj-demo-greeting-kicker{font-size:8px;letter-spacing:1.3px}.sj-demo-greeting-emblem{width:49px;height:49px;margin-bottom:11px}.sj-demo-greeting-emblem>span{font-size:23px}.sj-demo-greeting-message{font-size:11px}.sj-demo-greeting-sign{font-size:12px}.sj-demo-greeting-center small{font-size:8px}}
+
+/* Ensure the premium welcome postcard remains fully visible and comfortable on phones. */
+@media(max-width:700px){
+  .sj-demo-greeting{display:block;width:100%;box-sizing:border-box;padding:17px 14px 20px;margin:0 0 18px;}
+  .sj-demo-greeting-top{align-items:center;min-width:0;}
+  .sj-demo-greeting-kicker{min-width:0;line-height:1.5;}
+  .sj-demo-greeting-dismiss{flex:none;min-height:30px;}
+  .sj-demo-greeting-center{width:100%;}
+  .sj-demo-greeting h2{font-size:clamp(20px,5.6vw,25px);}
+  .sj-demo-greeting-message,.sj-demo-greeting-sign{overflow-wrap:anywhere;}
+}
