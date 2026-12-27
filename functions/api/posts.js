@@ -6,6 +6,16 @@ async function ensureMarketplaceLink(db){
  try{await db.prepare("ALTER TABLE posts ADD COLUMN marketplace_listing_id TEXT").run()}catch(e){}
  await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS posts_marketplace_listing_unique ON posts(marketplace_listing_id) WHERE marketplace_listing_id IS NOT NULL").run()
 }
+async function ensureModeration(db){
+ try{await db.prepare("ALTER TABLE posts ADD COLUMN moderation_status TEXT NOT NULL DEFAULT 'approved'").run()}catch(e){}
+ await db.prepare("CREATE INDEX IF NOT EXISTS posts_moderation_status_idx ON posts(moderation_status,created_at DESC)").run();
+ await db.prepare(`CREATE TABLE IF NOT EXISTS post_moderation_reviews(
+  id TEXT PRIMARY KEY,post_id TEXT NOT NULL UNIQUE,user_id TEXT NOT NULL,confidence REAL NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',
+  decision TEXT,reviewed_by TEXT,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),reviewed_at TEXT
+ )`).run();
+ await db.prepare("CREATE INDEX IF NOT EXISTS post_moderation_pending_idx ON post_moderation_reviews(status,created_at DESC)").run();
+}
 
 function bytesToBase64(buffer){
  const bytes=new Uint8Array(buffer);let binary="";
@@ -51,17 +61,17 @@ export async function onRequest({request,env}){
  if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
- await ensureMarketplaceLink(env.DB);
+ await ensureMarketplaceLink(env.DB);\n await ensureModeration(env.DB);
  if(request.method==="GET"){
   const url=new URL(request.url);
   const profileUserId=(url.searchParams.get("userId")||"").trim();
   if(profileUserId&&!await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(profileUserId).first())return json({error:"Lietotājs nav atrasts."},404);
   const targetId=profileUserId||null;
-  const result=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.marketplace_listing_id,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,ml.title AS marketplace_title,ml.description AS marketplace_description,ml.category AS marketplace_category,ml.price AS marketplace_price,ml.price_type AS marketplace_price_type,ml.status AS marketplace_status,ml.media_keys AS marketplace_media_keys,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM post_comments c WHERE c.post_id=p.id) AS comments FROM posts p JOIN users u ON u.id=p.user_id LEFT JOIN marketplace_listings ml ON ml.id=p.marketplace_listing_id AND ml.expires_at>? WHERE (? IS NULL OR p.user_id=?) AND (p.marketplace_listing_id IS NULL OR ml.id IS NOT NULL) ORDER BY p.created_at DESC LIMIT 50").bind(user.id,new Date().toISOString(),targetId,targetId).all();
+  const result=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.marketplace_listing_id,p.moderation_status,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,ml.title AS marketplace_title,ml.description AS marketplace_description,ml.category AS marketplace_category,ml.price AS marketplace_price,ml.price_type AS marketplace_price_type,ml.status AS marketplace_status,ml.media_keys AS marketplace_media_keys,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM post_comments c WHERE c.post_id=p.id) AS comments FROM posts p JOIN users u ON u.id=p.user_id LEFT JOIN marketplace_listings ml ON ml.id=p.marketplace_listing_id AND ml.expires_at>? WHERE (? IS NULL OR p.user_id=?) AND COALESCE(p.moderation_status,'approved')='approved' AND (p.marketplace_listing_id IS NULL OR ml.id IS NOT NULL) ORDER BY p.created_at DESC LIMIT 50").bind(user.id,new Date().toISOString(),targetId,targetId).all();
   const reactionRows=await env.DB.prepare("SELECT r.post_id,r.reaction_key,COUNT(*) AS total,SUM(CASE WHEN r.user_id=? THEN 1 ELSE 0 END) AS mine FROM post_reactions r JOIN posts p ON p.id=r.post_id WHERE (? IS NULL OR p.user_id=?) AND p.id IN (SELECT id FROM posts WHERE (? IS NULL OR user_id=?) ORDER BY created_at DESC LIMIT 50) GROUP BY r.post_id,r.reaction_key").bind(user.id,targetId,targetId,targetId,targetId).all();
   const reactionMap={};for(const r of reactionRows.results||[]){(reactionMap[r.post_id]||=[]).push({key:r.reaction_key,count:r.total,mine:!!r.mine})}
   const posts=(result.results||[]).map(p=>{let keys=[];try{keys=JSON.parse(p.marketplace_media_keys||"[]")}catch{}return {...p,marketplace_image_url:p.marketplace_listing_id&&keys.length?"/api/marketplace-media/"+p.marketplace_listing_id+"?image=0":null,marketplace_media_keys:undefined,reactions:reactionMap[p.id]||[],media_url:p.media_key?"/api/post-media/"+p.id:null}});
-  const stats=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM posts WHERE user_id=?) AS posts,(SELECT COUNT(*) FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)) AS friends,(SELECT COUNT(*) FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.user_id=? AND c.is_group=1) AS groups").bind(targetId||user.id,targetId||user.id,targetId||user.id,targetId||user.id).first();
+  const stats=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM posts WHERE user_id=? AND COALESCE(moderation_status,'approved')='approved') AS posts,(SELECT COUNT(*) FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)) AS friends,(SELECT COUNT(*) FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.user_id=? AND c.is_group=1) AS groups").bind(targetId||user.id,targetId||user.id,targetId||user.id,targetId||user.id).first();
   return json({posts,stats:stats||{posts:0,friends:0,groups:0}});
  }
  if(request.method==="POST"){
@@ -84,8 +94,9 @@ export async function onRequest({request,env}){
    return json({error:message,code:"CONTENT_CHECK_UNAVAILABLE"},503);
   }
   if(commercialProbability>=0.82){
-   return json({error:"Savējie AI atpazina šajā saturā iespējamu komerciālu reklāmu. Lai reklamētu uzņēmumu, produktu vai pakalpojumu, izmanto sadaļu “Reklāmas” un izvēlies apmaksātu plānu.",code:"COMMERCIAL_CONTENT_DETECTED",confidence:commercialProbability},422);
+   return json({error:"Savējie AI atpazina skaidras komerciālas reklāmas pazīmes. Šādam saturam izmanto sadaļu “Reklāmas” un izvēlies atbilstošu plānu.",code:"COMMERCIAL_CONTENT_DETECTED",confidence:commercialProbability},422);
   }
+  const needsAdminReview=commercialProbability>=0.45;
   let key=null,mediaType=null;
   if(file){
    if(!env.MEDIA)return json({error:"Failu krātuve nav pieslēgta."},503);
@@ -99,8 +110,13 @@ export async function onRequest({request,env}){
    await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"private, max-age=60"}});
   }
   const id=crypto.randomUUID();
-  try{await env.DB.prepare("INSERT INTO posts (id,user_id,body,media_key,media_type) VALUES (?,?,?,?,?)").bind(id,user.id,body,key,mediaType).run()}
-  catch(error){if(key)await env.MEDIA.delete(key);throw error}
+  try{
+   await env.DB.prepare("INSERT INTO posts (id,user_id,body,media_key,media_type,moderation_status) VALUES (?,?,?,?,?,?)").bind(id,user.id,body,key,mediaType,needsAdminReview?"pending_review":"approved").run();
+   if(needsAdminReview){
+    await env.DB.prepare("INSERT INTO post_moderation_reviews (id,post_id,user_id,confidence,reason) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),id,user.id,commercialProbability,"AI konstatēja iespējamas komerciālas reklāmas pazīmes, bet pārliecība nav pietiekama automātiskam lēmumam.").run();
+    return json({review_pending:true,confidence:commercialProbability,message:"Ieraksts nosūtīts administratoram papildu pārbaudei. Tas kļūs redzams plūsmā pēc izvērtēšanas."},202);
+   }
+  }catch(error){await env.DB.prepare("DELETE FROM posts WHERE id=?").bind(id).run().catch(()=>{});if(key)await env.MEDIA.delete(key);throw error}
   const post=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url FROM posts p JOIN users u ON u.id=p.user_id WHERE p.id=?").bind(id).first();
   return json({post:{...post,media_url:key?"/api/post-media/"+id:null}},201);
  }
