@@ -1,4 +1,5 @@
 import { currentUser } from "./_auth.js";
+import { getPlan } from "./_premium.js";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -18,6 +19,9 @@ export async function onRequest({ request, env }) {
     let interests = [];
     try { interests = JSON.parse(user.interests || "[]"); } catch {}
     const stats = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM posts WHERE user_id=?) AS posts,(SELECT COUNT(*) FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)) AS friends,(SELECT COUNT(*) FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.user_id=? AND c.is_group=1) AS groups").bind(user.id,user.id,user.id,user.id).first();
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS profile_views (profile_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, viewer_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, viewed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), PRIMARY KEY(profile_id,viewer_id), CHECK(profile_id <> viewer_id))").run();
+    await env.DB.prepare("CREATE INDEX IF NOT EXISTS profile_views_profile_idx ON profile_views(profile_id,viewed_at DESC)").run();
+    if (requestedId !== sessionUser.id) await env.DB.prepare("INSERT INTO profile_views (profile_id,viewer_id) VALUES (?,?) ON CONFLICT(profile_id,viewer_id) DO UPDATE SET viewed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(requestedId,sessionUser.id).run();
     const friendship = requestedId === sessionUser.id ? true : !!(await env.DB.prepare("SELECT 1 FROM friend_requests WHERE status='accepted' AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) LIMIT 1").bind(sessionUser.id,requestedId,requestedId,sessionUser.id).first());
     const outgoing = requestedId === sessionUser.id ? null : await env.DB.prepare("SELECT id FROM friend_requests WHERE sender_id=? AND recipient_id=? AND status='pending' LIMIT 1").bind(sessionUser.id,requestedId).first();
     const incoming = requestedId === sessionUser.id ? null : await env.DB.prepare("SELECT id FROM friend_requests WHERE sender_id=? AND recipient_id=? AND status='pending' LIMIT 1").bind(requestedId,sessionUser.id).first();
