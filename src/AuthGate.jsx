@@ -18,6 +18,11 @@ export default function AuthGate({ children }) {
   const t = value => value
   const [user,setUser]=useState(null)
   const [mode,setMode]=useState('login')
+  const [resetMode,setResetMode]=useState(()=>new URLSearchParams(window.location.search).has('reset')?'confirm':'none')
+  const [resetToken]=useState(()=>new URLSearchParams(window.location.search).get('reset')||'')
+  const [resetPassword,setResetPassword]=useState('')
+  const [resetPasswordConfirm,setResetPasswordConfirm]=useState('')
+  const [notice,setNotice]=useState('')
   const [loading,setLoading]=useState(true)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
@@ -33,15 +38,21 @@ export default function AuthGate({ children }) {
 
   const change=(key,value)=>setForm(v=>({...v,[key]:value}))
   const submit=async e=>{
-    e.preventDefault(); setBusy(true); setError('')
+    e.preventDefault(); setBusy(true); setError(''); setNotice('')
     try{
-      const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{
-        method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},
-        body:JSON.stringify(form)
-      })
-      const data=await readApiResponse(response)
-      if(!data.user) throw new Error('Serveris neapstiprināja konta izveidi. Mēģini vēlreiz.')
-      setUser(data.user)
+      if(resetMode==='request'){
+        const response=await fetch('/api/auth/password-reset-request',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({email:form.email})})
+        const data=await readApiResponse(response); setNotice(data.message||'Ja šī e-pasta adrese ir reģistrēta, uz to tiks nosūtīta paroles atjaunošanas saite.')
+      }else if(resetMode==='confirm'){
+        if(resetPassword!==resetPasswordConfirm) throw new Error('Paroles nesakrīt.')
+        const response=await fetch('/api/auth/password-reset-confirm',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({token:resetToken,password:resetPassword})})
+        const data=await readApiResponse(response); setNotice(data.message||'Parole nomainīta.'); setResetMode('none'); setMode('login'); setResetPassword(''); setResetPasswordConfirm(''); window.history.replaceState({},'',window.location.pathname)
+      }else{
+        const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(form)})
+        const data=await readApiResponse(response)
+        if(!data.user) throw new Error('Serveris neapstiprināja konta izveidi. Mēģini vēlreiz.')
+        setUser(data.user)
+      }
     }catch(err){setError(err.message||'Radās kļūda.')}
     finally{setBusy(false)}
   }
@@ -72,30 +83,37 @@ export default function AuthGate({ children }) {
       <section className="auth-form-side">
         <div className="auth-card">
           <div className="auth-form-heading">
-            <span className="auth-eyebrow">{t(mode==='register'?'PIEVIENOJIES SAVĒJIEM':'PRIEKS TEVI REDZĒT')}</span>
-            <h2>{t(mode==='register'?'Izveido savu kontu.':'Esi atkal savējo lokā.')}</h2>
-            <p className="auth-subtitle">{t(mode==='register'?'Izveido kontu un esi tuvāk saviem cilvēkiem.':'Pieslēdzies, lai satiktu savus cilvēkus.')}</p>
+            <span className="auth-eyebrow">{t(resetMode==='request'?'KONTA ATJAUNOŠANA':resetMode==='confirm'?'JAUNA PAROLE':mode==='register'?'PIEVIENOJIES SAVĒJIEM':'PRIEKS TEVI REDZĒT')}</span>
+            <h2>{t(resetMode==='request'?'Atjauno piekļuvi kontam.':resetMode==='confirm'?'Izveido jaunu paroli.':mode==='register'?'Izveido savu kontu.':'Esi atkal savējo lokā.')}</h2>
+            <p className="auth-subtitle">{t(resetMode==='request'?'Ievadi reģistrēto e-pasta adresi, un nosūtīsim paroles atjaunošanas saiti.':resetMode==='confirm'?'Ievadi jauno paroli divas reizes. Saite ir derīga 30 minūtes.':mode==='register'?'Izveido kontu un esi tuvāk saviem cilvēkiem.':'Pieslēdzies, lai satiktu savus cilvēkus.')}</p>
           </div>
           <form onSubmit={submit}>
-            {mode==='register'&&<>
-              <label>{t('Vārds un uzvārds')}<input value={form.displayName} onChange={e=>change('displayName',e.target.value)} placeholder={t('Tavs vārds')} autoComplete="name" required minLength={2} maxLength={48}/></label>
-              <label>{t('Lietotājvārds')}<input value={form.username} onChange={e=>change('username',e.target.value)} placeholder="piem. janis_123" autoComplete="username" required minLength={3} maxLength={24} pattern="[A-Za-z0-9_.]+"/></label>
-            </>}
-            <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
-            <label>{t('Parole')}
-              <span className="auth-password-wrap">
+            {resetMode==='request' ? <>
+              <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
+            </> : resetMode==='confirm' ? <>
+              <label>{t('Jaunā parole')}<input type="password" value={resetPassword} onChange={e=>setResetPassword(e.target.value)} placeholder="Vismaz 10 rakstzīmes" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
+              <label>{t('Atkārto jauno paroli')}<input type="password" value={resetPasswordConfirm} onChange={e=>setResetPasswordConfirm(e.target.value)} placeholder="Ievadi paroli vēlreiz" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
+            </> : <>
+              {mode==='register'&&<>
+                <label>{t('Vārds un uzvārds')}<input value={form.displayName} onChange={e=>change('displayName',e.target.value)} placeholder={t('Tavs vārds')} autoComplete="name" required minLength={2} maxLength={48}/></label>
+                <label>{t('Lietotājvārds')}<input value={form.username} onChange={e=>change('username',e.target.value)} placeholder="piem. janis_123" autoComplete="username" required minLength={3} maxLength={24} pattern="[A-Za-z0-9_.]+"/></label>
+              </>}
+              <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
+              <label>{t('Parole')}<span className="auth-password-wrap">
                 <input type={showPassword?'text':'password'} value={form.password} onChange={e=>change('password',e.target.value)} placeholder="Vismaz 10 rakstzīmes" autoComplete={mode==='register'?'new-password':'current-password'} required minLength={10} maxLength={128}/>
                 <button className="auth-password-toggle" type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Paslēpt paroli':'Parādīt paroli'} aria-pressed={showPassword} title={showPassword?'Paslēpt paroli':'Parādīt paroli'}>
-                  {showPassword
-                    ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.8 10.8 0 0112 5c5.2 0 9 5.5 9 7a10.7 10.7 0 01-3 4.2M6.2 6.2C3.9 7.7 2 10.4 2 12c0 1.5 3.8 7 10 7 1.2 0 2.3-.2 3.3-.6" /></svg>
-                    : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>}
+                  {showPassword?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.8 10.8 0 0112 5c5.2 0 9 5.5 9 7a10.7 10.7 0 01-3 4.2M6.2 6.2C3.9 7.7 2 10.4 2 12c0 1.5 3.8 7 10 7 1.2 0 2.3-.2 3.3-.6" /></svg>:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>}
                 </button>
-              </span>
-            </label>
+              </span></label>
+            </>}
+            {notice&&<div className="auth-notice" role="status">{notice}</div>}
             {error&&<div className="auth-error" role="alert">{error}</div>}
-            <button className="auth-submit" disabled={busy}>{busy?t('Lūdzu, uzgaidi…'):t(mode==='register'?'Izveidot kontu':'Pieslēgties')}</button>
+            <button className="auth-submit" disabled={busy}>{busy?t('Lūdzu, uzgaidi…'):resetMode==='request'?'Nosūtīt atjaunošanas saiti':resetMode==='confirm'?'Saglabāt jauno paroli':t(mode==='register'?'Izveidot kontu':'Pieslēgties')}</button>
           </form>
-          <div className="auth-switch">{t(mode==='register'?'Jau esi reģistrējies?':'Vēl nav konta?')} <button onClick={()=>{setMode(mode==='register'?'login':'register');setError('')}}>{t(mode==='register'?'Pieslēgties':'Izveidot kontu')}</button></div>
+          {resetMode==='none' ? <>
+            <div className="auth-switch">{t(mode==='register'?'Jau esi reģistrējies?':'Vēl nav konta?')} <button onClick={()=>{setMode(mode==='register'?'login':'register');setError('');setNotice('')}}>{t(mode==='register'?'Pieslēgties':'Izveidot kontu')}</button></div>
+            {mode==='login'&&<div className="auth-forgot"><button type="button" onClick={()=>{setResetMode('request');setError('');setNotice('')}}>Aizmirsu paroli?</button></div>}
+          </> : <div className="auth-switch"><button type="button" onClick={()=>{setResetMode('none');setError('');setNotice('');if(resetMode==='confirm')window.history.replaceState({},'',window.location.pathname)}}>Atgriezties pie pieslēgšanās</button></div>}
           <div className="auth-foot">{t('Tavi cilvēki. Tavi mirkļi.')}</div>
         </div>
       </section>
