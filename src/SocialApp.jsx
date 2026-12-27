@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Home, UserRound, Users, MessageCircle, Bell, Search, Plus, Heart, Compass, MessageSquare, Send, Image, Mic, Square, Settings, LogOut, X, Camera, Pencil, Menu, Video, ChevronLeft, ChevronRight, Share2, Clock, Smile, MoreHorizontal, Trash2, Sparkles } from 'lucide-react'
+import { Home, UserRound, Users, MessageCircle, Bell, Search, Plus, Heart, Compass, MessageSquare, Send, Image, Mic, Square, Settings, LogOut, X, Camera, Pencil, Menu, Video, ChevronLeft, ChevronRight, Share2, Clock, Smile, MoreHorizontal, Trash2, Sparkles, Check } from 'lucide-react'
 import './social.css'
 
 async function api(url, options = {}) {
