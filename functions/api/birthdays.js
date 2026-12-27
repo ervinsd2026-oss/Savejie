@@ -1,4 +1,4 @@
-import { currentUser } from "./_auth.js";
+import { currentUser, isAdminUser } from "./_auth.js";
 import { getPlan } from "./_premium.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 
@@ -108,7 +108,8 @@ export async function onRequest({request,env}){
     const friend=await env.DB.prepare("SELECT 1 FROM friend_requests WHERE status='accepted' AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) LIMIT 1").bind(me.id,recipientId,recipientId,me.id).first();
     if(!friend)return json({error:"Dāvanu var nosūtīt tikai apstiprinātam draugam."},403);
     const plan=await getPlan(me.id,env);
-    const freeForPlan=plan==="premium_plus";
+    // Only the verified administrator account receives complimentary gifts, regardless of subscription plan.
+    const freeForPlan=isAdminUser(me) || plan==="premium_plus";
     if(!freeForPlan)return json({error:"Šai dāvanai nepieciešams maksājums. Maksājumu sistēma vēl nav pieslēgta, tāpēc nauda netiks iekasēta un dāvana netika nosūtīta."},402);
     const id=crypto.randomUUID();
     await env.DB.prepare("INSERT INTO birthday_gifts(id,sender_id,recipient_id,gift_id,visibility,message) VALUES(?,?,?,?,?,?)").bind(id,me.id,recipientId,gift.id,visibility,message).run();
