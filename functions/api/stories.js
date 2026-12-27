@@ -29,8 +29,8 @@ export async function onRequest({ request, env }) {
 
   if (request.method === "GET") {
     const rows = await env.DB.prepare(
-      "SELECT s.id,s.user_id,s.media_key,s.media_type,s.expires_at,s.created_at,u.username,u.display_name,u.avatar_url,(SELECT COUNT(*) FROM story_likes l WHERE l.story_id=s.id) AS likes,(SELECT COUNT(*) FROM story_likes l WHERE l.story_id=s.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM story_comments c WHERE c.story_id=s.id) AS comments,CASE WHEN s.user_id=? THEN (SELECT COUNT(*) FROM story_views v WHERE v.story_id=s.id) ELSE 0 END AS view_count FROM stories s JOIN users u ON u.id=s.user_id WHERE s.expires_at > ? ORDER BY s.created_at DESC LIMIT 100"
-    ).bind(user.id,user.id,new Date().toISOString()).all();
+      "SELECT s.id,s.user_id,s.media_key,s.media_type,s.expires_at,s.created_at,u.username,u.display_name,u.avatar_url,(SELECT COUNT(*) FROM story_likes l WHERE l.story_id=s.id) AS likes,(SELECT COUNT(*) FROM story_likes l WHERE l.story_id=s.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM story_comments c WHERE c.story_id=s.id) AS comments,(SELECT COUNT(*) FROM story_views v WHERE v.story_id=s.id) AS view_count FROM stories s JOIN users u ON u.id=s.user_id WHERE s.expires_at > ? ORDER BY s.created_at DESC LIMIT 100"
+    ).bind(user.id,new Date().toISOString()).all();
     const stories = await Promise.all((rows.results || []).map(async s => {
       const object = await env.MEDIA.head(s.media_key);
       return { ...s, title: object?.customMetadata?.title || "", description: object?.customMetadata?.description || "", liked:!!s.liked, media_url: "/api/story-media/" + s.id };
