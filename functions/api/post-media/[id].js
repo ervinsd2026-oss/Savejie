@@ -1,4 +1,5 @@
 import { currentUser } from "../_auth.js";
+import { getPlan } from "../_premium.js";
 export async function onRequest({request,env,params}){
  const user=await currentUser(request,env);
  if(!user)return new Response("Unauthorized",{status:401});
@@ -11,12 +12,18 @@ export async function onRequest({request,env,params}){
  if(post.expires_at&&post.expires_at<=new Date().toISOString())return new Response("Not found",{status:404});
  if(post.visibility==="friend"&&post.user_id!==user.id&&post.recipient_id!==user.id)return new Response("Not found",{status:404});
  if(!post?.media_key)return new Response("Not found",{status:404});
+ const download=new URL(request.url).searchParams.get("download")==="1";
+ if(download){
+  const plan=await getPlan(user.id,env);
+  if(!["premium","premium_plus"].includes(plan))return new Response(JSON.stringify({error:"Foto un video lejupielāde pieejama Premium un Premium Plus lietotājiem."}),{status:403,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+ }
  const object=await env.MEDIA.get(post.media_key);
  if(!object)return new Response("Not found",{status:404});
  const headers=new Headers();object.writeHttpMetadata(headers);
- headers.set("cache-control","private, max-age=60");
+ headers.set("cache-control","private, no-store");
  headers.set("content-type",object.httpMetadata?.contentType||(post.media_type==="video"?"video/mp4":"image/jpeg"));
  headers.set("x-content-type-options","nosniff");
+ headers.set("content-disposition",(download?"attachment":"inline")+`; filename="savejie-${params.id}.${(object.httpMetadata?.contentType|| (post.media_type==="video"?"video/mp4":"image/jpeg")).split("/")[1]?.split(";")[0]|| (post.media_type==="video"?"mp4":"jpg")}"`);
  headers.set("content-length",String(object.size));
  return new Response(object.body,{headers});
 }
