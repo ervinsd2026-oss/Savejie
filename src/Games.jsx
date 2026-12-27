@@ -3,6 +3,9 @@ import {ArrowLeft,ExternalLink,Gamepad2,Maximize2,Search,Smartphone,Monitor,Aler
 import './games.css';
 
 const GAMES=[
+{id:'ohhi',name:'0hh1',genre:'Loģikas puzle',type:'2D',emoji:'🔴',url:'https://0hh1.com/',device:'Dators / telefons',desc:'Aizpildi režģi pēc krāsu un rindu loģikas noteikumiem.',tested:'Viegls pārlūka loģikas projekts.'},
+{id:'ohho',name:'0hh0',genre:'Loģikas puzle',type:'2D',emoji:'🔵',url:'https://0hh0.com/',device:'Dators / telefons',desc:'Atrodi pareizo ceļu, ievērojot skaitļu norādes.',tested:'Viegls pārlūka loģikas projekts.'},
+{id:'hexgl-lite',name:'Little Alchemy 2',genre:'Eksperimentu puzle',type:'2D',emoji:'⚗️',url:'https://littlealchemy2.com/',device:'Dators / telefons',desc:'Apvieno elementus, lai atklātu jaunus priekšmetus un pasaules lietas.',tested:'Viegls 2D pārlūka eksperiments; iespējami iegulšanas ierobežojumi.'},
 {id:'hexgl',name:'HexGL',genre:'3D sacīkstes',type:'3D',emoji:'🏎️',url:'https://hexgl.bkcore.com/play/',device:'Dators',desc:'Futūristiskas ātruma sacīkstes ar WebGL grafiku.',tested:'Spēles sākuma ekrāns atveras; spēles lapa norāda Desktop platformu.'},
 {id:'ancient',name:'Ancient Beast',genre:'Stratēģija',type:'2D',emoji:'🧙',url:'https://play.ancientbeast.com/',device:'Dators / horizontāls telefons',desc:'Turn-based taktiskā cīņa ar fantastiskām būtnēm.',tested:'Spēles saskarne un spēles režīmi ielādējas; agrīna alfa.'},
 {id:'3dcity',name:'3D City',genre:'Pilsētas simulators',type:'3D',emoji:'🏙️',url:'https://lo-th.github.io/3d.city/index.html',device:'Dators',desc:'3D pilsētas veidošanas un simulācijas projekts.',tested:'Spēles adrese sasniedzama; interaktīvo darbību šeit nevarēju pārbaudīt.'},
