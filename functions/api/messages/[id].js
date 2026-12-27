@@ -1,4 +1,5 @@
 import { currentUser } from "../_auth.js";
+import { ensureMessageExpiry, purgeExpiredMessages } from "../_retention.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 async function member(db,id,userId){return db.prepare("SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,userId).first()}
 function mediaType(key){if(!key)return null;if(/\/voice-[^/]+\.(webm|mp4)$/i.test(key))return "audio";if(/\.(webm|mp4)$/i.test(key))return "video";if(/\.(ogg|m4a|mp3|wav|aac|flac|3gp|3g2)$/i.test(key))return "audio";return "image"}
@@ -7,6 +8,8 @@ export async function onRequest({request,env,params}){
  const me=await currentUser(request,env);if(!me)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  const id=String(params.id||"");
  try{
+  await ensureMessageExpiry(env.DB);
+  await purgeExpiredMessages(env);
   if(!await member(env.DB,id,me.id))return json({error:"Šī saruna nav pieejama."},404);
   const conversation=await env.DB.prepare("SELECT c.id,c.title,c.is_group,c.created_by,gd.description,CASE WHEN gd.cover_key IS NOT NULL THEN '/api/group-media/'||c.id ELSE NULL END AS cover_url FROM conversations c LEFT JOIN group_details gd ON gd.group_id=c.id WHERE c.id=?").bind(id).first();
   if(!conversation)return json({error:"Saruna nav atrasta."},404);
@@ -16,7 +19,7 @@ export async function onRequest({request,env,params}){
   if(request.method==="GET"){
    await env.DB.prepare("INSERT OR IGNORE INTO message_reads(message_id,user_id) SELECT m.id,? FROM messages m WHERE m.conversation_id=? AND m.sender_id<>? AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?)").bind(me.id,id,me.id,me.id).run();
    const [list,typing,blocked,members]=await Promise.all([
-    env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.sender_id,u.display_name,u.username,u.avatar_url,EXISTS(SELECT 1 FROM message_reads r WHERE r.message_id=m.id AND r.user_id<>m.sender_id) AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.conversation_id=? AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 100").bind(id,me.id).all(),
+    env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.expires_at,m.sender_id,u.display_name,u.username,u.avatar_url,EXISTS(SELECT 1 FROM message_reads r WHERE r.message_id=m.id AND r.user_id<>m.sender_id) AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.conversation_id=? AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 100").bind(id,me.id).all(),
     env.DB.prepare("SELECT u.id,u.display_name FROM message_typing t JOIN users u ON u.id=t.user_id WHERE t.conversation_id=? AND t.user_id<>? AND t.expires_at>?").bind(id,me.id,new Date().toISOString()).all(),
     isGroup?Promise.resolve(null):env.DB.prepare("SELECT 1 FROM message_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(me.id,other.id,other.id,me.id).first(),
     isGroup?env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url FROM conversation_members cm JOIN users u ON u.id=cm.user_id WHERE cm.conversation_id=? ORDER BY cm.joined_at").bind(id).all():Promise.resolve({results:[]})
@@ -66,10 +69,10 @@ export async function onRequest({request,env,params}){
     await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:isAudio?mime:file.type,cacheControl:"private, max-age=60"}});
    }
    const messageId=crypto.randomUUID();
-   try{await env.DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body,media_key) VALUES(?,?,?,?,?)").bind(messageId,id,me.id,text,key).run()}
+   try{await env.DB.prepare("undefined").bind(messageId,id,me.id,text,key).run()}
    catch(e){if(key)await env.MEDIA.delete(key);throw e}
    await env.DB.prepare("DELETE FROM message_typing WHERE conversation_id=? AND user_id=?").bind(id,me.id).run();
-   const message=await env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.sender_id,u.display_name,u.username,u.avatar_url,0 AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?").bind(messageId).first();
+   const message=await env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.expires_at,m.sender_id,u.display_name,u.username,u.avatar_url,0 AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?").bind(messageId).first();
    return json({message:{...message,media_url:key?"/api/messages/media/"+messageId:null,media_type:mediaType(key)}},201);
   }
   return json({error:"Nepareiza pieprasījuma metode."},405);
