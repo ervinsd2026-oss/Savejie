@@ -84,15 +84,37 @@ async function handleAuthInternal(request, env, action) {
   }
   if (action === "register") {
     const username = String(body.username || "").trim().toLowerCase();
-    const displayName = String(body.displayName || "").trim();
-    if (!/^[a-z0-9_.]{3,24}$/.test(username) || displayName.length < 2 || displayName.length > 48) {
-      return json({ error: "Lietotājvārdam jābūt 3–24 rakstzīmes, vārdam 2–48 rakstzīmes." }, 400);
+    const firstName = String(body.firstName || "").trim();
+    const lastName = String(body.lastName || "").trim();
+    const displayName = `${firstName} ${lastName}`.trim();
+    const phoneNumber = String(body.phoneNumber || "").trim();
+    const gender = String(body.gender || "");
+    const dateOfBirth = `${String(body.birthYear||'')}-${String(body.birthMonth||'').padStart(2,'0')}-${String(body.birthDay||'').padStart(2,'0')}`;
+    const termsAccepted = body.termsAccepted === true;
+    const privacyAccepted = body.privacyAccepted === true;
+    const dob = new Date(`${dateOfBirth}T00:00:00Z`);
+    const now = new Date();
+    let age = now.getUTCFullYear() - dob.getUTCFullYear();
+    if (now.getUTCMonth() < dob.getUTCMonth() || (now.getUTCMonth() === dob.getUTCMonth() && now.getUTCDate() < dob.getUTCDate())) age--;
+    const validDate = !Number.isNaN(dob.getTime()) && dob.toISOString().slice(0,10) === dateOfBirth && dob <= new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
+    if (!/^[a-z0-9_.]{3,24}$/.test(username) || firstName.length < 1 || firstName.length > 24 || lastName.length < 1 || lastName.length > 24 || displayName.length > 48) {
+      return json({ error: "Pārbaudi vārdu, uzvārdu un lietotājvārdu. Lietotājvārdam jābūt 3–24 rakstzīmes." }, 400);
     }
+    if (!/^\\+3712\\d{7}$/.test(phoneNumber) || !['male','female'].includes(gender) || !validDate || age < 10) {
+      return json({ error: "Ievadi derīgu Latvijas mobilā tālruņa numuru, dzimumu un dzimšanas datumu. Minimālais reģistrācijas vecums ir 10 gadi." }, 400);
+    }
+    if (!termsAccepted || !privacyAccepted) return json({ error: "Lai izveidotu kontu, jāpiekrīt Lietošanas noteikumiem un Privātuma politikai." }, 400);
+    const columns = await env.DB.prepare("PRAGMA table_info(users)").all();
+    const existing = new Set((columns.results || []).map(column => column.name));
+    for (const [name,type] of [['phone_number','TEXT'],['gender','TEXT'],['date_of_birth','TEXT'],['terms_accepted_at','TEXT'],['privacy_accepted_at','TEXT']]) {
+      if (!existing.has(name)) await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${name} ${type}`).run();
+    }
+    const acceptedAt = new Date().toISOString();
     const passwordDigest = await passwordHash(password);
     const id = crypto.randomUUID();
     try {
-      await env.DB.prepare("INSERT INTO users (id,email,username,display_name,password_hash) VALUES (?,?,?,?,?)")
-        .bind(id,email,username,displayName,passwordDigest).run();
+      await env.DB.prepare("INSERT INTO users (id,email,username,display_name,password_hash,phone_number,gender,date_of_birth,terms_accepted_at,privacy_accepted_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+        .bind(id,email,username,displayName,passwordDigest,phoneNumber,gender,dateOfBirth,acceptedAt,acceptedAt).run();
     } catch (error) {
       const message = String(error);
       if (message.includes("UNIQUE")) return json({ error: "Šis e-pasts vai lietotājvārds jau ir reģistrēts." }, 409);
