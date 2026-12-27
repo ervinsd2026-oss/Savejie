@@ -8,10 +8,11 @@ export async function onRequest({request,env}){
   env.DB.prepare(`CREATE TABLE IF NOT EXISTS group_invites(id TEXT PRIMARY KEY,group_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,inviter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,invitee_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','declined')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),responded_at TEXT,UNIQUE(group_id,invitee_id))`),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS group_invites_user_idx ON group_invites(invitee_id,status,created_at DESC)")
  ]);
+ try{await env.DB.prepare("ALTER TABLE notifications ADD COLUMN group_invite_id TEXT").run()}catch{}
  if(request.method==="GET"){
   await env.DB.prepare("DELETE FROM notifications WHERE recipient_id=? AND type<>'group_invite' AND created_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now','-12 hours')").bind(user.id).run();
   const [rows,count]=await Promise.all([
-   env.DB.prepare("SELECT n.id,n.type,n.post_id,n.comment_id,n.reply_id,n.read_at,n.created_at,u.id AS user_id,u.display_name AS actor_name,u.display_name,u.username,u.avatar_url,COALESCE(r.body,c.body) AS reply_body,gi.id AS invite_id,gi.status AS invite_status,gi.group_id,cg.title AS group_title FROM notifications n JOIN users u ON u.id=n.actor_id LEFT JOIN post_comment_replies r ON r.id=n.reply_id LEFT JOIN post_comments c ON c.id=n.comment_id LEFT JOIN group_invites gi ON n.type='group_invite' AND gi.id=n.comment_id LEFT JOIN conversations cg ON cg.id=gi.group_id WHERE n.recipient_id=? ORDER BY n.created_at DESC LIMIT 50").bind(user.id).all(),
+   env.DB.prepare("SELECT n.id,n.type,n.post_id,n.comment_id,n.reply_id,n.group_invite_id,n.read_at,n.created_at,u.id AS user_id,u.display_name AS actor_name,u.display_name,u.username,u.avatar_url,COALESCE(r.body,c.body) AS reply_body,gi.id AS invite_id,gi.status AS invite_status,gi.group_id,cg.title AS group_title FROM notifications n JOIN users u ON u.id=n.actor_id LEFT JOIN post_comment_replies r ON r.id=n.reply_id LEFT JOIN post_comments c ON c.id=n.comment_id LEFT JOIN group_invites gi ON n.type='group_invite' AND gi.id=n.group_invite_id LEFT JOIN conversations cg ON cg.id=gi.group_id WHERE n.recipient_id=? ORDER BY n.created_at DESC LIMIT 50").bind(user.id).all(),
    env.DB.prepare("SELECT COUNT(*) AS unread FROM notifications WHERE recipient_id=? AND read_at IS NULL").bind(user.id).first()
   ]);
   return json({notifications:rows.results||[],unread:count?.unread||0});
