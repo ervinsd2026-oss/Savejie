@@ -46,7 +46,7 @@ export default function AuthGate({ children }) {
   }
 
   if(loading) return <div className="auth-loading"><span className="auth-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="savGoldAuth" x1="8" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop stopColor="#FFE6A0"/><stop offset=".48" stopColor="#F6B94F"/><stop offset="1" stopColor="#C87925"/></linearGradient></defs><g fill="url(#savGoldAuth)"><circle cx="32" cy="16.5" r="7.2"/><circle cx="13.8" cy="24" r="5.6"/><circle cx="50.2" cy="24" r="5.6"/></g><path d="M17.8 49.5c.7-10.1 5.8-16 14.2-16s13.5 5.9 14.2 16c.1 1.8-1.3 3.2-3.1 3.2H20.9c-1.8 0-3.2-1.4-3.1-3.2Z" fill="url(#savGoldAuth)"/><path d="M5.2 47.7c.5-7.3 4-11.2 9.2-11.2 2.6 0 4.8 1.1 6.4 3.1M58.8 47.7c-.5-7.3-4-11.2-9.2-11.2-2.6 0-4.8 1.1-6.4 3.1" fill="none" stroke="url(#savGoldAuth)" strokeWidth="4.4" strokeLinecap="round"/><path d="M7.5 54.5c.1-2.2.3-4.2.7-5.9M56.5 54.5c-.1-2.2-.3-4.2-.7-5.9" fill="none" stroke="#E8A842" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/></svg></span><p>Savējie ielādējas…</p></div>
-  if(user) return <><div className="auth-session-bar"><span>Pieslēdzies kā <b>{user.display_name || user.username}</b></span><button onClick={async()=>{try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setForm({displayName:'',username:'',email:'',password:''})}catch{setError('Neizdevās iziet no konta.')}}}>Iziet</button></div>{React.cloneElement(children, { user })}</>
+  if(user) return React.cloneElement(children, { user })
 
   return <main className="auth-screen">
     <div className="auth-backdrop" aria-hidden="true"/>
