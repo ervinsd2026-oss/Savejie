@@ -6,6 +6,10 @@ async function ensureMarketplaceLink(db){
  try{await db.prepare("ALTER TABLE posts ADD COLUMN marketplace_listing_id TEXT").run()}catch(e){}
  await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS posts_marketplace_listing_unique ON posts(marketplace_listing_id) WHERE marketplace_listing_id IS NOT NULL").run()
 }
+async function ensurePostViews(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS post_views (post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, viewed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), PRIMARY KEY(post_id,user_id))").run();
+ await db.prepare("CREATE INDEX IF NOT EXISTS post_views_post_idx ON post_views(post_id,viewed_at DESC)").run();
+}
 async function ensureModeration(db){
  try{await db.prepare("ALTER TABLE posts ADD COLUMN moderation_status TEXT NOT NULL DEFAULT 'approved'").run()}catch(e){}
  await db.prepare("CREATE INDEX IF NOT EXISTS posts_moderation_status_idx ON posts(moderation_status,created_at DESC)").run();
@@ -63,6 +67,7 @@ export async function onRequest({request,env}){
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  await ensureMarketplaceLink(env.DB);
  await ensureModeration(env.DB);
+ await ensurePostViews(env.DB);
  if(request.method==="GET"){
   const url=new URL(request.url);
   const profileUserId=(url.searchParams.get("userId")||"").trim();
