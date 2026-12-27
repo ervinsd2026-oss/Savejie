@@ -2413,3 +2413,14 @@
 .sj-feed-gift-message{margin:12px 0 14px;padding:14px 16px;border:1px solid rgba(213,174,104,.28);border-left:3px solid #c9a15d;border-radius:12px;background:linear-gradient(135deg,rgba(201,161,93,.10),rgba(22,28,43,.78));}
 .sj-feed-gift-message>span{display:block;margin-bottom:7px;color:#c9a15d;font-size:10px;font-weight:800;letter-spacing:.12em;}
 .sj-feed-gift-message>p{margin:0;color:var(--sj-text,#f4f0e8);line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;}
+
+
+/* Center emoji glyphs precisely in comment and reply pickers */
+.sj-emoji-grid button,
+.sj-emoji-tabs button{
+  display:grid;
+  place-items:center;
+  padding:0;
+  line-height:1;
+}
+.sj-emoji-grid button{transform:translateY(-1px)}
