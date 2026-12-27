@@ -99,6 +99,7 @@ export async function currentUser(request, env) {
 }
 async function handleAuthInternal(request, env, action) {
   if (!env.DB) return json({ error: "Datubāze nav pieslēgta." }, 503);
+  await ensureAdminSchema(env.DB);
   if (request.method !== "POST" && action !== "me") return json({ error: "Nepareiza metode." }, 405);
   if (action === "me") {
     const user = await currentUser(request, env);
