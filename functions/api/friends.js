@@ -57,7 +57,7 @@ export async function onRequest({ request, env }) {
           (SELECT f.id FROM friend_requests f WHERE f.status='pending' AND f.sender_id=? AND f.recipient_id=u.id LIMIT 1) AS outgoing_request_id,
           (SELECT f.id FROM friend_requests f WHERE f.status='pending' AND f.sender_id=u.id AND f.recipient_id=? LIMIT 1) AS incoming_request_id
           FROM users u
-          WHERE u.id<>? AND (u.username LIKE ? ESCAPE '\\' OR u.display_name LIKE ? ESCAPE '\\')
+          WHERE u.id<>? AND (u.username LIKE ? OR u.display_name LIKE ?)
             AND NOT EXISTS(SELECT 1 FROM message_blocks b WHERE (b.blocker_id=u.id AND b.blocked_id=?) OR (b.blocker_id=? AND b.blocked_id=u.id))
           ORDER BY CASE WHEN u.username=? THEN 0 ELSE 1 END,u.display_name COLLATE NOCASE
           LIMIT 24`).bind(me.id,me.id,me.id,me.id,me.id,me.id,me.id,pattern,pattern,me.id,me.id,q.toLowerCase()).all();
