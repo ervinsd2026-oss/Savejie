@@ -46,7 +46,7 @@ export async function onRequest({ request, env }) {
       const url = new URL(request.url);
       const q = (url.searchParams.get("q") || "").trim().replace(/\s+/g, " ").slice(0, 60);
       if (q.length >= 2) {
-        const pattern = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
+        const pattern = "%" + q + "%";
         const result = await env.DB.prepare(`SELECT u.id,u.username,u.display_name,u.avatar_url,
           CASE
             WHEN EXISTS(SELECT 1 FROM friend_requests f WHERE f.status='accepted' AND ((f.sender_id=? AND f.recipient_id=u.id) OR (f.sender_id=u.id AND f.recipient_id=?))) THEN 'friends'
