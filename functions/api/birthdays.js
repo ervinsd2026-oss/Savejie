@@ -32,6 +32,10 @@ const GIFTS=[
 {id:"hydrangea",name:"Zilā hortenzija",price:250,art:"https://mint.gg/free-3d-models/png/blue-hydrangea-flower.png",category:"flowers"},
 {id:"white_rose",name:"Balta roze",price:250,art:"https://mint.gg/free-3d-models/png/white-rose-flower.png",category:"flowers"},
 {id:"yellow_rose",name:"Dzeltena roze",price:250,art:"https://mint.gg/free-3d-models/png/yellow-rose-flower.png",category:"flowers"}
+
+,{id:"white_hydrangea_bouquet",name:"Balto hortenziju pušķis",price:250,art:"https://mint.gg/free-3d-models/png/white-hydrangea-bouquet.png?v=2026-12-18",category:"flowers"}
+,{id:"wildflower_bouquet",name:"Pļavas ziedu pušķis",price:250,art:"https://mint.gg/free-3d-models/png/wildflower-bouquet.png?v=2026-12-18",category:"flowers"}
+,{id:"flower_vase",name:"Rožu pušķis zilā vāzē",price:250,art:"https://mint.gg/free-3d-models/png/flower-bouquet-in-vase.png?v=2026-12-08",category:"flowers"}
 ];
 async function prepare(db){
  try{await db.prepare("ALTER TABLE users ADD COLUMN birthday TEXT").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
