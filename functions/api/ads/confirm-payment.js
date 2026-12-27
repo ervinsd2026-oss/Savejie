@@ -1,4 +1,4 @@
-import { activatePaidAd } from "../_ads.js";
+import { activatePaidAd, activatePaidGuestAd } from "../_ads.js";
 
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 
@@ -14,10 +14,11 @@ export async function onRequest({request,env}){
   const paymentReference=String(body.paymentReference||"").trim();
   if(!adId||!paymentReference)return json({error:"Trūkst reklāmas ID vai maksājuma atsauces."},400);
   try{
-    const result=await activatePaidAd(env,adId,paymentReference);
+    let result;
+    try{result=await activatePaidAd(env,adId,paymentReference)}catch(error){if(!String(error).includes("AD_NOT_FOUND"))throw error;result=await activatePaidGuestAd(env,adId,paymentReference)}
     return json({ok:true,ad:result});
   }catch(error){
-    if(String(error).includes("AD_NOT_FOUND"))return json({error:"Reklāmas pasūtījums nav atrasts."},404);
+    if(String(error).includes("AD_NOT_FOUND")||String(error).includes("GUEST_AD_NOT_FOUND"))return json({error:"Reklāmas pasūtījums nav atrasts."},404);
     if(String(error).includes("AD_NOT_PAYABLE"))return json({error:"Šis reklāmas pasūtījums vairs nav apmaksājams."},409);
     console.error("Ad payment confirmation failed",error);
     return json({error:"Neizdevās aktivizēt reklāmu."},500);
