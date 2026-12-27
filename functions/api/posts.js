@@ -70,9 +70,21 @@ export async function onRequest({request,env}){
    let form;try{form=await request.formData()}catch{return json({error:"Neizdevās nolasīt ierakstu."},400)}
    body=String(form.get("body")||"").trim();file=form.get("media");
    if(file&&typeof file.arrayBuffer!=="function")file=null;
+   moderationFiles=form.getAll("moderation_images").filter(item=>item&&typeof item.arrayBuffer==="function"&&item.size>0);
   }else{let data;try{data=await request.json()}catch{return json({error:"Nepareizi ievadīti dati."},400)}body=String(data.body||"").trim()}
   if(!body&&!file)return json({error:"Pievieno tekstu vai foto/video."},400);
   if(body.length>2000)return json({error:"Ieraksts nedrīkst pārsniegt 2000 rakstzīmes."},400);
+  let commercialProbability=0;
+  try{
+   commercialProbability=await classifyCommercialContent(env,body,file,moderationFiles);
+  }catch(error){
+   console.error("Savējie content safety check failed:",String(error));
+   const message=String(error).includes("AI_BINDING_MISSING")?"Automātiskā satura pārbaude vēl nav pieslēgta. Ieraksts netika publicēts.":String(error).includes("VIDEO_FRAME_MISSING")?"Neizdevās sagatavot video drošības pārbaudei. Lūdzu, mēģini vēlreiz.":"Automātiskā satura pārbaude pašlaik nav pieejama. Ieraksts netika publicēts; mēģini vēlāk.";
+   return json({error:message,code:"CONTENT_CHECK_UNAVAILABLE"},503);
+  }
+  if(commercialProbability>=0.82){
+   return json({error:"Savējie AI atpazina šajā saturā iespējamu komerciālu reklāmu. Lai reklamētu uzņēmumu, produktu vai pakalpojumu, izmanto sadaļu “Reklāmas” un izvēlies apmaksātu plānu.",code:"COMMERCIAL_CONTENT_DETECTED",confidence:commercialProbability},422);
+  }
   let key=null,mediaType=null;
   if(file){
    if(!env.MEDIA)return json({error:"Failu krātuve nav pieslēgta."},503);
