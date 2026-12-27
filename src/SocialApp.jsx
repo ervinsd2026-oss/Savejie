@@ -725,6 +725,12 @@ export default function SocialApp({ user: initialUser }) {
      </section>}{active!=='home'&&active!=='marketplace'&&active!=='profile'&&active!=='friends'&&active!=='discover'&&active!=='notifications'&&active!=='premium'&&active!=='user-profile'&&active!=='admin'&&<section className="sj-placeholder"><span>SAVĒJIE</span><h1>{nav.find(n=>n[0]===active)?.[1]||'Sākums'}</h1><p>Šo sadaļu pieslēgsim nākamajā izstrādes posmā. Tavs konts un profils jau darbojas.</p></section>}
    </main>
    <aside className="sj-right">
+    <section className="sj-right-card sj-right-prompt">
+     <div className="sj-right-card-kicker"><Sparkles size={15}/> DIENAS JAUTĀJUMS</div>
+     <h3>{['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()]}</h3>
+     <p>Uzsāc sarunu ar savējiem — dalies ar savu atbildi sākuma plūsmā.</p>
+     <button type="button" className="sj-right-action" onClick={()=>{const q=['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()];setDraft(v=>(v.trim()?v.trim()+'\n\n':'')+q+'\n');setActive('home');setNotice('Dienas jautājums pievienots ieraksta melnrakstam.')}}>Atbildēt plūsmā <ChevronRight size={15}/></button>
+    </section>
     <section className="sj-right-card sj-right-report">
      <div className="sj-right-card-kicker"><AlertTriangle size={15}/> LIETOTĀJU DROŠĪBA</div>
      <h3>Ziņot par lietotāju</h3>
@@ -736,12 +742,7 @@ export default function SocialApp({ user: initialUser }) {
      </form>
      <small>Sūdzību redzēs tikai Savējie administrators. Tā automātiski nebloķē norādīto kontu.</small>
     </section>
-    <section className="sj-right-card sj-right-prompt">
-     <div className="sj-right-card-kicker"><Sparkles size={15}/> DIENAS JAUTĀJUMS</div>
-     <h3>{['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()]}</h3>
-     <p>Uzsāc sarunu ar savējiem — dalies ar savu atbildi sākuma plūsmā.</p>
-     <button type="button" className="sj-right-action" onClick={()=>{const q=['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()];setDraft(v=>(v.trim()?v.trim()+'\n\n':'')+q+'\n');setActive('home');setNotice('Dienas jautājums pievienots ieraksta melnrakstam.')}}>Atbildēt plūsmā <ChevronRight size={15}/></button>
-    </section>
+
     <section className="sj-right-card sj-right-inspiration">
      <div className="sj-right-card-kicker"><Heart size={15}/> IDEJA SAVĒJIEM</div>
      <h3>Neliels žests var iepriecināt.</h3>
