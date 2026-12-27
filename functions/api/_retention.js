@@ -20,7 +20,7 @@ export async function purgeExpiredMessages(env, limit = 500) {
     }
   }
   if (expired.length) {
-    await env.DB.prepare("DELETE FROM messages WHERE expires_at<=?").bind(now).run();
+    await env.DB.batch(expired.map(row => env.DB.prepare("DELETE FROM messages WHERE id=? AND expires_at<=?").bind(row.id,now)));
   }
   return expired.length;
 }
