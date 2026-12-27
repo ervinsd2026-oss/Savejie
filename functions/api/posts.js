@@ -16,6 +16,8 @@ async function ensureSpecialPostFields(db){
   try{await db.prepare("ALTER TABLE posts ADD COLUMN "+column+" "+definition).run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
  }
  await db.prepare("CREATE INDEX IF NOT EXISTS posts_special_expiry_idx ON posts(expires_at)").run();
+ // Existing approved feed posts receive a one-time 24-hour deadline measured from their original publication time.
+ await db.prepare("UPDATE posts SET expires_at=strftime('%Y-%m-%dT%H:%M:%fZ',created_at,'+24 hours') WHERE expires_at IS NULL AND marketplace_listing_id IS NULL AND COALESCE(moderation_status,'approved')='approved'").run();
  await db.prepare("CREATE INDEX IF NOT EXISTS posts_recipient_idx ON posts(recipient_id,created_at DESC)").run();
 }
 async function ensurePostViews(db){
@@ -144,7 +146,7 @@ export async function onRequest({request,env}){
   }
   const id=crypto.randomUUID();
   try{
-   const specialExpiry=postType==='standard'||needsAdminReview?null:new Date(Date.now()+24*60*60*1000).toISOString();
+   const specialExpiry=needsAdminReview?null:new Date(Date.now()+24*60*60*1000).toISOString();
    await env.DB.prepare("INSERT INTO posts (id,user_id,body,media_key,media_type,moderation_status,post_type,visibility,recipient_id,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(id,user.id,body,key,mediaType,needsAdminReview?"pending_review":"approved",postType,visibility,recipientId,specialExpiry).run();
    if(needsAdminReview){
     await env.DB.prepare("INSERT INTO post_moderation_reviews (id,post_id,user_id,confidence,reason) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),id,user.id,commercialProbability,"AI konstatēja iespējamas komerciālas reklāmas pazīmes, bet pārliecība nav pietiekama automātiskam lēmumam.").run();
