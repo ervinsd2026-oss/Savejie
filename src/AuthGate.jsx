@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import './auth.css'
-import { useLanguage } from './LanguageContext.jsx'
 
 async function readApiResponse(response) {
   const raw = await response.text()
@@ -16,7 +15,7 @@ async function readApiResponse(response) {
 }
 
 export default function AuthGate({ children }) {
-  const { language, setLanguage, t } = useLanguage()
+  const t = value => value
   const [user,setUser]=useState(null)
   const [mode,setMode]=useState('login')
   const [loading,setLoading]=useState(true)
@@ -98,11 +97,6 @@ export default function AuthGate({ children }) {
           </form>
           <div className="auth-switch">{t(mode==='register'?'Jau esi reģistrējies?':'Vēl nav konta?')} <button onClick={()=>{setMode(mode==='register'?'login':'register');setError('')}}>{t(mode==='register'?'Pieslēgties':'Izveidot kontu')}</button></div>
           <div className="auth-foot">{t('Tavi cilvēki. Tavi mirkļi.')}</div>
-          <div className="auth-language" aria-label="Language selection">
-            <button type="button" className={language==='lv'?'active':''} onClick={()=>setLanguage('lv')}>Latviešu</button>
-            <button type="button" className={language==='ru'?'active':''} onClick={()=>setLanguage('ru')}>Русский</button>
-            <button type="button" className={language==='en'?'active':''} onClick={()=>setLanguage('en')}>English</button>
-          </div>
         </div>
       </section>
     </div>
