@@ -5,6 +5,11 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 }
 
+async function ensureStoryViews(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS story_views (story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, viewed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), PRIMARY KEY(story_id,user_id))").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS story_views_story_idx ON story_views(story_id,viewed_at DESC)").run();
+}
+
 async function cleanExpired(env) {
   const expired = await env.DB.prepare("SELECT id,media_key FROM stories WHERE expires_at <= ?").bind(new Date().toISOString()).all();
   for (const story of expired.results || []) {
@@ -19,12 +24,13 @@ export async function onRequest({ request, env }) {
   if (!user) return json({ error: "Lai turpinātu, pieslēdzies savam kontam." }, 401);
   if (!env.MEDIA) return json({ error: "Failu krātuve nav pieslēgta." }, 503);
 
+  await ensureStoryViews(env);
   await cleanExpired(env);
 
   if (request.method === "GET") {
     const rows = await env.DB.prepare(
-      "SELECT s.id,s.user_id,s.media_key,s.media_type,s.expires_at,s.created_at,u.username,u.display_name,u.avatar_url,(SELECT COUNT(*) FROM story_likes l WHERE l.story_id=s.id) AS likes,(SELECT COUNT(*) FROM story_likes l WHERE l.story_id=s.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM story_comments c WHERE c.story_id=s.id) AS comments FROM stories s JOIN users u ON u.id=s.user_id WHERE s.expires_at > ? ORDER BY s.created_at DESC LIMIT 100"
-    ).bind(user.id,new Date().toISOString()).all();
+      "SELECT s.id,s.user_id,s.media_key,s.media_type,s.expires_at,s.created_at,u.username,u.display_name,u.avatar_url,(SELECT COUNT(*) FROM story_likes l WHERE l.story_id=s.id) AS likes,(SELECT COUNT(*) FROM story_likes l WHERE l.story_id=s.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM story_comments c WHERE c.story_id=s.id) AS comments,CASE WHEN s.user_id=? THEN (SELECT COUNT(*) FROM story_views v WHERE v.story_id=s.id) ELSE 0 END AS view_count FROM stories s JOIN users u ON u.id=s.user_id WHERE s.expires_at > ? ORDER BY s.created_at DESC LIMIT 100"
+    ).bind(user.id,user.id,new Date().toISOString()).all();
     const stories = await Promise.all((rows.results || []).map(async s => {
       const object = await env.MEDIA.head(s.media_key);
       return { ...s, title: object?.customMetadata?.title || "", description: object?.customMetadata?.description || "", liked:!!s.liked, media_url: "/api/story-media/" + s.id };
@@ -64,7 +70,7 @@ export async function onRequest({ request, env }) {
       await env.MEDIA.delete(key);
       throw error;
     }
-    return json({ story: { id, user_id:user.id, username:user.username, display_name:user.display_name, avatar_url:user.avatar_url, media_type:isVideo?"video":"image", title:String(form.get("title")||"").trim().slice(0,60), description:String(form.get("description")||"").trim().slice(0,180), media_url:"/api/story-media/"+id, expires_at:expires.toISOString(), created_at:now.toISOString() } }, 201);
+    return json({ story: { id, user_id:user.id, username:user.username, display_name:user.display_name, avatar_url:user.avatar_url, media_type:isVideo?"video":"image", title:String(form.get("title")||"").trim().slice(0,60), description:String(form.get("description")||"").trim().slice(0,180), media_url:"/api/story-media/"+id, view_count:0, expires_at:expires.toISOString(), created_at:now.toISOString() } }, 201);
   }
   return json({ error: "Nepareiza pieprasījuma metode." }, 405);
 }
