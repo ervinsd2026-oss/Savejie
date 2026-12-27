@@ -3,14 +3,17 @@ import { getPlan, storageAllowance, formatBytes } from "./_premium.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 const imageTypes={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
 const categories=["Elektronika","Auto un transports","Māja un dārzs","Apģērbs un apavi","Bērniem","Sports un atpūta","Skaistums un veselība","Mājdzīvnieki","Pakalpojumi","Cits"];
+async function ensureMarketplacePostLink(db){try{await db.prepare("ALTER TABLE posts ADD COLUMN marketplace_listing_id TEXT").run()}catch(e){}await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS posts_marketplace_listing_unique ON posts(marketplace_listing_id) WHERE marketplace_listing_id IS NOT NULL").run()}
 async function ensure(db){
  await db.prepare(`CREATE TABLE IF NOT EXISTS marketplace_listings(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,description TEXT NOT NULL,category TEXT NOT NULL,price REAL,price_type TEXT NOT NULL DEFAULT 'fixed',condition TEXT NOT NULL,brand TEXT NOT NULL DEFAULT '',location TEXT NOT NULL DEFAULT '',delivery TEXT NOT NULL DEFAULT 'agreement',phone TEXT NOT NULL DEFAULT '',media_keys TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),expires_at TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','sold','removed')))`).run();
  try{await db.prepare("ALTER TABLE marketplace_listings ADD COLUMN phone TEXT NOT NULL DEFAULT ''").run();}catch(e){}
  await db.prepare("CREATE INDEX IF NOT EXISTS marketplace_active_idx ON marketplace_listings(status,expires_at,created_at DESC)").run();
+ await ensureMarketplacePostLink(db);
 }
 async function cleanup(env){
  const expired=await env.DB.prepare("SELECT id,media_keys FROM marketplace_listings WHERE expires_at<=? OR status='removed'").bind(new Date().toISOString()).all();
  for(const row of expired.results||[]){for(const key of JSON.parse(row.media_keys||"[]"))if(env.MEDIA)await env.MEDIA.delete(key).catch(()=>{});}
+ await env.DB.prepare("DELETE FROM posts WHERE marketplace_listing_id IN (SELECT id FROM marketplace_listings WHERE expires_at<=? OR status='removed')").bind(new Date().toISOString()).run();
  await env.DB.prepare("DELETE FROM marketplace_listings WHERE expires_at<=? OR status='removed'").bind(new Date().toISOString()).run();
 }
 export async function onRequest({request,env}){
@@ -46,7 +49,9 @@ export async function onRequest({request,env}){
     for(let i=0;i<files.length;i++){const file=files[i],key="marketplace/"+me.id+"/"+id+"/"+i+"."+imageTypes[file.type];await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"private, max-age=300"}});keys.push(key);}
     const now=new Date(),expires=new Date(now.getTime()+duration*86400000).toISOString();
     await env.DB.prepare("INSERT INTO marketplace_listings(id,user_id,title,description,category,price,price_type,condition,brand,location,delivery,phone,media_keys,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,me.id,title,description,category,price,priceType,condition,brand,location,delivery,phone,JSON.stringify(keys),expires).run();
-   }catch(e){for(const key of keys)await env.MEDIA.delete(key).catch(()=>{});throw e;}
+    const feedPostId=crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO posts (id,user_id,body,media_key,media_type,marketplace_listing_id) VALUES (?,?,?,NULL,NULL,?)").bind(feedPostId,me.id,"Jauns sludinājums Savējo tirgū: "+title,id).run();
+   }catch(e){await env.DB.prepare("DELETE FROM posts WHERE marketplace_listing_id=?").bind(id).run().catch(()=>{});await env.DB.prepare("DELETE FROM marketplace_listings WHERE id=? AND user_id=?").bind(id,me.id).run().catch(()=>{});for(const key of keys)if(env.MEDIA)await env.MEDIA.delete(key).catch(()=>{});throw e;}
    return json({ok:true,id,expires_at:new Date(Date.now()+duration*86400000).toISOString(),duration,plan},201);
   }
   if(request.method==="PUT"){
@@ -84,6 +89,7 @@ export async function onRequest({request,env}){
    const row=await env.DB.prepare("SELECT id,media_keys FROM marketplace_listings WHERE id=? AND user_id=?").bind(id,me.id).first();
    if(!row)return json({error:"Sludinājums nav atrasts."},404);
    for(const key of JSON.parse(row.media_keys||"[]"))if(env.MEDIA)await env.MEDIA.delete(key).catch(()=>{});
+   await env.DB.prepare("DELETE FROM posts WHERE marketplace_listing_id=?").bind(id).run();
    await env.DB.prepare("DELETE FROM marketplace_listings WHERE id=? AND user_id=?").bind(id,me.id).run();
    return json({ok:true});
   }
