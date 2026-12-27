@@ -2,15 +2,36 @@ import { currentUser } from "./_auth.js";
 import { getPlan } from "./_premium.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const GIFTS=[
-{id:"rose",name:"Sarkana roze",price:250,art:"https://mint.gg/free-3d-models/png/red-rose-flower.png?v=2026-12-08",category:"flowers"},
-{id:"bouquet",name:"Rozā rožu pušķis",price:250,art:"https://mint.gg/free-3d-models/png/pink-rose-bouquet.png?v=2026-12-09",category:"flowers"},
-{id:"tulips",name:"Sarkano tulpju pušķis",price:250,art:"https://mint.gg/free-3d-models/png/red-tulip-bouquet.png?v=2026-12-18",category:"flowers"},
-{id:"teddy",name:"Plīša lācītis",price:250,art:"https://mint.gg/free-3d-models/png/brown-teddy-bear.png?v=2026-12-08",category:"surprises"},
-{id:"cake",name:"Dzimšanas dienas kūka",price:250,art:"https://mint.gg/free-3d-models/png/birthday-cake-with-candles.png?v=2026-12-09",category:"surprises"},
-{id:"open_box",name:"Atvērta pārsteiguma dāvana",price:250,art:"https://mint.gg/free-3d-models/png/open-gift-box.png?v=2026-12-08",category:"surprises"},
-{id:"blue_box",name:"Zilā dāvanu kaste",price:250,art:"https://mint.gg/free-3d-models/png/blue-gift-box.png?v=2026-12-08",category:"surprises"},
-{id:"round_box",name:"Sarkanā apaļā dāvanu kaste",price:250,art:"https://mint.gg/free-3d-models/png/round-gift-box.png?v=2026-12-08",category:"surprises"},
-{id:"balloon",name:"Zilais svētku balons",price:250,art:"https://mint.gg/free-3d-models/png/blue-party-balloon.png?v=2026-12-18",category:"surprises"}
+{id:"rose",name:"Sarkana roze",price:250,art:"https://mint.gg/free-3d-models/png/red-rose-flower.png",category:"flowers"},
+{id:"bouquet",name:"Rozā rožu pušķis",price:250,art:"https://mint.gg/free-3d-models/png/pink-rose-bouquet.png",category:"flowers"},
+{id:"tulips",name:"Sarkano tulpju pušķis",price:250,art:"https://mint.gg/free-3d-models/png/red-tulip-bouquet.png",category:"flowers"},
+{id:"teddy",name:"Plīša lācītis",price:250,art:"https://mint.gg/free-3d-models/png/brown-teddy-bear.png",category:"surprises"},
+{id:"cake",name:"Dzimšanas dienas kūka",price:250,art:"https://mint.gg/free-3d-models/png/birthday-cake-with-candles.png",category:"surprises"},
+{id:"balloon",name:"Zilais svētku balons",price:250,art:"https://mint.gg/free-3d-models/png/blue-party-balloon.png",category:"surprises"},
+{id:"cupcake_birthday",name:"Svētku kēksiņš ar svecīti",price:250,art:"https://mint.gg/free-3d-models/png/birthday-cupcake-with-candle.png",category:"sweets"},
+{id:"choc_cupcake",name:"Šokolādes kēksiņš",price:250,art:"https://mint.gg/free-3d-models/png/chocolate-cupcake.png",category:"sweets"},
+{id:"choc_cake",name:"Šokolādes kūkas šķēle",price:250,art:"https://mint.gg/free-3d-models/png/chocolate-cake-slice.png",category:"sweets"},
+{id:"cheesecake",name:"Siera kūkas šķēle",price:250,art:"https://mint.gg/free-3d-models/png/cheesecake-slice.png",category:"sweets"},
+{id:"brownie",name:"Šokolādes braunijs",price:250,art:"https://mint.gg/free-3d-models/png/chocolate-brownie.png",category:"sweets"},
+{id:"truffle",name:"Šokolādes trifeles konfekte",price:250,art:"https://mint.gg/free-3d-models/png/chocolate-truffle.png",category:"sweets"},
+{id:"macarons",name:"Franču makarūnu tornītis",price:250,art:"https://mint.gg/free-3d-models/png/macaron-stack.png",category:"sweets"},
+{id:"donut_pink",name:"Rozā glazūras virtulis",price:250,art:"https://mint.gg/free-3d-models/png/pink-glazed-donut.png",category:"sweets"},
+{id:"donut_sprinkle",name:"Virtulis ar dekoratīvām skaidiņām",price:250,art:"https://mint.gg/free-3d-models/png/sprinkle-donut.png",category:"sweets"},
+{id:"eclair",name:"Šokolādes eklērs",price:250,art:"https://mint.gg/free-3d-models/png/chocolate-eclair.png",category:"sweets"},
+{id:"icecream",name:"Saldējuma deserts",price:250,art:"https://mint.gg/free-3d-models/png/ice-cream-sundae.png",category:"sweets"},
+{id:"strawberry_ice",name:"Zemeņu saldējuma konuss",price:250,art:"https://mint.gg/free-3d-models/png/strawberry-ice-cream-cone.png",category:"sweets"},
+{id:"cotton_candy",name:"Rozā cukurvate",price:250,art:"https://mint.gg/free-3d-models/png/cotton-candy.png",category:"sweets"},
+{id:"fruit_tart",name:"Augļu tartalete",price:250,art:"https://mint.gg/free-3d-models/png/fruit-tart.png",category:"sweets"},
+{id:"heart_cake",name:"Sirds formas kūka",price:250,art:"https://mint.gg/free-3d-models/png/heart-shaped-cake.png",category:"sweets"},
+{id:"heart_cookie",name:"Sirds formas cepums",price:250,art:"https://mint.gg/free-3d-models/png/heart-shaped-cookie.png",category:"sweets"},
+{id:"heart_lollipop",name:"Sirds formas ledene",price:250,art:"https://mint.gg/free-3d-models/png/heart-lollipop.png",category:"sweets"},
+{id:"gummy_bear",name:"Krāsainais želejlācītis",price:250,art:"https://mint.gg/free-3d-models/png/gummy-bear.png",category:"sweets"},
+{id:"orchid",name:"Orhidejas zieds",price:250,art:"https://mint.gg/free-3d-models/png/cattleya-orchid-flower.png",category:"flowers"},
+{id:"dahlia",name:"Dālijas zieds",price:250,art:"https://mint.gg/free-3d-models/png/dahlia-flower.png",category:"flowers"},
+{id:"peony",name:"Rozā peonija",price:250,art:"https://mint.gg/free-3d-models/png/pink-peony-flower.png",category:"flowers"},
+{id:"hydrangea",name:"Zilā hortenzija",price:250,art:"https://mint.gg/free-3d-models/png/blue-hydrangea-flower.png",category:"flowers"},
+{id:"white_rose",name:"Balta roze",price:250,art:"https://mint.gg/free-3d-models/png/white-rose-flower.png",category:"flowers"},
+{id:"yellow_rose",name:"Dzeltena roze",price:250,art:"https://mint.gg/free-3d-models/png/yellow-rose-flower.png",category:"flowers"}
 ];
 async function prepare(db){
  try{await db.prepare("ALTER TABLE users ADD COLUMN birthday TEXT").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
