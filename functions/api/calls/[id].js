@@ -19,7 +19,7 @@ export async function onRequest({request,env,params}){
    if(payload.length>90000)return json({error:"Zvana signāls ir pārāk liels."},413);
    if(signalType==="offer"&&body.mode!=="audio"&&body.mode!=="video")return json({error:"Norādi zvana veidu."},400);
    if(signalType==="offer"){
-    const active=await env.DB.prepare("SELECT 1 FROM call_signals WHERE recipient_id=? AND signal_type='offer' AND created_at>datetime('now','-2 minutes') AND call_id<>? LIMIT 1").bind(other.id,callId).first();
+    const active=await env.DB.prepare("SELECT 1 FROM call_signals s WHERE s.recipient_id=? AND s.signal_type='offer' AND s.created_at>datetime('now','-2 minutes') AND s.call_id<>? AND NOT EXISTS(SELECT 1 FROM call_signals x WHERE x.call_id=s.call_id AND x.signal_type IN ('reject','hangup')) LIMIT 1").bind(other.id,callId).first();
     if(active)return json({error:"Lietotājs jau saņem citu zvanu."},409);
    }
    await env.DB.prepare("INSERT INTO call_signals(id,call_id,sender_id,recipient_id,signal_type,payload) VALUES(?,?,?,?,?,?)")
