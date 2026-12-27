@@ -421,7 +421,7 @@ export default function SocialApp({ user: initialUser }) {
  const filtered=posts.filter(p=>(p.body+' '+p.display_name+' '+p.username).toLowerCase().includes(search.toLowerCase()))
  useEffect(()=>{if(active==='discover'){setDiscoverLoading(true);api('/api/discover').then(d=>setDiscoverPeople(d.people||[])).catch(e=>setError(e.message)).finally(()=>setDiscoverLoading(false))}},[active])
  useEffect(()=>{if(active==='friends')loadFriends()},[active])
- useEffect(()=>{if(active==='groups')loadGroups()},[active])
+ useEffect(()=>{if(active==='groups'){loadGroups();loadFriends()}},[active])
  useEffect(()=>{if(active!=='groups'||!selectedGroup)return;let alive=true;const load=()=>api('/api/messages/'+selectedGroup).then(d=>{if(!alive)return;setGroupDetail(d.conversation);setGroupMessages(d.messages||[])}).catch(e=>{if(alive)setError(e.message)});load();const t=setInterval(load,3500);return()=>{alive=false;clearInterval(t)}},[active,selectedGroup])
  useEffect(()=>{let alive=true;const load=()=>api('/api/messages').then(d=>{if(!alive)return;setConversations(d.conversations||[])}).catch(e=>{if(alive)setError(e.message)});load();const t=setInterval(load,7000);return()=>{alive=false;clearInterval(t)}},[user.id])
  useEffect(()=>{if(active!=='messages'||!selectedConversation)return;let alive=true;const load=()=>api('/api/messages/'+selectedConversation).then(d=>{if(!alive)return;setConversationDetail(d.conversation);setMessages(d.messages||[]);setMessageTyping(d.typing||[]);setMessageBlocked(!!d.conversation?.blocked)}).catch(e=>{if(alive)setError(e.message)});load();const t=setInterval(load,3500);return()=>{alive=false;clearInterval(t)}},[active,selectedConversation])
