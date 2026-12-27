@@ -26,3 +26,9 @@
 .sj-call-toast{position:fixed;z-index:125;bottom:24px;left:50%;transform:translateX(-50%);max-width:min(500px,calc(100vw - 28px));padding:12px 14px;border:1px solid #76503a;border-radius:12px;background:#261e1b;color:#f7d1a0;display:flex;gap:12px;align-items:center;font-size:12px;box-shadow:0 10px 35px #0008}
 .sj-call-toast button{border:0;background:none;color:inherit;display:grid;place-items:center}
 @media(max-width:600px){.sj-call-window{width:100%;border-radius:19px}.sj-call-stage,.sj-call-remote-video{min-height:52vh}.sj-call-window.audio .sj-call-stage{min-height:330px}.sj-call-local-video{width:108px;right:10px;bottom:10px}.sj-call-incoming{padding:28px 20px}}
+
+.sj-thread-call-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+.sj-thread-call-actions button{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(218,173,112,.35);border-radius:11px;background:rgba(207,151,82,.10);color:#f0c77f;cursor:pointer}
+.sj-thread-call-actions button:hover{background:rgba(207,151,82,.2);border-color:#d6a45e}
+.sj-thread-head>.sj-thread-call-actions+button{margin-left:2px}
+@media(max-width:520px){.sj-thread-call-actions{gap:4px}.sj-thread-call-actions button{width:33px;height:33px}.sj-thread-head{gap:7px}.sj-thread-head>div:nth-child(2){min-width:0;flex:1}.sj-thread-head>div:nth-child(2) b,.sj-thread-head>div:nth-child(2) small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sj-thread-head>button:last-child{font-size:10px;padding:7px}}
