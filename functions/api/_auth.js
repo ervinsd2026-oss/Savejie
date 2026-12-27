@@ -28,6 +28,7 @@ async function ensureUserModerationSchema(db) {
   if (!userModerationSchemaPromise) userModerationSchemaPromise = (async () => {
     const columns = await db.prepare("PRAGMA table_info(users)").all();
     if (!(columns.results || []).some(column => column.name === "blocked_until")) await db.prepare("ALTER TABLE users ADD COLUMN blocked_until TEXT").run();
+    if (!(columns.results || []).some(column => column.name === "welcome_dismissed_at")) await db.prepare("ALTER TABLE users ADD COLUMN welcome_dismissed_at TEXT").run();
   })();
   try { await userModerationSchemaPromise; } catch (error) { userModerationSchemaPromise = null; throw error; }
 }
@@ -91,7 +92,7 @@ export async function currentUser(request, env) {
   if (!token) return null;
   const tokenHash = await sha256(token);
   const row = await env.DB.prepare(
-    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.blocked_until,u.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.blocked_until,u.created_at,u.welcome_dismissed_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(tokenHash,new Date().toISOString()).first();
   if (row?.blocked_until && row.blocked_until > new Date().toISOString()) return null;
   if (row) row.is_admin = await hasAdminEmail(row.email, env.DB);
