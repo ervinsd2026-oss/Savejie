@@ -1759,3 +1759,58 @@
   .sj-group-inline-members{grid-template-columns:1fr}
   .sj-group-composer .sj-message-attach.sj-message-mp3{min-width:44px}
 }
+
+
+/* Group member strip: true circular profile photos and a tidy collapsible list. */
+.sj-group-inline-members{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+  gap:8px;
+  margin-top:10px;
+  padding:12px 0 2px;
+  border-top:1px solid #ffffff20;
+}
+.sj-group-inline-member{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:48px;
+  padding:7px 10px;
+  border:1px solid #51453c;
+  border-radius:12px;
+  background:#191a20;
+}
+.sj-group-inline-member:hover{
+  border-color:#c49359;
+  background:#30271f;
+}
+.sj-group-inline-member>.sj-avatar{
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  max-width:34px!important;
+  aspect-ratio:1/1;
+  flex:0 0 34px!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+}
+.sj-group-inline-member>.sj-avatar img{
+  width:100%;
+  height:100%;
+  display:block;
+  border-radius:50%!important;
+  object-fit:cover;
+}
+.sj-group-inline-member>span{
+  flex:1;
+  min-width:0;
+  white-space:normal;
+}
+.sj-group-inline-member>svg{flex:none}
+@media(max-width:700px){
+  .sj-group-inline-members{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .sj-group-inline-member{min-height:46px;padding:6px 8px}
+}
+@media(max-width:420px){
+  .sj-group-inline-members{grid-template-columns:1fr}
+}
