@@ -2648,3 +2648,11 @@
 .sj-quick-file-preview>button{justify-self:end;border:0;background:none;color:#e5ad6a;font-size:10px;cursor:pointer}
 @media(max-width:1100px){.sj-right{display:grid;grid-template-columns:1fr;gap:12px;margin-top:18px}.sj-right-card{padding:16px}}
 @media(max-width:700px){.sj-quick-post-actions button{flex:1}.sj-quick-post-form textarea{font-size:13px}}
+
+
+/* Small gold emoji controls for the daily answer and greeting fields */
+.sj-quick-emoji-field{position:relative;min-width:0}
+.sj-quick-emoji-field>textarea{padding-right:43px!important}
+.sj-quick-emoji-toggle{position:absolute;right:8px;bottom:8px;z-index:2;display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #b98548;border-radius:9px;background:linear-gradient(145deg,#3b2c1d,#241d18);color:#f3bd68;box-shadow:0 2px 9px #0005;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+.sj-quick-emoji-toggle:hover,.sj-quick-emoji-toggle[aria-expanded=true]{background:linear-gradient(145deg,#74502b,#3b291a);border-color:#f0bd70;color:#ffe0a2;transform:translateY(-1px)}
+.sj-quick-emoji-field .sj-emoji-picker,.sj-quick-emoji-field .sj-reaction-library{left:0;right:auto;bottom:calc(100% + 9px);max-width:calc(100vw - 42px)}
