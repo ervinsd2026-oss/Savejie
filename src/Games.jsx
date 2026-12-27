@@ -43,7 +43,7 @@ function nativeGameDoc(id){
  .piece i{width:17px;height:17px;background:#d6a45e;border-radius:3px}.piece i.off{visibility:hidden}
  @media(max-width:480px){body{padding:10px}.cell{font-size:clamp(14px,5vw,25px)}}
  </style><main><h2 id="title"></h2><p class="sub" id="help"></p><div class="status" id="status"></div><div id="game"></div><div class="controls" id="controls"></div></main><script>
- const id=\${JSON.stringify(id)},game=document.getElementById('game'),status=document.getElementById('status'),controls=document.getElementById('controls');
+ const id=${JSON.stringify(id)},game=document.getElementById('game'),status=document.getElementById('status'),controls=document.getElementById('controls');
  const say=t=>status.textContent=t,btn=(t,f)=>{let b=document.createElement('button');b.textContent=t;b.onclick=f;controls.append(b)};
  if(id==='tic'){
  document.getElementById('title').textContent='Krustiņi un nullītes';document.getElementById('help').textContent='Divi spēlētāji uz viena ekrāna.';
