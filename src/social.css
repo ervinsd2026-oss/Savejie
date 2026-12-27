@@ -1128,22 +1128,22 @@
   text-shadow:0 0 18px rgba(255,177,49,.42);
 }
 
-/* Lielvārdes josta — visible, but deliberately muted, woven band across the full header. */
+/* Subtle woven Lielvārde-inspired textile detail, blended into the header rather than laid over it. */
 .sj-top:before{
   content:"";
   position:absolute;
   z-index:0;
   inset:0;
   pointer-events:none;
-  background-color:rgba(22,20,19,.25);
+  background-color:rgba(22,20,19,.12);
   background-image:
-    linear-gradient(90deg,rgba(17,17,19,.18),rgba(17,17,19,.02) 22%,rgba(17,17,19,.02) 78%,rgba(17,17,19,.18)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='74' viewBox='0 0 180 74'%3E%3Cg fill='none' stroke='%23c19a69' stroke-width='1.5' stroke-linecap='square' stroke-linejoin='miter' opacity='.58'%3E%3Cpath d='M0 37h12l8-10 8 10-8 10-8-10m16 0h12l8-10 8 10-8 10-8-10h12m16 0 10-13 10 13-10 13-10-13m20 0h12l8-10 8 10-8 10-8-10h12m16 0 10-13 10 13-10 13-10-13m20 0h12'/%3E%3Cpath d='M0 18h18l9 9 9-9h18l9 9 9-9h18l9 9 9-9h18l9 9 9-9h18M0 56h18l9-9 9 9h18l9-9 9 9h18l9-9 9 9h18l9-9 9 9h18'/%3E%3Cpath d='M0 8h180M0 66h180M9 37l11-15 11 15-11 15zM69 37l11-15 11 15-11 15zM129 37l11-15 11 15-11 15z'/%3E%3C/g%3E%3C/svg%3E");
-  background-size:100% 100%,180px 74px;
+    linear-gradient(90deg,rgba(17,17,19,.18),rgba(17,17,19,.015) 24%,rgba(17,17,19,.015) 76%,rgba(17,17,19,.18)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='54' viewBox='0 0 240 54'%3E%3Cg fill='none' stroke='%23b59a78' stroke-width='1.15' stroke-linecap='square' stroke-linejoin='miter' opacity='.48'%3E%3Cpath d='M0 27h12l6-6 6 6-6 6-6-6m12 0h10l7-9 7 9-7 9-7-9h10m10 0h9l7-7 7 7-7 7-7-7h9m9 0 9-12 9 12-9 12-9-12m18 0h9l7-7 7 7-7 7-7-7h9m9 0h10l7-9 7 9-7 9-7-9h10m10 0h12'/%3E%3Cpath d='M0 12h16l8 7 8-7h16l8 7 8-7h16l8 7 8-7h16l8 7 8-7h16l8 7 8-7h16l8 7 8-7h16M0 42h16l8-7 8 7h16l8-7 8 7h16l8-7 8 7h16l8-7 8 7h16l8-7 8 7h16l8-7 8 7h16'/%3E%3Cpath d='M3 5v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4'/%3E%3Cpath d='M18 27l8-11 8 11-8 11zM78 27l8-11 8 11-8 11zM138 27l8-11 8 11-8 11zM198 27l8-11 8 11-8 11z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:100% 100%,240px 54px;
   background-position:center,center center;
   background-repeat:no-repeat,repeat-x;
-  opacity:.58;
+  opacity:.38;
 }
 @media(max-width:700px){
-  .sj-top:before{opacity:.42;background-size:100% 100%,150px 62px}
+  .sj-top:before{opacity:.29;background-size:100% 100%,200px 46px}
 }
