@@ -3,6 +3,11 @@ function json(data,status=200){return new Response(JSON.stringify(data),{status,
 export async function onRequest({request,env}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
+ await env.DB.batch([
+  env.DB.prepare(`CREATE TABLE IF NOT EXISTS group_details(group_id TEXT PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,description TEXT NOT NULL DEFAULT '',cover_key TEXT,updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`),
+  env.DB.prepare(`CREATE TABLE IF NOT EXISTS group_invites(id TEXT PRIMARY KEY,group_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,inviter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,invitee_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','declined')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),responded_at TEXT,UNIQUE(group_id,invitee_id))`),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS group_invites_user_idx ON group_invites(invitee_id,status,created_at DESC)")
+ ]);
  if(request.method==="GET"){
   await env.DB.prepare("DELETE FROM notifications WHERE recipient_id=? AND type<>'group_invite' AND created_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now','-12 hours')").bind(user.id).run();
   const [rows,count]=await Promise.all([
