@@ -2473,3 +2473,23 @@
   border-color:#f0c77d!important;
   background:radial-gradient(circle at 50% 34%,#6b5941,#344454 72%)!important;
 }
+
+
+/* Raise the actual 3D sticker artwork inside each reaction tile.
+   The earlier alignment affected category tabs, not the sticker images. */
+.sj-reaction-library-grid>.sj-3d-reaction{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden;
+}
+.sj-reaction-library-grid>.sj-3d-reaction>.sj-reaction-art{
+  position:relative;
+  top:-5px;
+  object-position:center center;
+  animation-name:sjReactionArtworkRaised!important;
+}
+@keyframes sjReactionArtworkRaised{
+  0%,100%{transform:translateY(-5px) scale(1)}
+  50%{transform:translateY(-8px) scale(1.055)}
+}
