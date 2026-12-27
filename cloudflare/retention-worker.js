@@ -13,6 +13,7 @@ async function ensureSpecialPostExpiry(db) {
     if (!names.has(column)) await db.prepare("ALTER TABLE posts ADD COLUMN "+column+" "+definition).run();
   }
   await db.prepare("CREATE INDEX IF NOT EXISTS posts_special_expiry_idx ON posts(expires_at)").run();
+  await db.prepare("UPDATE posts SET expires_at=strftime('%Y-%m-%dT%H:%M:%fZ',created_at,'+24 hours') WHERE expires_at IS NULL AND marketplace_listing_id IS NULL AND COALESCE(moderation_status,'approved')='approved'").run();
 }
 
 async function ensureAds(db) {
@@ -49,9 +50,19 @@ async function cleanup(env) {
   await ensureSpecialPostExpiry(env.DB);
   await ensureAds(env.DB);
 
-  const expiringPosts = await env.DB.prepare("SELECT id,media_key FROM posts WHERE post_type IN ('daily_answer','greeting') AND expires_at IS NOT NULL AND expires_at<=? ORDER BY expires_at LIMIT 1000").bind(now).all();
-  for (const post of expiringPosts.results || []) if (post.media_key) await env.MEDIA.delete(post.media_key).catch(error => console.error("special post media cleanup", post.id, error));
-  if (expiringPosts.results?.length) await env.DB.batch(expiringPosts.results.map(post => env.DB.prepare("DELETE FROM posts WHERE id=? AND expires_at<=?").bind(post.id,now)));
+  const expiringPosts = await env.DB.prepare("SELECT id,media_key FROM posts WHERE marketplace_listing_id IS NULL AND expires_at IS NOT NULL AND expires_at<=? ORDER BY expires_at LIMIT 1000").bind(now).all();
+  for (const post of expiringPosts.results || []) if (post.media_key) await env.MEDIA.delete(post.media_key).catch(error => console.error("expired post media cleanup", post.id, error));
+  for (const post of expiringPosts.results || []) {
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM notifications WHERE post_id=?").bind(post.id),
+      env.DB.prepare("DELETE FROM post_comment_replies WHERE post_id=?").bind(post.id),
+      env.DB.prepare("DELETE FROM post_comments WHERE post_id=?").bind(post.id),
+      env.DB.prepare("DELETE FROM post_likes WHERE post_id=?").bind(post.id),
+      env.DB.prepare("DELETE FROM post_reactions WHERE post_id=?").bind(post.id),
+      env.DB.prepare("DELETE FROM post_views WHERE post_id=?").bind(post.id),
+      env.DB.prepare("DELETE FROM posts WHERE id=? AND expires_at<=?").bind(post.id,now)
+    ]);
+  }
 
   const stories = await env.DB.prepare("SELECT id,media_key FROM stories WHERE expires_at<=?").bind(now).all();
   for (const story of stories.results || []) if (story.media_key) await env.MEDIA.delete(story.media_key).catch(error => console.error("story media cleanup", story.id, error));
