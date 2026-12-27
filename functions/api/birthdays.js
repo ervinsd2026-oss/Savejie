@@ -94,6 +94,7 @@ const GIFTS=[
 async function prepare(db){
  try{await db.prepare("ALTER TABLE users ADD COLUMN birthday TEXT").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
  await db.prepare(`CREATE TABLE IF NOT EXISTS birthday_gifts(id TEXT PRIMARY KEY,sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,gift_id TEXT NOT NULL,visibility TEXT NOT NULL DEFAULT 'public' CHECK(visibility IN ('public','private')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`).run();
+ try{await db.prepare("ALTER TABLE birthday_gifts ADD COLUMN message TEXT NOT NULL DEFAULT ''").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
  await db.prepare("CREATE INDEX IF NOT EXISTS birthday_gifts_recipient_idx ON birthday_gifts(recipient_id,created_at DESC)").run();
 }
 export async function onRequest({request,env}){
@@ -117,7 +118,7 @@ export async function onRequest({request,env}){
     return json({ok:true,birthday:value});
    }
    if(body.action==="send"){
-    const gift=GIFTS.find(g=>g.id===String(body.giftId||""));const recipientId=String(body.recipientId||"");const visibility=body.visibility==="private"?"private":"public";
+    const gift=GIFTS.find(g=>g.id===String(body.giftId||""));const recipientId=String(body.recipientId||"");const visibility=body.visibility==="private"?"private":"public";const message=String(body.message||"").trim().slice(0,500);
     if(!gift)return json({error:"Šāda dāvana nav atrasta."},404);
     if(!recipientId||recipientId===me.id)return json({error:"Izvēlies draugu, kuram nosūtīt dāvanu."},400);
     const friend=await env.DB.prepare("SELECT 1 FROM friend_requests WHERE status='accepted' AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) LIMIT 1").bind(me.id,recipientId,recipientId,me.id).first();
@@ -126,14 +127,14 @@ export async function onRequest({request,env}){
     const freeForPlan=plan==="premium_plus";
     if(!freeForPlan)return json({error:"Šai dāvanai nepieciešams maksājums. Maksājumu sistēma vēl nav pieslēgta, tāpēc nauda netiks iekasēta un dāvana netika nosūtīta."},402);
     const id=crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO birthday_gifts(id,sender_id,recipient_id,gift_id,visibility) VALUES(?,?,?,?,?)").bind(id,me.id,recipientId,gift.id,visibility).run();
+    await env.DB.prepare("INSERT INTO birthday_gifts(id,sender_id,recipient_id,gift_id,visibility,message) VALUES(?,?,?,?,?,?)").bind(id,me.id,recipientId,gift.id,visibility,message).run();
     if(visibility==="public"){
      const sender=await env.DB.prepare("SELECT display_name FROM users WHERE id=?").bind(me.id).first();
      const recipient=await env.DB.prepare("SELECT display_name FROM users WHERE id=?").bind(recipientId).first();
-     await env.DB.prepare("INSERT INTO posts(id,user_id,body) VALUES(?,?,?)").bind(crypto.randomUUID(),me.id,`🎁 ${sender?.display_name||"Draugs"} apsveica ${recipient?.display_name||"draugu"} un nosūtīja dāvanu: ${gift.name}.`).run();
+     await env.DB.prepare("INSERT INTO posts(id,user_id,body) VALUES(?,?,?)").bind(crypto.randomUUID(),me.id,`🎁 ${sender?.display_name||"Draugs"} apsveica ${recipient?.display_name||"draugu"} un nosūtīja ${gift.category==="cards"?"apsveikuma kartīti":"dāvanu"}: ${gift.name}.${message?"\\n\\n"+message:""}`).run();
     }
     await env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type) VALUES(?,?,?,'birthday_gift')").bind(crypto.randomUUID(),recipientId,me.id).run().catch(()=>{});
-    return json({ok:true,message:"Dāvana nosūtīta!"},201);
+    return json({ok:true,message:visibility==="public"?"Apsveikums publicēts draugu plūsmā!":"Apsveikums nosūtīts privāti!",gift:{id,gift_id:gift.id,recipient_id:recipientId,visibility,message,created_at:new Date().toISOString()}},201);
    }
   }
   return json({error:"Nepareiza pieprasījuma metode."},405);
