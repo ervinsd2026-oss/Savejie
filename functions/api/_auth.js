@@ -91,7 +91,7 @@ export async function currentUser(request, env) {
   if (!token) return null;
   const tokenHash = await sha256(token);
   const row = await env.DB.prepare(
-    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.blocked_until FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.blocked_until,u.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(tokenHash,new Date().toISOString()).first();
   if (row?.blocked_until && row.blocked_until > new Date().toISOString()) return null;
   if (row) row.is_admin = await hasAdminEmail(row.email, env.DB);
@@ -157,14 +157,14 @@ async function handleAuthInternal(request, env, action) {
       if (message.includes("UNIQUE")) return json({ error: "Šis e-pasts vai lietotājvārds jau ir reģistrēts." }, 409);
       throw error;
     }
-    return json({ user: { id,email,username,display_name:displayName,is_admin:await hasAdminEmail(email,env.DB) } }, 201, { "set-cookie": await createSession(id,env) });
+    return json({ user: { id,email,username,display_name:displayName,created_at:acceptedAt,is_admin:await hasAdminEmail(email,env.DB) } }, 201, { "set-cookie": await createSession(id,env) });
   }
   if (action === "login") {
     await ensureUserModerationSchema(env.DB);
-    const user = await env.DB.prepare("SELECT id,email,username,display_name,password_hash,blocked_until FROM users WHERE email=?").bind(email).first();
+    const user = await env.DB.prepare("SELECT id,email,username,display_name,password_hash,blocked_until,created_at FROM users WHERE email=?").bind(email).first();
     if (!user || !(await verifyPassword(password,user.password_hash))) return json({ error: "E-pasts vai parole nav pareiza." }, 401);
     if (user.blocked_until && user.blocked_until > new Date().toISOString()) return json({ error: "Tavs Savējie konts ir īslaicīgi bloķēts līdz " + new Date(user.blocked_until).toLocaleString("lv-LV", { timeZone: "Europe/Riga" }) + ". Ja uzskati, ka tā ir kļūda, sazinies ar atbalstu." , blocked_until: user.blocked_until }, 403);
-    return json({ user: { id:user.id,email:user.email,username:user.username,display_name:user.display_name,is_admin:await hasAdminEmail(user.email,env.DB) } }, 200, { "set-cookie": await createSession(user.id,env) });
+    return json({ user: { id:user.id,email:user.email,username:user.username,display_name:user.display_name,created_at:user.created_at,is_admin:await hasAdminEmail(user.email,env.DB) } }, 200, { "set-cookie": await createSession(user.id,env) });
   }
   return json({ error: "Neatrasta darbība." }, 404);
 }
