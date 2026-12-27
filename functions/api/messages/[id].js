@@ -69,7 +69,8 @@ export async function onRequest({request,env,params}){
     await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:isAudio?mime:file.type,cacheControl:"private, max-age=60"}});
    }
    const messageId=crypto.randomUUID();
-   try{await env.DB.prepare("undefined").bind(messageId,id,me.id,text,key).run()}
+   const createdAt=new Date(),expiresAt=new Date(createdAt.getTime()+24*60*60*1000).toISOString();
+   try{await env.DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body,media_key,expires_at) VALUES(?,?,?,?,?,?)").bind(messageId,id,me.id,text,key,expiresAt).run()}
    catch(e){if(key)await env.MEDIA.delete(key);throw e}
    await env.DB.prepare("DELETE FROM message_typing WHERE conversation_id=? AND user_id=?").bind(id,me.id).run();
    const message=await env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.expires_at,m.sender_id,u.display_name,u.username,u.avatar_url,0 AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?").bind(messageId).first();
