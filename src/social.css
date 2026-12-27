@@ -2204,3 +2204,100 @@
   cursor:pointer;
 }
 .sj-birthday-emoji-picker button:hover{background:#357fc055}
+
+
+/* Birthday gift dialogs: premium blue treatment, clean circular friend photos. */
+.sj-birthday-preview-modal,
+.sj-birthday-send-modal{
+  border:1px solid #4d94d4aa;
+  background:radial-gradient(circle at 50% 0%,#28649a55,transparent 42%),linear-gradient(145deg,#102b47 0%,#153b60 54%,#102943 100%);
+  box-shadow:0 26px 85px #000c,0 0 34px #277dc522;
+}
+.sj-birthday-preview-modal h2,
+.sj-birthday-send-modal h2{color:#f4f9ff}
+.sj-birthday-preview-modal>p{color:#c3ddf4}
+.sj-birthday-preview-modal> b{color:#ffe0a0}
+.sj-birthday-preview-art{background:linear-gradient(145deg,#0b2138,#143758);border:1px solid #70b7ef30}
+.sj-birthday-send-modal label{color:#d2e8fb}
+.sj-birthday-send-modal input,
+.sj-birthday-send-modal textarea,
+.sj-birthday-send-modal select{
+  border-color:#6aa9df66;
+  background:#0d2741;
+  color:#f4f9ff;
+}
+.sj-birthday-send-modal input::placeholder,
+.sj-birthday-send-modal textarea::placeholder{color:#a7c3dc}
+.sj-birthday-send-modal .sj-birthday-primary,
+.sj-birthday-preview-modal .sj-birthday-primary{
+  border:1px solid #83caffaa;
+  background:linear-gradient(115deg,#2589ed,#4265df);
+  color:#fff;
+  box-shadow:0 7px 20px #267be744;
+}
+.sj-birthday-recipient-list button{
+  background:linear-gradient(110deg,#163b5e,#102d49);
+  border-color:#5a9bd344;
+}
+.sj-birthday-recipient-list button:hover,
+.sj-birthday-recipient-list button.selected{
+  border-color:#78c4ff;
+  background:linear-gradient(110deg,#205483,#173d62);
+}
+.sj-birthday-recipient-avatar{
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  overflow:hidden;
+  border:0!important;
+  border-radius:50%;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.sj-birthday-recipient-avatar .sj-avatar{
+  display:inline-flex;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  min-height:42px!important;
+  max-width:42px!important;
+  max-height:42px!important;
+  flex:0 0 42px!important;
+  border:0!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  box-shadow:none!important;
+}
+.sj-birthday-recipient-avatar .sj-avatar img{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  border:0!important;
+  border-radius:50%!important;
+  object-fit:cover;
+}
+.sj-birthday-recipient-avatar .sj-avatar-crown{display:none!important}
+.sj-birthday-selected-note{color:#b9dcfa}
+.sj-birthday-selected-note b{color:#fff}
+.sj-birthday-emoji-picker{
+  display:grid;
+  grid-template-columns:repeat(9,minmax(0,1fr));
+  max-height:180px;
+  overflow:auto;
+  border-color:#6aa9df66;
+  background:linear-gradient(145deg,#0d2741,#143655);
+}
+.sj-birthday-emoji-picker button{
+  width:100%;
+  min-width:0;
+  height:36px;
+  background:#ffffff0b;
+  font-size:20px;
+}
+.sj-birthday-emoji-picker button:hover{background:#398bd055}
+@media(max-width:420px){
+  .sj-birthday-emoji-picker{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .sj-birthday-preview-modal,.sj-birthday-send-modal{padding:20px}
+}
