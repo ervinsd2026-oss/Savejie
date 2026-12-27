@@ -2076,10 +2076,12 @@
 .sj-birthday-filters button{padding:9px 11px;border:1px solid #ffffff18;border-radius:999px;background:#17141f;color:#b9adc8;font-size:10px;cursor:pointer}
 .sj-birthday-filters button.active{border-color:#9c54ed88;background:#722acb33;color:#ead6ff}
 .sj-birthday-gift-tag{display:inline-block;margin-top:7px;color:#c5a5ef;font-size:8px;font-weight:900;letter-spacing:1px}
-.sj-birthday-gift.is-luxury{position:relative;overflow:hidden;border-color:#c49a4d66;background:radial-gradient(circle at 50% 20%,#b78b3c2b,transparent 58%),linear-gradient(145deg,#302619,#1c1820 70%)}
-.sj-birthday-gift.is-luxury:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 26px #e6b95b12}
-.sj-birthday-gift.is-luxury .sj-birthday-gift-art{background:radial-gradient(circle,#e5b34a3b,transparent 70%)}
-.sj-birthday-gift.is-luxury .sj-birthday-gift-tag{color:#f0c66f}
-.sj-birthday-gift.is-luxury>b{color:#ffd47d}
-.sj-birthday-gift.is-luxury>button{background:linear-gradient(110deg,#b88935,#79521d);color:#fff9e9}
-.sj-birthday-gift.is-luxury:hover{border-color:#e4bd70}
+
+/* Distinct birthday gift artwork and unified plan pricing */
+.sj-birthday-gift{background:linear-gradient(150deg,#24232a,#19191d);border-color:#403b43}
+.sj-birthday-gift-art{background:radial-gradient(circle at 50% 55%,#ad73e52a,transparent 70%)}
+.sj-birthday-gift-art img{object-fit:contain;transition:transform .22s ease;filter:drop-shadow(0 10px 15px #0009)}
+.sj-birthday-gift:hover .sj-birthday-gift-art img{transform:translateY(-4px) scale(1.06)}
+.sj-birthday-gift-tag{color:#d7b5f2}
+.sj-birthday-gift>b{color:#ffd27c}
+.sj-birthday-gift>button{background:linear-gradient(110deg,#8d35ef,#541fb4)}
