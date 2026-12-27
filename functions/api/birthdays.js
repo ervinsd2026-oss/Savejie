@@ -45,7 +45,7 @@ const GIFTS=[
 ,{id:"plush_puppy",name:"Plīša sunītis",price:250,art:"https://mint.gg/free-3d-models/png/plush-puppy-dog-toy.png?v=2026-12-18",category:"toys"}
 ,{id:"plush_unicorn",name:"Plīša vienradzis",price:250,art:"https://mint.gg/free-3d-models/png/plush-unicorn-toy.png?v=2026-12-18",category:"toys"}
 ,{id:"plush_white_bear",name:"Baltais plīša lācītis",price:250,art:"https://mint.gg/free-3d-models/png/plush-teddy-bear-white.png?v=2026-12-18",category:"toys"}
-,{id:"plush_lion",name:"Plīša lauvēns",price:250,art:"https://mint.gg/free-3d-models/png/plush-lion-toy.webp",category:"toys"}
+,{id:"rubber_duck",name:"Dzeltenā gumijas pīlīte",price:250,art:"https://mint.gg/free-3d-models/png/rubber-duck.png?v=2026-12-18",category:"toys"}
 ,{id:"plush_monkey",name:"Plīša mērkaķītis",price:250,art:"https://mint.gg/free-3d-models/png/plush-monkey-toy-clip-art.png?v=1",category:"toys"}
 ,{id:"valentine_teddy",name:"Rozā lācītis ar sirdi",price:250,art:"https://mint.gg/free-3d-models/png/valentine-teddy-bear.png?v=2026-12-09",category:"toys"}
 ,{id:"christmas_teddy",name:"Svētku lācītis ar sarkanu cepuri",price:250,art:"https://mint.gg/free-3d-models/png/christmas-teddy-bear.png?v=2026-12-08",category:"toys"}
