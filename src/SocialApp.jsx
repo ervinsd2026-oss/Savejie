@@ -317,57 +317,17 @@ export default function SocialApp({ user: initialUser }) {
  const sendDirectMessage=async e=>{e.preventDefault();setEmojiPicker('');if(!selectedConversation||messageBusy||(!messageDraft.trim()&&!messageFile)||messageBlocked)return;setMessageBusy(true);setError('');try{let data;if(messageFile){const form=new FormData();form.append('action','send');form.append('body',messageDraft);form.append('media',messageFile);const response=await fetch('/api/messages/'+selectedConversation,{method:'POST',credentials:'same-origin',body:form});const raw=await response.text();data=raw?JSON.parse(raw):{};if(!response.ok)throw new Error(data.error||'Ziņu neizdevās nosūtīt.')}else data=await api('/api/messages/'+selectedConversation,{method:'POST',body:JSON.stringify({action:'send',body:messageDraft})});if(data.message)setMessages(v=>[...v,data.message]);setMessageDraft('');setMessageFile(null);if(messageFileInput.current)messageFileInput.current.value='';api('/api/messages').then(d=>setConversations(d.conversations||[])).catch(()=>{})}catch(e){setError(e.message)}finally{setMessageBusy(false)}}
  const saveComposerCaret=(name,field)=>{if(field)composerCaretRefs.current[name]={start:field.selectionStart??0,end:field.selectionEnd??field.selectionStart??0}}
  const insertComposerReaction=(name,key,draft,commit)=>{
-  const current=visibleDraft(draft),field=composerInputRefs.current[name];
-  const live=field&&typeof document!=='undefined'&&document.activeElement===field?{start:field.selectionStart??0,end:field.selectionEnd??field.selectionStart??0}:null;
-  const saved=live||composerCaretRefs.current[name]||{start:current.length,end:current.length};
-  const start=Math.max(0,Math.min(current.length,saved.start)),end=Math.max(start,Math.min(current.length,saved.end));
-  const rawOffset=offset=>{let raw=0,visible=0;const pattern=/\[\[sj:[a-z0-9_-]+\]\]/gi;while(raw<draft.length){pattern.lastIndex=raw;const match=pattern.exec(draft),stop=match?match.index:draft.length,step=Math.min(stop-raw,Math.max(0,offset-visible));raw+=step;visible+=step;if(visible>=offset)return raw;if(!match)break;raw=pattern.lastIndex}return draft.length};
-  const rawStart=rawOffset(start),rawEnd=rawOffset(end),isSticker=!!PREMIUM_REACTION_MAP[key];
-  let next,caret=start;
-  if(isSticker){const token='[[sj:'+key+']]';next=draft+(draft&&!/\s$/.test(draft)?' ':'')+token;caret=current.length;}
-  else{const after=current.slice(end),value=/^flag-([A-Z]{2})$/.test(key)?flagEmoji(key.slice(5)):key,inserted=value+(/^\s/.test(after)?'':' ');next=draft.slice(0,rawStart)+inserted+draft.slice(rawEnd);caret=start+inserted.length}
-  composerCaretRefs.current[name]={start:caret,end:caret};commit(next);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const field=composerInputRefs.current[name];if(field){emojiInsertRefocus.current=true;field.focus();field.setSelectionRange(caret,caret);saveComposerCaret(name,field);emojiInsertRefocus.current=false}}));
+  const field=composerInputRefs.current[name];
+  if(insertReactionIntoEditor(field,key))return;
+  const current=visibleDraft(draft);
+  const caret=current.length;
+  const next=appendPickedReaction(draft,key);
+  commit(next);
+  requestAnimationFrame(()=>{field?.focus();});
  }
  const insertMessageReaction=key=>{
-  const current=visibleDraft(messageDraft),field=messageInputRef.current;
-  const live=field&&typeof document!=='undefined'&&document.activeElement===field?{start:field.selectionStart??0,end:field.selectionEnd??field.selectionStart??0}:null;
-  const saved=live||messageCaretRef.current||{start:current.length,end:current.length};
-  const safeStart=Math.max(0,Math.min(current.length,saved.start));
-  const safeEnd=Math.max(safeStart,Math.min(current.length,saved.end));
-  const rawIndexForVisibleOffset=(raw,offset)=>{
-   let visible=0,index=0;
-   const pattern=/\[\[sj:[a-z0-9_-]+\]\]/gi;
-   while(index<raw.length){
-    pattern.lastIndex=index;
-    const match=pattern.exec(raw);
-    const stop=match?match.index:raw.length;
-    const count=Math.min(stop-index,Math.max(0,offset-visible));
-    visible+=count;index+=count;
-    if(visible>=offset)return index;
-    if(!match){break}
-    index=pattern.lastIndex;
-   }
-   return raw.length;
-  };
-  const rawStart=rawIndexForVisibleOffset(messageDraft,safeStart);
-  const rawEnd=rawIndexForVisibleOffset(messageDraft,safeEnd);
-  const token=!!PREMIUM_REACTION_MAP[key];
-  let next,caret=safeStart;
-  if(token){
-   const sticker='[[sj:'+key+']]';
-   next=messageDraft+(messageDraft&&!/\s$/.test(messageDraft)?' ':'')+sticker;
-   caret=current.length;
-  }else{
-   const after=current.slice(safeEnd);
-   const inserted=key+(/^\s/.test(after)?'':' ');
-   const rawInserted=messageDraft.slice(0,rawStart)+inserted+messageDraft.slice(rawEnd);
-   next=rawInserted;
-   caret=safeStart+inserted.length;
-  }
-  messageCaretRef.current={start:caret,end:caret};
-  setMessageDraft(next);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const field=messageInputRef.current;if(field){emojiInsertRefocus.current=true;field.focus();field.setSelectionRange(caret,caret);messageCaretRef.current={start:caret,end:caret};emojiInsertRefocus.current=false}}));
+  if(insertReactionIntoEditor(messageInputRef.current,key))return;
+  setMessageDraft(v=>appendPickedReaction(v,key));
  }
  const insertMessageReactions=keys=>{
   let draft=messageDraft;
