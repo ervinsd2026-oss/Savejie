@@ -15,7 +15,38 @@ async function api(url, options = {}) {
   return data
 }
 
-const SAVĒJIE_OWNER_ID = '712bb99b-2db5-4cf1-8a2b-cd2b4bbee12f';
+
+async function createPostModerationFrames(file){
+ if(!file)return [];
+ const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+ if(!ctx)throw new Error("Neizdevās sagatavot satura drošības pārbaudi.");
+ const toJpeg=()=>new Promise(resolve=>canvas.toBlob(blob=>resolve(blob?new File([blob],"moderation-frame.jpg",{type:"image/jpeg"}):null),"image/jpeg",0.68));
+ if(file.type.startsWith("image/")){
+  const bitmap=await createImageBitmap(file),scale=Math.min(1,768/Math.max(bitmap.width,bitmap.height));
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  const frame=await toJpeg();return frame?[frame]:[];
+ }
+ if(file.type.startsWith("video/")){
+  const url=URL.createObjectURL(file),video=document.createElement("video");video.muted=true;video.playsInline=true;video.preload="metadata";
+  try{
+   await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error("Neizdevās nolasīt video."));video.src=url;});
+   const duration=Number(video.duration)||0;if(!duration)throw new Error("Video ilgumu nevar noteikt.");
+   const scale=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight));
+   canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+   const frames=[];
+   for(const ratio of [0.15,0.5,0.85]){
+    const target=Math.min(Math.max(0.05,duration*ratio),Math.max(0.05,duration-0.05));
+    await new Promise((resolve,reject)=>{video.onseeked=resolve;video.onerror=()=>reject(new Error("Neizdevās nolasīt video kadru."));video.currentTime=target;});
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    const frame=await toJpeg();if(frame)frames.push(frame);
+   }
+   return frames;
+  }finally{URL.revokeObjectURL(url);video.removeAttribute("src");video.load();}
+ }
+ return [];
+}
+\nconst SAVĒJIE_OWNER_ID = '712bb99b-2db5-4cf1-8a2b-cd2b4bbee12f';
 const FLAG_CODES = "AC AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CP CR CU CV CW CX CY CZ DE DG DJ DK DM DO DZ EA EC EE EG EH ER ES ET EU FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU IC ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TA TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM UN US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split(" ");
 
 const PREMIUM_3D_GROUPS = [
@@ -359,7 +390,7 @@ export default function SocialApp({ user: initialUser }) {
  const choosePostFile=async file=>{if(!await validateMedia(file))return;if(postPreview)URL.revokeObjectURL(postPreview);setPostFile(file);setPostPreview(URL.createObjectURL(file))}
  const clearStoryFile=()=>{if(storyPreview)URL.revokeObjectURL(storyPreview);setStoryFile(null);setStoryPreview('');if(storyInput.current)storyInput.current.value=''}
  const clearPostFile=()=>{if(postPreview)URL.revokeObjectURL(postPreview);setPostFile(null);setPostPreview('');if(postInput.current)postInput.current.value=''}
- const publishPost=async e=>{e?.preventDefault?.();if(busy)return;if(!draft.trim()&&!postFile){setError('Vispirms ieraksti tekstu vai pievieno foto/video.');return}setBusy(true);setError('');try{let data;if(postFile){const form=new FormData();form.append('media',postFile);form.append('body',draft.trim());const response=await fetch('/api/posts',{method:'POST',credentials:'same-origin',body:form});const raw=await response.text();try{data=raw?JSON.parse(raw):{}}catch{throw new Error('Serveris atgrieza nepareizu atbildi.')}if(!response.ok)throw new Error(data.error||'Ierakstu neizdevās publicēt.')}else data=await api('/api/posts',{method:'POST',body:JSON.stringify({body:draft})});if(!data?.post?.id)throw new Error('Serveris neapstiprināja ieraksta saglabāšanu. Lūdzu, mēģini vēlreiz.');setPosts(v=>[data.post,...v.filter(p=>p.id!==data.post.id)]);setStats(v=>({...v,posts:v.posts+1}));setDraft('');clearPostFile();setNotice('Ieraksts publicēts visiem Savējie lietotājiem!')}catch(e){setError(e.message||'Ierakstu neizdevās publicēt. Mēģini vēlreiz.')}finally{setBusy(false)}}
+ const publishPost=async e=>{e?.preventDefault?.();if(busy)return;if(!draft.trim()&&!postFile){setError('Vispirms ieraksti tekstu vai pievieno foto/video.');return}setBusy(true);setError('');try{let data;if(postFile){const moderationFrames=await createPostModerationFrames(postFile);if(!moderationFrames.length)throw new Error('Neizdevās sagatavot foto vai video drošības pārbaudei.');const form=new FormData();form.append('media',postFile);form.append('body',draft.trim());moderationFrames.forEach(frame=>form.append('moderation_images',frame));const response=await fetch('/api/posts',{method:'POST',credentials:'same-origin',body:form});const raw=await response.text();try{data=raw?JSON.parse(raw):{}}catch{throw new Error('Serveris atgrieza nepareizu atbildi.')}if(!response.ok)throw new Error(data.error||'Ierakstu neizdevās publicēt.')}else data=await api('/api/posts',{method:'POST',body:JSON.stringify({body:draft})});if(!data?.post?.id)throw new Error('Serveris neapstiprināja ieraksta saglabāšanu. Lūdzu, mēģini vēlreiz.');setPosts(v=>[data.post,...v.filter(p=>p.id!==data.post.id)]);setStats(v=>({...v,posts:v.posts+1}));setDraft('');clearPostFile();setNotice('Ieraksts publicēts visiem Savējie lietotājiem!')}catch(e){setError(e.message||'Ierakstu neizdevās publicēt. Mēģini vēlreiz.')}finally{setBusy(false)}}
  const publishStory=async e=>{e.preventDefault();if(!storyFile||busy)return;setBusy(true);setError('');try{const form=new FormData();form.append('media',storyFile);form.append('title',storyTitle.trim());form.append('description',storyDescription.trim());const response=await fetch('/api/stories',{method:'POST',credentials:'same-origin',body:form});const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{}if(!response.ok)throw new Error(data.error||'Mirkli neizdevās publicēt.');setStories(v=>[data.story,...v]);clearStoryFile();setStoryTitle('');setStoryDescription('');setShowStoryComposer(false);setNotice('Mirkli publicēts! Tas būs redzams 24 stundas.')}catch(e){setError(e.message)}finally{setBusy(false)}}
  const saveProfile=async e=>{e.preventDefault();setBusy(true);setError('');try{const data=await api('/api/profile',{method:'PUT',body:JSON.stringify(profile)});setUser(data.user);setProfile({displayName:data.user.display_name,bio:data.user.bio||'',avatarUrl:data.user.avatar_url||'',interests:data.user.interests||[],profileTheme:data.user.profile_theme||'default'});setEditing(false);setNotice('Profils saglabāts!')}catch(e){setError(e.message)}finally{setBusy(false)}}
  const uploadAvatar=async file=>{if(!file)return;setAvatarBusy(true);setError('');try{const form=new FormData();form.append('avatar',file);const response=await fetch('/api/profile/avatar',{method:'POST',credentials:'same-origin',body:form});const data=await response.json();if(!response.ok)throw new Error(data.error||'Attēlu neizdevās augšupielādēt.');setProfile(v=>({...v,avatarUrl:data.avatarUrl}));setUser(v=>({...v,avatar_url:data.avatarUrl}));setNotice('Profila attēls augšupielādēts!')}catch(e){setError(e.message)}finally{setAvatarBusy(false);if(avatarInput.current)avatarInput.current.value=''}}
