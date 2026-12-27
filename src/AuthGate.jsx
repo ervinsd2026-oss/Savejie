@@ -62,7 +62,7 @@ export default function AuthGate({ children }) {
           <div className="auth-photo auth-photo-main"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1000&auto=format&fit=crop" alt="Draugi kopā brīvā dabā"/><span>kopā ir labāk <b>✦</b></span></div>
           <div className="auth-photo auth-photo-top"><img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=700&auto=format&fit=crop" alt="Draugi pie viena galda"/></div>
           <div className="auth-photo auth-photo-side"><img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=700&auto=format&fit=crop" alt="Draugi kopā smejas"/></div>
-          <div className="auth-photo auth-photo-bottom"><img src="https://images.unsplash.com/photo-1473116763249-2ffaa01cf1c8?w=700&auto=format&fit=crop" alt="Kopīgs ceļojuma mirklis"/></div>
+          <div className="auth-photo auth-photo-bottom"><img src="https://images.unsplash.com/photo-1539635278303-d4002c07eae3?auto=format&fit=crop&w=1200&q=85" alt="Kopīgs ceļojuma mirklis"/></div>
           <div className="auth-photo auth-photo-small"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=500&auto=format&fit=crop" alt=""/></div>
           <div className="auth-collage-note"><span>✦</span> Īsti cilvēki. Īsti mirkļi.</div>
         </div>
