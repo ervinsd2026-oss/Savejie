@@ -2533,3 +2533,40 @@
 @media(max-width:760px){.sj-site-footer{padding:17px 16px 25px;align-items:flex-start;flex-direction:column;gap:12px}.sj-site-footer nav{gap:14px}.sj-right-prompt h3{font-size:15px}.sj-right-inspiration-mark{margin:10px 0}}
 
 .auth-consents a{color:#e8b76e;text-decoration:underline;text-underline-offset:2px}.auth-consents a:hover{color:#ffd28a}
+
+
+/* Administrator: account search, moderation and safe account actions. */
+.sj-admin-users{margin-top:30px;padding:22px;border:1px solid #493a2b;border-radius:18px;background:linear-gradient(145deg,#242223,#19191b)}
+.sj-admin-user-search{display:flex;gap:10px;margin:18px 0 14px}
+.sj-admin-user-search input,.sj-admin-reason textarea{width:100%;min-width:0;border:1px solid #484044;border-radius:11px;background:#171719;color:#f5eee5;padding:12px 14px;font:inherit;font-size:12px;outline:none}
+.sj-admin-user-search input:focus,.sj-admin-reason textarea:focus{border-color:#b98243;box-shadow:0 0 0 3px #b982431c}
+.sj-admin-user-search button{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 17px;border:0;border-radius:11px;background:linear-gradient(120deg,#ffbd58,#f18427);color:#24170d;font-size:12px;font-weight:800}
+.sj-admin-user-search button:disabled,.sj-admin-user-actions button:disabled{opacity:.55;cursor:wait}
+.sj-admin-reason{display:grid;gap:7px;margin:14px 0 18px}
+.sj-admin-reason span{font-size:9px;letter-spacing:1.2px;color:#dba45e;font-weight:800}
+.sj-admin-reason textarea{min-height:68px;resize:vertical}
+.sj-admin-user-list{display:grid;gap:10px}
+.sj-admin-user-card{padding:14px;border:1px solid #393438;border-radius:14px;background:#1a191b}
+.sj-admin-user-info{display:flex;align-items:center;gap:12px;min-width:0}
+.sj-admin-user-info>div{display:grid;gap:4px;min-width:0;flex:1}
+.sj-admin-user-info>div b{font-size:13px;color:#f6eee4}
+.sj-admin-user-info>div small{font-size:10px;color:#aaa;overflow-wrap:anywhere}
+.sj-admin-user-status{flex:none;padding:6px 9px;border:1px solid #42644c;border-radius:20px;background:#1d3024;color:#a8e1b4;font-size:9px;font-weight:700}
+.sj-admin-user-status.blocked{border-color:#875044;background:#38221f;color:#ffb6a8}
+.sj-admin-user-actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 0 56px}
+.sj-admin-user-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid #54483d;border-radius:9px;background:#292522;color:#f2c98e;font-size:10px;font-weight:700}
+.sj-admin-user-actions .sj-admin-delete{border-color:#79413b;background:#351f20;color:#ffb5a9}
+.sj-admin-action-history{display:grid;gap:9px;margin-top:22px}
+.sj-admin-action-history h3{margin:0 0 3px;color:#e9c18a;font-size:13px}
+.sj-admin-action-history>div{display:grid;gap:4px;padding:10px 12px;border-left:2px solid #8e653a;background:#201e1e}
+.sj-admin-action-history b{font-size:11px;color:#f3e7d8}
+.sj-admin-action-history span,.sj-admin-action-history time{font-size:10px;color:#aaa;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .sj-admin-users{padding:15px}
+ .sj-admin-user-search{flex-direction:column}
+ .sj-admin-user-search button{min-height:42px}
+ .sj-admin-user-info{align-items:flex-start;flex-wrap:wrap}
+ .sj-admin-user-status{margin-left:56px}
+ .sj-admin-user-actions{margin-left:0}
+ .sj-admin-user-actions button{flex:1}
+}
