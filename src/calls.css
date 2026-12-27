@@ -34,3 +34,50 @@
 @media(max-width:520px){.sj-thread-call-actions{gap:4px}.sj-thread-call-actions button{width:33px;height:33px}.sj-thread-head{gap:7px}.sj-thread-head>div:nth-child(2){min-width:0;flex:1}.sj-thread-head>div:nth-child(2) b,.sj-thread-head>div:nth-child(2) small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sj-thread-head>button:last-child{font-size:10px;padding:7px}}
 
 .sj-call-audio-output{display:none}
+
+/* Keep call actions on one horizontal line and give each action a familiar modern color. */
+.sj-thread-head .sj-thread-call-actions{
+  display:inline-flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  margin:0 4px 0 auto!important;
+  width:auto!important;
+  min-width:max-content!important;
+  flex:0 0 auto!important;
+}
+.sj-thread-head .sj-thread-call-actions button{
+  display:inline-flex!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  min-width:38px!important;
+  height:38px!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:12px!important;
+  cursor:pointer;
+  transition:transform .16s ease,filter .16s ease,background .16s ease;
+}
+.sj-thread-head .sj-thread-call-actions button:first-child{
+  color:#eafff2!important;
+  background:linear-gradient(145deg,#20c878,#119653)!important;
+  border:1px solid rgba(111,245,171,.55)!important;
+  box-shadow:0 3px 12px rgba(20,190,105,.2);
+}
+.sj-thread-head .sj-thread-call-actions button:last-child{
+  color:#f1f7ff!important;
+  background:linear-gradient(145deg,#438ff0,#2865cf)!important;
+  border:1px solid rgba(133,190,255,.55)!important;
+  box-shadow:0 3px 12px rgba(54,128,231,.22);
+}
+.sj-thread-head .sj-thread-call-actions button:hover{
+  transform:translateY(-1px);
+  filter:brightness(1.12);
+}
+@media(max-width:520px){
+  .sj-thread-head .sj-thread-call-actions{gap:6px!important;margin-left:auto!important}
+  .sj-thread-head .sj-thread-call-actions button{flex-basis:34px!important;width:34px!important;min-width:34px!important;height:34px!important;border-radius:10px!important}
+}
