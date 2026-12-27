@@ -1900,3 +1900,8 @@
 .sj-post-viewers-modal .sj-story-viewers-list{overflow:auto;min-height:80px;padding:8px}
 .sj-story-header-views{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #c79a5b66;border-radius:18px;background:#171416d9;color:#f4d4a0;font-size:11px;font-weight:800}
 @media(max-width:700px){.sj-post-actions .sj-post-views{font-size:10px;padding-left:8px;padding-right:8px}.sj-story-header-views{margin-right:4px}}
+
+/* View counters: visible on every story and feed post; viewer list remains owner-only. */
+.sj-post-actions .sj-post-views{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;padding:4px 7px;border:1px solid #c79a5b44;border-radius:16px;color:#e3c18f;white-space:nowrap}
+.sj-post-actions .sj-post-views:disabled{opacity:1;cursor:default}
+.sj-story-card .sj-story-card-views{position:absolute;z-index:2;top:8px;right:7px;left:auto;bottom:auto;display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid #e8c58a55;border-radius:12px;background:#100e10c9;color:#ffe0aa;font-size:10px;font-weight:800}
