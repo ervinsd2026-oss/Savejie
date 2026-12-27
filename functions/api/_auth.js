@@ -84,6 +84,8 @@ async function handleAuthInternal(request, env, action) {
   }
   if (action === "register") {
     const username = String(body.username || "").trim().toLowerCase();
+    const emailConfirm = String(body.emailConfirm || "").trim().toLowerCase();
+    if (emailConfirm !== email) return json({ error: "E-pasta adreses nesakrīt." }, 400);
     const firstName = String(body.firstName || "").trim();
     const lastName = String(body.lastName || "").trim();
     const displayName = `${firstName} ${lastName}`.trim();
