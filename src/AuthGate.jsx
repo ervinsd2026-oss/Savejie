@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { Megaphone } from 'lucide-react'
 import './auth.css'
 
 const PHONE_COUNTRY_CODES = [
@@ -144,10 +145,11 @@ export default function AuthGate({ children }) {
           </form>
           {resetMode==='none' ? <>
             <div className="auth-switch">{t(mode==='register'?'Jau esi reģistrējies?':'Vēl nav konta?')} <button onClick={()=>{setMode(mode==='register'?'login':'register');setError('');setNotice('')}}>{t(mode==='register'?'Pieslēgties':'Izveidot kontu')}</button></div>
+            <div className="auth-advertise-link"><span>Vēlies reklamēt savu uzņēmumu?</span><a href="/reklama"><Megaphone size={15}/> Reklāma</a></div>
             {mode==='login'&&<div className="auth-forgot"><button type="button" onClick={()=>{setResetMode('request');setError('');setNotice('')}}>Aizmirsu paroli?</button></div>}
           </> : <div className="auth-switch"><button type="button" onClick={()=>{setResetMode('none');setError('');setNotice('');if(resetMode==='confirm')window.history.replaceState({},'',window.location.pathname)}}>Atgriezties pie pieslēgšanās</button></div>}
           <div className="auth-foot">{t('Tavi cilvēki. Tavi mirkļi.')}</div>
-          <nav className="auth-info-links" aria-label="Informācija"><a href="/noteikumi">Noteikumi</a><a href="/palidziba">Palīdzība</a><a href="/izstradatajiem">Izstrādātājiem</a><a href="/par-mums">Par mums</a><a href="/reklama">Reklāma</a></nav>
+          <nav className="auth-info-links" aria-label="Informācija"><a href="/noteikumi">Noteikumi</a><a href="/palidziba">Palīdzība</a><a href="/izstradatajiem">Izstrādātājiem</a><a href="/par-mums">Par mums</a></nav>
         </div>
       </section>
     </div>
