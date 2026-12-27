@@ -98,11 +98,30 @@ export async function onRequest({request,env}){
    ]);
    return json({ok:true,invited:true});
   }
+  if(action==="delete"){
+   if(group.created_by!==me.id)return json({error:"Visu grupu var izdzēst tikai tās izveidotājs."},403);
+   const detail=await env.DB.prepare("SELECT cover_key FROM group_details WHERE group_id=?").bind(groupId).first();
+   const inviteRows=await env.DB.prepare("SELECT id FROM group_invites WHERE group_id=?").bind(groupId).all();
+   const inviteIds=(inviteRows.results||[]).map(x=>x.id);
+   const statements=[
+    env.DB.prepare("DELETE FROM notifications WHERE type='group_invite' AND group_invite_id IN (SELECT id FROM group_invites WHERE group_id=?)").bind(groupId),
+    env.DB.prepare("DELETE FROM messages WHERE conversation_id=?").bind(groupId),
+    env.DB.prepare("DELETE FROM conversation_members WHERE conversation_id=?").bind(groupId),
+    env.DB.prepare("DELETE FROM group_invites WHERE group_id=?").bind(groupId),
+    env.DB.prepare("DELETE FROM group_details WHERE group_id=?").bind(groupId),
+    env.DB.prepare("DELETE FROM conversations WHERE id=? AND is_group=1 AND created_by=?").bind(groupId,me.id)
+   ];
+   await env.DB.batch(statements);
+   if(detail?.cover_key&&env.MEDIA)await env.MEDIA.delete(detail.cover_key).catch(e=>console.error("group cover cleanup",e));
+   return json({ok:true,deleted:true});
+  }
   if(action==="remove"){
    const uid=String(body.userId||"");
    if(uid!==me.id&&group.created_by!==me.id)return json({error:"Dalībniekus var noņemt tikai grupas izveidotājs."},403);
-   if(uid===group.created_by&&uid!==me.id)return json({error:"Grupas izveidotāju nevar noņemt."},400);
-   await env.DB.prepare("DELETE FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(groupId,uid).run();return json({ok:true});
+   if(uid===group.created_by)return json({error:"Grupas izveidotājs nevar pamest savu grupu. Vari to izdzēst."},403);
+   await env.DB.prepare("DELETE FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(groupId,uid).run();
+   await env.DB.prepare("UPDATE group_invites SET status='declined',responded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE group_id=? AND invitee_id=? AND status='accepted'").bind(groupId,uid).run();
+   return json({ok:true});
   }
   if(action==="rename"){
    if(group.created_by!==me.id)return json({error:"Grupas nosaukumu var mainīt tikai tās izveidotājs."},403);
