@@ -6,7 +6,44 @@ async function ensureMarketplaceLink(db){
  try{await db.prepare("ALTER TABLE posts ADD COLUMN marketplace_listing_id TEXT").run()}catch(e){}
  await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS posts_marketplace_listing_unique ON posts(marketplace_listing_id) WHERE marketplace_listing_id IS NOT NULL").run()
 }
-function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
+
+function bytesToBase64(buffer){
+ const bytes=new Uint8Array(buffer);let binary="";
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ return btoa(binary);
+}
+async function classifyCommercialContent(env,body,media,moderationFiles){
+ if(!env.AI)throw new Error("AI_BINDING_MISSING");
+ let images=[];
+ if(moderationFiles.length){
+  images=await Promise.all(moderationFiles.slice(0,3).map(async file=>{
+   if(!file.type.startsWith("image/")||file.size>1024*1024)throw new Error("INVALID_MODERATION_IMAGE");
+   return "data:"+file.type+";base64,"+bytesToBase64(await file.arrayBuffer());
+  }));
+ }else if(media?.type?.startsWith("image/")){
+  images=["data:"+media.type+";base64,"+bytesToBase64(await media.arrayBuffer())];
+ }else if(media?.type?.startsWith("video/")){
+  throw new Error("VIDEO_FRAME_MISSING");
+ }
+ const state="Analyze this Savējie social-network post for commercial advertising intent. Text: "+(body||"[No caption text]")+
+  ". Distinguish genuine personal sharing, reviews, conversations, news, hobbies and ordinary mentions from content primarily intended to promote a business, product, service, sale, discount, booking, paid offer, customer acquisition or commercial website. A business name or product mention alone is NOT enough. Only answer yes when the overall post is clearly promotional.";
+ const result=await env.AI.run("@cf/cloudflare/clef-flash",{
+  model:"clef-flash",
+  state,
+  ...(images.length?{images}:{}),
+  questions:{
+   commercial_ad:{
+    type:"noul",
+    instructions:"Is this post primarily a commercial advertisement or sales promotion rather than ordinary personal/social content? Consider the text and all supplied images together. Answer yes only when clear promotional intent is present."
+   }
+  }
+ });
+ const answer=result?.answers?.commercial_ad?.noul??result?.result?.answers?.commercial_ad?.noul;
+ const probability=typeof answer==="number"?answer:Number(answer?.probability??answer?.score??answer);
+ if(!Number.isFinite(probability))throw new Error("AI_RESPONSE_INVALID");
+ return Math.max(0,Math.min(1,probability));
+}
+\nfunction json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 const images={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
 const videos={"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
 export async function onRequest({request,env}){
@@ -27,7 +64,7 @@ export async function onRequest({request,env}){
   return json({posts,stats:stats||{posts:0,friends:0,groups:0}});
  }
  if(request.method==="POST"){
-  let body="",file=null;
+  let body="",file=null,moderationFiles=[];
   const type=request.headers.get("content-type")||"";
   if(type.includes("multipart/form-data")){
    let form;try{form=await request.formData()}catch{return json({error:"Neizdevās nolasīt ierakstu."},400)}
