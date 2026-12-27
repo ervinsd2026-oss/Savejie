@@ -1931,3 +1931,20 @@
 .sj-public-profile .sj-profile-actions button{white-space:nowrap}
 @media(max-width:900px){.sj-top-people-search{flex-basis:220px;width:220px;min-width:140px;margin-left:8px}}
 @media(max-width:700px){.sj-top{gap:8px}.sj-top-people-search{flex:1 1 110px;width:auto;min-width:90px;margin:0 2px}.sj-top-people-field{height:36px;padding:0 8px;gap:6px}.sj-top-people-field input{font-size:11px}.sj-top-people-results{left:auto;right:-74px;width:min(290px,calc(100vw - 24px));min-width:0}.sj-top-actions{margin-left:0}.sj-public-profile .sj-profile-actions{justify-content:flex-start}.sj-public-profile .sj-profile-title{flex-wrap:wrap}.sj-public-profile .sj-profile-actions button{font-size:11px;padding:8px 10px}}
+
+
+/* On the owner's profile, place the subscription crown neatly beneath the banner-side avatar. */
+.sj-profile-body>.sj-avatar .sj-avatar-crown-below{
+  top:auto;
+  right:50%;
+  bottom:-15px;
+  transform:translateX(50%);
+  width:29px;
+  height:23px;
+  border-radius:8px;
+  box-shadow:0 3px 10px #0009,0 0 0 2px #202022;
+}
+.sj-profile-body>.sj-avatar .sj-avatar-crown-below svg{
+  width:15px;
+  height:15px;
+}
