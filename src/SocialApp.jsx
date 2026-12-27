@@ -706,7 +706,7 @@ export default function SocialApp({ user: initialUser }) {
     <section className="sj-right-card sj-right-privacy">
       <div className="sj-right-card-kicker"><ShieldCheck size={15}/> PRIVĀTUMS</div>
       <h3>Tikai tavs loks.</h3>
-      <div className="sj-right-privacy-item"><Lock size={15}/><span><b>Privātās sarunas</b><small>Ziņas un pielikumi pieejami 24 stundas.</small></span></div>
+      <div className="sj-right-privacy-item"><ShieldCheck size={15}/><span><b>Privātās sarunas</b><small>Ziņas un pielikumi pieejami 24 stundas.</small></span></div>
       <div className="sj-right-privacy-item"><Users size={15}/><span><b>Tavi ieraksti</b><small>Parastie ieraksti paliek plūsmā, līdz tos izdzēš.</small></span></div>
       <div className="sj-right-privacy-note">Pirms publicēšanas vienmēr pārbaudi, kādu auditoriju izvēlies savam ierakstam.</div>
       <button type="button" className="sj-right-action" onClick={()=>setActive('profile')}>Atvērt manu profilu <ChevronRight size={15}/></button>
