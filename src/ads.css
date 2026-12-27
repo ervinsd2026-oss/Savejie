@@ -37,3 +37,6 @@
 .sj-ads-live-card b{color:#f2e9e1;font-size:12px}
 .sj-ads-live-card p{margin:0;color:#b9adb0;font-size:10px;line-height:1.5}
 @media(max-width:720px){.sj-ads-dashboard{padding:14px}.sj-ads-live-grid{grid-template-columns:1fr}.sj-ads-order-row{align-items:flex-start;flex-direction:column}}
+
+.sj-ads-order-actions{display:flex;align-items:center;gap:8px;flex:none}
+.sj-ads-order-actions button{padding:6px 10px;border:1px solid #76504a;border-radius:8px;background:#302022;color:#f0aaa0;font-size:9px;font-weight:800;cursor:pointer}
