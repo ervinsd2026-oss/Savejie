@@ -297,6 +297,8 @@ export default function SocialApp({ user: initialUser }) {
  const storyInput=useRef(null)
  useEffect(()=>{ Promise.all([api('/api/profile'),api('/api/posts')]).then(([p,f])=>{setUser(p.user);setProfile({displayName:p.user.display_name||'',bio:p.user.bio||'',avatarUrl:p.user.avatar_url||'',interests:p.user.interests||[],profileTheme:p.user.profile_theme||'default'});setPosts(f.posts||[]);setStats(f.stats||{posts:0,friends:0,groups:0}) }).catch(e=>setError(e.message)).finally(()=>setLoading(false)) },[])
  useEffect(()=>{api('/api/stories').then(d=>setStories(d.stories||[])).catch(e=>setError(e.message))},[])
+ useEffect(()=>{const timer=setInterval(()=>api('/api/posts').then(d=>{setPosts(d.posts||[]);setStats(d.stats||{posts:0,friends:0,groups:0})}).catch(()=>{}),15000);return()=>clearInterval(timer)},[user.id])
+ useEffect(()=>{const timer=setInterval(()=>api('/api/stories').then(d=>setStories(d.stories||[])).catch(()=>{}),20000);return()=>clearInterval(timer)},[user.id])
  const storyGroups=Object.values(stories.reduce((groups,story)=>{const key=story.user_id;if(!groups[key])groups[key]={user_id:key,display_name:story.display_name,username:story.username,avatar_url:story.avatar_url,stories:[]};groups[key].stories.push(story);return groups},{})).map(group=>({...group,stories:group.stories.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))}))
  const currentStory=storyViewer?.stories?.[storyIndex]||null
  const openStoryGroup=group=>{setStoryViewer(group);setStoryIndex(0);setShowStoryComments(false);setStoryComments([]);setStoryInteraction({likes:group.stories[0].likes||0,liked:!!group.stories[0].liked});setStoryCommentDraft('')}
