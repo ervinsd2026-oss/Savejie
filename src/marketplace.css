@@ -31,3 +31,16 @@
 .sj-marketplace-menu button.delete{color:#efa99a}
 .sj-marketplace-meta a{display:inline-flex;align-items:center;gap:5px;color:#edc17d;text-decoration:none;font-size:9px}
 .sj-marketplace-meta a:hover{text-decoration:underline}
+
+.sj-marketplace-photo-section{display:grid;gap:8px;padding:13px;border:1px solid #59483d;border-radius:12px;background:#201c1c}
+.sj-marketplace-photo-heading{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sj-marketplace-photo-heading b{color:#ead7c1;font-size:11px}
+.sj-marketplace-photo-heading small,.sj-marketplace-photo-note{color:#b7a89c;font-size:9px}
+.sj-marketplace-photo-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sj-marketplace-photo-slot{position:relative;display:flex;aspect-ratio:1.35/1;min-width:0;align-items:center;justify-content:center;flex-direction:column;gap:5px;overflow:hidden;border:1px dashed #98734e;border-radius:9px;background:#171619;color:#d9b77f;cursor:pointer}
+.sj-marketplace-photo-slot>span{font-size:9px}
+.sj-marketplace-photo-slot>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sj-marketplace-photo-slot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sj-marketplace-photo-remove{position:absolute;z-index:2;top:4px;right:4px;display:grid;place-items:center;width:21px;height:21px;padding:0;border:1px solid #ffffff55;border-radius:50%;background:#241b1beF;color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.sj-marketplace-photo-note{display:block}
+@media(max-width:520px){.sj-marketplace-photo-slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
