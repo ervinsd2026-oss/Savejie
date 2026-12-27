@@ -36,7 +36,8 @@ export async function onRequest({request,env}){
    if(!phone||!/[0-9]{5,}/.test(phone.replace(/\D/g,"")))return json({error:"Norādi derīgu telefona numuru."},400);
    if(!["agreement","pickup","delivery"].includes(delivery))return json({error:"Izvēlies saņemšanas veidu."},400);
    const files=form.getAll("images").filter(f=>f&&typeof f.arrayBuffer==="function"&&f.size>0);
-   if(files.length>5)return json({error:"Pievieno ne vairāk kā 5 produkta fotogrāfijas."},400);\n   if(files.length&&!env.MEDIA)return json({error:"Attēlu krātuve nav pieslēgta."},503);
+   if(files.length>5)return json({error:"Pievieno ne vairāk kā 5 produkta fotogrāfijas."},400);
+   if(files.length&&!env.MEDIA)return json({error:"Attēlu krātuve nav pieslēgta."},503);
    const allowance=await storageAllowance(me.id,env),plan=allowance.plan,duration=plan==="premium_plus"?30:plan==="premium"?7:1,totalSize=files.reduce((sum,f)=>sum+f.size,0);if(totalSize>allowance.available)return json({error:"Krātuves limits sasniegts. Tavs "+plan+" plāns ļauj izmantot vēl "+formatBytes(allowance.available)+". Apskati Premium plānus."},413);
    const keys=[];
    for(const file of files){const ext=imageTypes[file.type];if(!ext||file.size>8*1024*1024)return json({error:"Katram attēlam jābūt JPG, PNG vai WEBP formātā un līdz 8 MB."},400);}
