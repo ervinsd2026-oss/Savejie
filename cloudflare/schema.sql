@@ -204,3 +204,10 @@ CREATE TABLE IF NOT EXISTS user_reports (
 );
 CREATE INDEX IF NOT EXISTS user_reports_status_created_idx ON user_reports(status,created_at DESC);
 CREATE INDEX IF NOT EXISTS user_reports_target_idx ON user_reports(target_user_id,created_at DESC);
+
+
+CREATE TABLE IF NOT EXISTS admin_emails (
+  email TEXT PRIMARY KEY COLLATE NOCASE,
+  added_by TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
