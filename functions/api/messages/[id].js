@@ -1,6 +1,7 @@
 import { currentUser } from "../_auth.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 async function member(db,id,userId){return db.prepare("SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,userId).first()}
+function mediaType(key){if(!key)return null;if(/\.(webm|mp4)$/i.test(key))return "video";if(/\.(ogg|m4a|mp3|wav|aac|flac|3gp|3g2)$/i.test(key))return "audio";return "image"}
 export async function onRequest({request,env,params}){
  if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
  const me=await currentUser(request,env);if(!me)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
@@ -20,7 +21,7 @@ export async function onRequest({request,env,params}){
     isGroup?Promise.resolve(null):env.DB.prepare("SELECT 1 FROM message_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(me.id,other.id,other.id,me.id).first(),
     isGroup?env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url FROM conversation_members cm JOIN users u ON u.id=cm.user_id WHERE cm.conversation_id=? ORDER BY cm.joined_at").bind(id).all():Promise.resolve({results:[]})
    ]);
-   return json({conversation:{id,other,group:isGroup,title:conversation.title,created_by:conversation.created_by,members:members.results||[],blocked:!!blocked},messages:(list.results||[]).reverse().map(m=>({...m,media_url:m.media_key?"/api/messages/media/"+m.id:null,media_type:m.media_key&&/\.(webm|ogg|m4a|mp3|wav|aac)$/i.test(m.media_key)?"audio":"image"})),typing:typing.results||[]});
+   return json({conversation:{id,other,group:isGroup,title:conversation.title,created_by:conversation.created_by,members:members.results||[],blocked:!!blocked},messages:(list.results||[]).reverse().map(m=>({...m,media_url:m.media_key?"/api/messages/media/"+m.id:null,media_type:mediaType(m.media_key)})),typing:typing.results||[]});
   }
   if(request.method==="POST"){
    const type=request.headers.get("content-type")||"";
@@ -56,9 +57,11 @@ export async function onRequest({request,env,params}){
     if(!env.MEDIA)return json({error:"Failu krātuve nav pieslēgta."},503);
     const mime=(file.type||"").split(";")[0].trim().toLowerCase();
     const isAudio=mime.startsWith("audio/")&&["audio/webm","audio/ogg","audio/mp4","audio/mpeg","audio/wav","audio/x-m4a","audio/aac","audio/3gpp","audio/3gpp2","audio/flac"].includes(mime);
-    const isImage=["image/jpeg","image/png","image/webp","image/gif"].includes(file.type);
-    if((!isAudio&&!isImage)||file.size<1||file.size>10*1024*1024)return json({error:"Pievieno atbalstītu attēlu vai audio ierakstu līdz 10 MB."},400);
-    const ext=isAudio?(mime.includes("ogg")?"ogg":mime.includes("mp4")||mime.includes("m4a")?"m4a":mime.includes("mpeg")?"mp3":mime.includes("wav")?"wav":mime.includes("aac")?"aac":mime.includes("flac")?"flac":mime.includes("3gpp2")?"3g2":mime.includes("3gpp")?"3gp":"webm"):"";
+    const isImage=["image/jpeg","image/png","image/webp","image/gif"].includes(mime);
+    const isVideo=["video/mp4","video/webm"].includes(mime);
+    const maxSize=isVideo?50*1024*1024:isAudio?10*1024*1024:12*1024*1024;
+    if((!isAudio&&!isImage&&!isVideo)||file.size<1||file.size>maxSize)return json({error:"Pievieno JPG, PNG, WEBP, GIF, MP4 vai WEBM failu atļautajā izmērā."},400);
+    const ext=isVideo?(mime==="video/mp4"?"mp4":"webm"):isAudio?(mime.includes("ogg")?"ogg":mime.includes("mp4")||mime.includes("m4a")?"m4a":mime.includes("mpeg")?"mp3":mime.includes("wav")?"wav":mime.includes("aac")?"aac":mime.includes("flac")?"flac":mime.includes("3gpp2")?"3g2":mime.includes("3gpp")?"3gp":"webm"):"";
     key="messages/"+id+"/"+crypto.randomUUID()+(ext?"."+ext:"");
     await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:isAudio?mime:file.type,cacheControl:"private, max-age=60"}});
    }
@@ -67,7 +70,7 @@ export async function onRequest({request,env,params}){
    catch(e){if(key)await env.MEDIA.delete(key);throw e}
    await env.DB.prepare("DELETE FROM message_typing WHERE conversation_id=? AND user_id=?").bind(id,me.id).run();
    const message=await env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.sender_id,u.display_name,u.username,u.avatar_url,0 AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?").bind(messageId).first();
-   return json({message:{...message,media_url:key?"/api/messages/media/"+messageId:null,media_type:key&&/\.(webm|ogg|m4a|mp3|wav|aac)$/i.test(key)?"audio":"image"}},201);
+   return json({message:{...message,media_url:key?"/api/messages/media/"+messageId:null,media_type:mediaType(key)}},201);
   }
   return json({error:"Nepareiza pieprasījuma metode."},405);
  }catch(e){console.error("conversation API",e);return json({error:"Neizdevās apstrādāt sarunu."},500)}
