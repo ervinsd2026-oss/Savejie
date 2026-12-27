@@ -2531,3 +2531,5 @@
 .auth-info-links a{font-size:10px}
 @media(max-width:1050px){.sj-site-footer{padding-left:20px;padding-right:20px}}
 @media(max-width:760px){.sj-site-footer{padding:17px 16px 25px;align-items:flex-start;flex-direction:column;gap:12px}.sj-site-footer nav{gap:14px}.sj-right-prompt h3{font-size:15px}.sj-right-inspiration-mark{margin:10px 0}}
+
+.auth-consents a{color:#e8b76e;text-decoration:underline;text-underline-offset:2px}.auth-consents a:hover{color:#ffd28a}
