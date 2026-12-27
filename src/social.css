@@ -1548,3 +1548,19 @@
   background:transparent;
   color:#ffe0b4;
 }
+
+
+/* Full-featured group chat composer and private member shortcuts */
+.sj-group-inline-member{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border:0;border-radius:10px;background:transparent;color:#e8e0d7;text-align:left;cursor:pointer}
+.sj-group-inline-member:hover{background:#33271e;color:#ffc16a}
+.sj-group-inline-member>span{display:grid;gap:2px;flex:1;min-width:0}
+.sj-group-inline-member>span small{font-size:9px;color:#c99553}
+.sj-group-inline-member>svg{color:#c99553;flex:none}
+.sj-group-composer{position:relative;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sj-group-composer .sj-message-editor{flex:1;min-width:120px}
+.sj-group-composer .sj-message-attach{width:36px;height:36px;flex:none}
+.sj-group-composer>button[type=submit]{width:38px;height:38px;flex:none}
+.sj-group-file-selected{display:flex;align-items:center;gap:5px;color:#e9b86c;font-size:10px}
+.sj-group-file-selected button{display:grid;place-items:center;border:0;background:none;color:#e9b86c}
+.sj-group-composer .sj-message-emoji{position:relative;display:flex}
+@media(max-width:700px){.sj-group-composer{gap:5px}.sj-group-composer .sj-message-editor{order:2;flex-basis:100%}.sj-group-composer>button[type=submit]{margin-left:auto}}
