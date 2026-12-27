@@ -1105,3 +1105,25 @@
 .sj-app .sj-stories-heading small,
 .sj-app .sj-stories-empty{color:#d1cbc5}
 .sj-app input::placeholder,.sj-app textarea::placeholder{color:#b9b2ad}
+
+
+/* Sidebar navigation: brighter readable labels; logout gets a stronger gold highlight. */
+.sj-app .sj-sidebar nav button{
+  color:#f4f1ed!important;
+}
+.sj-app .sj-sidebar nav button.active,
+.sj-app .sj-sidebar nav button:hover{
+  color:#ffe3a8!important;
+}
+.sj-app .sj-sidebar nav button.active{
+  text-shadow:0 0 14px rgba(255,205,119,.18);
+}
+.sj-app .sj-side-bottom button{
+  color:#ffc247!important;
+  font-weight:700;
+  text-shadow:0 0 13px rgba(255,177,49,.28);
+}
+.sj-app .sj-side-bottom button:hover{
+  color:#ffdc83!important;
+  text-shadow:0 0 18px rgba(255,177,49,.42);
+}
