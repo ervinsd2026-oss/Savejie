@@ -3,8 +3,8 @@ function json(data,status=200){return new Response(JSON.stringify(data),{status,
 export async function onRequest({request,env,params}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
- const post=await env.DB.prepare("SELECT id FROM posts WHERE id=?").bind(params.id).first();
- if(!post)return json({error:"Šis ieraksts vairs nav pieejams."},404);
+ const post=await env.DB.prepare("SELECT id,user_id,visibility,recipient_id,expires_at FROM posts WHERE id=?").bind(params.id).first();
+ if(!post|| (post.expires_at&&post.expires_at<=new Date().toISOString()) || (post.visibility==="friend"&&post.user_id!==user.id&&post.recipient_id!==user.id))return json({error:"Šis ieraksts vairs nav pieejams."},404);
  if(request.method==="GET"){
   const [comments,replies,counts,reactions]=await Promise.all([
    env.DB.prepare("SELECT c.id,c.body,c.created_at,u.id AS user_id,u.display_name,u.username,u.avatar_url FROM post_comments c JOIN users u ON u.id=c.user_id WHERE c.post_id=? ORDER BY c.created_at ASC").bind(params.id).all(),
