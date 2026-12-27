@@ -45,3 +45,18 @@
 .sj-marketplace-photo-remove{position:absolute;z-index:2;top:4px;right:4px;display:grid;place-items:center;width:21px;height:21px;padding:0;border:1px solid #ffffff55;border-radius:50%;background:#241b1beF;color:#fff;font-size:16px;line-height:1;cursor:pointer}
 .sj-marketplace-photo-note{display:block}
 @media(max-width:520px){.sj-marketplace-photo-slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Clear, always-visible controls for the listing owner */
+.sj-marketplace-owner-menu{align-items:center;min-height:36px}
+.sj-marketplace-more{width:38px;height:36px;border-color:#a47a4a;background:#34291f;color:#ffd18a}
+.sj-marketplace-menu{min-width:220px;padding:7px;background:#211d1d;border-color:#a47a4a}
+.sj-marketplace-menu button.sj-marketplace-edit-action{padding:11px 12px;background:linear-gradient(110deg,#49331f,#34272a);color:#ffd58f;font-size:12px;font-weight:900;border:1px solid #8e653b}
+.sj-marketplace-menu button.sj-marketplace-edit-action:hover{background:#59402a}
+.sj-marketplace-owner-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.sj-marketplace-owner-actions button{min-height:40px;padding:9px 10px;border-radius:9px;font-size:10px;font-weight:900;white-space:normal}
+.sj-marketplace-owner-actions button.sj-marketplace-sold-action{border:1px solid #8e7547;background:linear-gradient(110deg,#3b3222,#30281f);color:#ffdc9b}
+.sj-marketplace-owner-actions button.sj-marketplace-sold-action:disabled{opacity:.72;cursor:default}
+.sj-marketplace-owner-actions button.sj-marketplace-delete-action{border:1px solid #8b4c45;background:linear-gradient(110deg,#3c2423,#302020);color:#ffb1a7}
+.sj-marketplace-owner-actions button:hover:not(:disabled){filter:brightness(1.18)}
+@media(max-width:650px){.sj-marketplace-owner-actions button{min-height:42px;font-size:10px}}
