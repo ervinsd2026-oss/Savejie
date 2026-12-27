@@ -2696,3 +2696,7 @@
 }
 
 .sj-birthday-push-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 20px;padding:15px 18px;border:1px solid rgba(226,177,93,.25);border-radius:16px;background:linear-gradient(120deg,rgba(226,177,93,.09),rgba(83,68,105,.12))}.sj-birthday-push-row>div{display:grid;gap:4px}.sj-birthday-push-row b{color:#f3d49a;font-size:14px}.sj-birthday-push-row small{color:#aaa2a0;font-size:12px}.sj-birthday-push-toggle{border:1px solid rgba(232,185,104,.55);border-radius:10px;padding:10px 15px;background:linear-gradient(135deg,#d9a64e,#a96d2b);color:#17120c;font-weight:700;cursor:pointer;white-space:nowrap}.sj-birthday-push-toggle:disabled{opacity:.55;cursor:wait}@media(max-width:600px){.sj-birthday-push-row{align-items:stretch;flex-direction:column}.sj-birthday-push-toggle{width:100%}}
+
+/* Push opt-in is a phone-only control; desktop browsers keep the normal notification center. */
+.sj-birthday-push-row{display:none!important}
+@media(max-width:767px){.sj-birthday-push-row{display:flex!important}}
