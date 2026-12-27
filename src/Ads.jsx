@@ -17,7 +17,29 @@ export default function Ads({ user }) {
   const [preview,setPreview] = useState('')
   const [showNotice,setShowNotice] = useState(false)
   const [errors,setErrors] = useState({})
+  const [orders,setOrders] = useState([])
+  const [activeAds,setActiveAds] = useState([])
+  const [submitting,setSubmitting] = useState(false)
+  const [loadError,setLoadError] = useState('')
   const plan = plans.find(p=>p.id===planId) || plans[1]
+  const loadAds = async()=>{try{const r=await fetch('/api/ads',{credentials:'same-origin',headers:{accept:'application/json'}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt reklāmas.');setOrders(d.my_ads||[]);setActiveAds(d.ads||[]);setLoadError('')}catch(e){setLoadError(e.message)}}
+  useEffect(()=>{loadAds()},[])
+  const submitOrder = async()=>{
+    if(submitting||!validate())return
+    setSubmitting(true)
+    try{
+      const data=new FormData()
+      data.append('planId',planId)
+      Object.entries(form).forEach(([key,value])=>data.append(key,value))
+      data.append('media',file)
+      const response=await fetch('/api/ads',{method:'POST',credentials:'same-origin',body:data})
+      const result=await response.json()
+      if(!response.ok)throw new Error(result.error||'Neizdevās saglabāt reklāmas pasūtījumu.')
+      await loadAds()
+      setShowNotice(true)
+    }catch(error){setErrors(v=>({...v,submit:error.message}))}
+    finally{setSubmitting(false)}
+  }
   useEffect(()=>{ if(!file){setPreview('');return} const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url) },[file])
   const update = (key,value)=>{setForm(v=>({...v,[key]:value}));setErrors(v=>({...v,[key]:''}))}
   const validate = ()=>{
@@ -74,10 +96,16 @@ export default function Ads({ user }) {
     {step===3&&<div className="sj-ads-content">
       <div className="sj-ads-section-title"><div><span>03 / PĀRBAUDI PIRMS IESNIEGŠANAS</span><h2>Šādi izskatīsies tava reklāma</h2><p>Pārbaudi tekstu un attēlu. Ja nepieciešams, vari atgriezties un veikt labojumus.</p></div><span className="sj-ads-sec-icon"><Eye/></span></div>
       <div className="sj-ads-preview-layout"><article className="sj-ads-preview-card"><div className="sj-ads-preview-label"><Megaphone size={14}/> REKLĀMA <span style={{color:plan.color}}>{plan.name}</span></div>{preview&&(file?.type.startsWith('video/')?<video className="sj-ads-preview-media" src={preview} controls/>:<img className="sj-ads-preview-media" src={preview} alt="Reklāmas attēls"/>)}<div className="sj-ads-preview-copy"><small>{form.category} · {form.business||'Uzņēmuma nosaukums'}</small><h3>{form.title||'Tavas reklāmas virsraksts'}</h3><p>{form.description||'Tavs reklāmas apraksts būs redzams šeit.'}</p>{(form.website||form.contact)&&<span className="sj-ads-preview-link"><Link2 size={14}/>{form.website||form.contact}</span>}<button type="button" className="sj-ads-preview-cta">{form.cta}</button></div></article>
-        <aside className="sj-ads-order-summary"><span>REKLĀMAS PASŪTĪJUMS</span><h3>{plan.name}</h3><div><small>Redzamības ilgums</small><b>{plan.days} dienas</b></div><div><small>Plāna cena</small><b>{plan.price}</b></div><div className="sj-ads-total"><small>Kopā apmaksai</small><strong>{plan.price}</strong></div><p><ShieldCheck size={15}/> Publicēšana pēc maksājuma apstiprināšanas un automātiskas AI satura pārbaudes.</p><button type="button" disabled onClick={()=>setShowNotice(true)}>Maksāt {plan.price}</button><small className="sj-ads-payment-hint">Maksājumu sistēma vēl tiek pieslēgta. Šis priekšskatījums neveic reālu maksājumu.</small></aside>
+        <aside className="sj-ads-order-summary"><span>REKLĀMAS PASŪTĪJUMS</span><h3>{plan.name}</h3><div><small>Redzamības ilgums</small><b>{plan.days} dienas</b></div><div><small>Plāna cena</small><b>{plan.price}</b></div><div className="sj-ads-total"><small>Kopā apmaksai</small><strong>{plan.price}</strong></div><p><ShieldCheck size={15}/> Publicēšana pēc maksājuma apstiprināšanas un automātiskas AI satura pārbaudes.</p><button type="button" disabled={submitting} onClick={submitOrder}>{submitting?'Saglabā…':'Saglabāt pasūtījumu'}</button><small className="sj-ads-payment-hint">Pasūtījums tiks saglabāts un gaidīs maksājumu. Nekāda nauda pašlaik netiks iekasēta.</small>{errors.submit&&<small className="sj-ads-error">{errors.submit}</small>}</aside>
       </div>
       <div className="sj-ads-actions"><button type="button" className="sj-ads-back" onClick={()=>setStep(2)}><ArrowLeft size={16}/> Labot informāciju</button><button type="button" className="sj-ads-reset" onClick={reset}><X size={15}/> Sākt no jauna</button></div>
     </div>}
-    {showNotice&&<div className="sj-ads-modal-backdrop" onClick={()=>setShowNotice(false)}><div className="sj-ads-modal" onClick={e=>e.stopPropagation()}><button type="button" onClick={()=>setShowNotice(false)}><X/></button><ShieldCheck size={30}/><h3>Maksājumi vēl nav pieslēgti</h3><p>Šobrīd vari apskatīt visu reklāmas izveides procesu. Pirms reālas palaišanas pieslēgsim drošu maksājumu apstrādi un reklāmu saglabāšanu.</p></div></div>}
+    {showNotice&&<div className="sj-ads-modal-backdrop" onClick={()=>setShowNotice(false)}><div className="sj-ads-modal" onClick={e=>e.stopPropagation()}><button type="button" onClick={()=>setShowNotice(false)}><X/></button><ShieldCheck size={30}/><h3>Reklāmas pasūtījums saglabāts</h3><p>Pasūtījums ir saglabāts un gaida apmaksu. Reklāma netiks publicēta un tās 7, 15 vai 30 dienu termiņš nesāksies, kamēr maksājums nebūs apstiprināts. Pašlaik nauda netika iekasēta.</p></div></div>}
+    <section className="sj-ads-dashboard">
+      <div className="sj-ads-section-title"><div><span>REKLĀMU PĀRVALDĪBA</span><h2>Mani reklāmas pasūtījumi</h2><p>Šeit redzēsi pasūtījumu statusu un aktīvās reklāmas.</p></div></div>
+      {loadError&&<p className="sj-ads-error">{loadError}</p>}
+      {orders.length===0?<p className="sj-ads-dashboard-empty">Te vēl nav neviena reklāmas pasūtījuma.</p>:<div className="sj-ads-order-list">{orders.map(order=><article className="sj-ads-order-row" key={order.id}><div><b>{order.business} · {order.title}</b><small>{order.plan_name} · {order.duration_days} dienas · {order.price} €</small></div><span className={'sj-ads-status '+order.status}>{order.status==='pending_payment'?'Gaida apmaksu':order.status==='active'?'Aktīva':order.status==='expired'?'Beigusies':order.status==='cancelled'?'Atcelta':order.status}</span></article>)}</div>}
+      {activeAds.length>0&&<><h3 className="sj-ads-live-heading">Pašlaik aktīvās reklāmas</h3><div className="sj-ads-live-grid">{activeAds.map(ad=><article className="sj-ads-live-card" key={ad.id}>{ad.media_type==='video'?<video src={ad.media_url} controls/>:<img src={ad.media_url} alt={ad.title}/>}<div><small>{ad.category} · {ad.business}</small><b>{ad.title}</b><p>{ad.description}</p><small>Aktīva līdz {new Date(ad.expires_at).toLocaleString('lv-LV')}</small></div></article>)}</div></>}
+    </section>
   </section>
 }
