@@ -31,6 +31,7 @@ async function collectMediaKeys(db, userId) {
   await collect("SELECT media_key FROM posts WHERE user_id=?", [userId]);
   await collect("SELECT media_key FROM stories WHERE user_id=?", [userId]);
   await collect("SELECT media_key FROM messages WHERE sender_id=?", [userId]);
+  await collect("SELECT m.media_key FROM messages m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id JOIN conversations c ON c.id=m.conversation_id WHERE cm.user_id=? AND c.is_group=0", [userId]);
   await collect("SELECT gd.cover_key FROM group_details gd JOIN conversations c ON c.id=gd.group_id WHERE c.created_by=?", [userId]);
   await collect("SELECT media_keys FROM marketplace_listings WHERE user_id=?", [userId]);
   await collect("SELECT media_key FROM ads WHERE user_id=?", [userId]);
@@ -93,6 +94,7 @@ export async function onRequest({ request, env }) {
     for (const id of directIds) {
       await env.DB.prepare("DELETE FROM conversations WHERE id=?").bind(id).run();
     }
+    await env.DB.prepare("DELETE FROM post_moderation_reviews WHERE user_id=?").bind(targetId).run().catch(() => {});
     const createdGroups = await env.DB.prepare("SELECT id FROM conversations WHERE created_by=? AND is_group=1").bind(targetId).all();
     for (const group of createdGroups.results || []) await env.DB.prepare("DELETE FROM conversations WHERE id=?").bind(group.id).run();
     await env.DB.prepare("DELETE FROM conversation_members WHERE user_id=?").bind(targetId).run();
