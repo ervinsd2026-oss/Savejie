@@ -1,5 +1,4 @@
-import { currentUser } from "../_auth.js";
-const ADMIN_ID = "712bb99b-2db5-4cf1-8a2b-cd2b4bbee12f";
+import { currentUser, isAdminUser } from "../_auth.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 async function ensure(db){
  try{await db.prepare("ALTER TABLE posts ADD COLUMN moderation_status TEXT NOT NULL DEFAULT 'approved'").run()}catch(e){}
@@ -14,7 +13,7 @@ export async function onRequest({request,env}){
  if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
- if(user.id!==ADMIN_ID)return json({error:"Šī sadaļa pieejama tikai administratoram."},403);
+ if(!isAdminUser(user))return json({error:"Šī sadaļa pieejama tikai administratoram."},403);
  try{
   await ensure(env.DB);
   if(request.method==="GET"){
