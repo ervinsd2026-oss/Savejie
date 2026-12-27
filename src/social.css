@@ -2631,3 +2631,20 @@
 .sj-admin-manager-list button{flex:none;border:1px solid #79413b;background:#351f20;color:#ffb5a9}
 .sj-admin-manager-note{display:block;margin-top:12px}
 @media(max-width:600px){.sj-admin-managers{padding:15px}.sj-admin-manager-form{flex-direction:column}.sj-admin-manager-form button{min-height:42px}.sj-admin-manager-list article{align-items:flex-start;flex-direction:column}.sj-admin-manager-list button{width:100%;min-height:40px}}
+
+/* Inline composers for daily questions and greetings */
+.sj-quick-post-form{display:grid;gap:9px;margin-top:12px}
+.sj-quick-post-form textarea,.sj-quick-post-form select{width:100%;min-width:0;box-sizing:border-box;border:1px solid #49413a;border-radius:10px;background:#171719;color:#f2eee8;padding:10px 11px;font:inherit;font-size:12px;line-height:1.55;outline:none}
+.sj-quick-post-form textarea{resize:vertical;min-height:76px}
+.sj-quick-post-form textarea:focus,.sj-quick-post-form select:focus{border-color:#b98548;box-shadow:0 0 0 2px #b9854826}
+.sj-quick-audience{display:grid;gap:6px;color:#c7b9a7;font-size:10px}
+.sj-quick-post-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sj-quick-post-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:35px;padding:8px 10px;border:1px solid #70502f;border-radius:9px;background:#30251c;color:#f4c47f;font-size:10px;font-weight:700;cursor:pointer}
+.sj-quick-post-actions button[type=submit]{background:linear-gradient(135deg,#a96d32,#d69a4e);border-color:#d29a55;color:#1b1713}
+.sj-quick-post-actions button:disabled{opacity:.45;cursor:not-allowed}
+.sj-quick-post-actions .sj-quick-attach{background:#242222;border-color:#49413a;color:#d8c3a6}
+.sj-quick-file-preview{position:relative;display:grid;gap:6px;padding:7px;border:1px solid #4a3b2b;border-radius:10px;background:#1a1918}
+.sj-quick-file-preview img,.sj-quick-file-preview video{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:7px}
+.sj-quick-file-preview>button{justify-self:end;border:0;background:none;color:#e5ad6a;font-size:10px;cursor:pointer}
+@media(max-width:1100px){.sj-right{display:grid;grid-template-columns:1fr;gap:12px;margin-top:18px}.sj-right-card{padding:16px}}
+@media(max-width:700px){.sj-quick-post-actions button{flex:1}.sj-quick-post-form textarea{font-size:13px}}
