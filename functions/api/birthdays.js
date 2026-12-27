@@ -78,6 +78,8 @@ const GIFTS=[
 for (const gift of GIFTS) gift.price = gift.category === "toys" ? 250 : gift.category === "flowers" ? 150 : gift.category === "sweets" ? 100 : 50;
 async function prepare(db){
  try{await db.prepare("ALTER TABLE users ADD COLUMN birthday TEXT").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
+ // Reuse the birth date already collected during registration.
+ await db.prepare("UPDATE users SET birthday=date_of_birth WHERE (birthday IS NULL OR birthday='') AND date_of_birth IS NOT NULL AND date_of_birth<>''").run().catch(()=>{});
  await db.prepare(`CREATE TABLE IF NOT EXISTS birthday_gifts(id TEXT PRIMARY KEY,sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,gift_id TEXT NOT NULL,visibility TEXT NOT NULL DEFAULT 'public' CHECK(visibility IN ('public','private')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`).run();
  try{await db.prepare("ALTER TABLE birthday_gifts ADD COLUMN message TEXT NOT NULL DEFAULT ''").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
  for(const [column,definition] of [["gift_image_url","TEXT"],["gift_name","TEXT"],["gift_category","TEXT"],["gift_recipient_name","TEXT"],["gift_message","TEXT"]]){
@@ -120,12 +122,15 @@ export async function onRequest({request,env}){
     if(!freeForPlan)return json({error:"Šai dāvanai nepieciešams maksājums. Maksājumu sistēma vēl nav pieslēgta, tāpēc nauda netiks iekasēta un dāvana netika nosūtīta."},402);
     const id=crypto.randomUUID();
     await env.DB.prepare("INSERT INTO birthday_gifts(id,sender_id,recipient_id,gift_id,visibility,message) VALUES(?,?,?,?,?,?)").bind(id,me.id,recipientId,gift.id,visibility,message).run();
+    let giftPostId=null;
     if(visibility==="public"){
      const sender=await env.DB.prepare("SELECT display_name FROM users WHERE id=?").bind(me.id).first();
      const recipient=await env.DB.prepare("SELECT display_name FROM users WHERE id=?").bind(recipientId).first();
-     await env.DB.prepare("INSERT INTO posts(id,user_id,body,gift_image_url,gift_name,gift_category,gift_recipient_name,gift_message) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),me.id,`🎉 ${sender?.display_name||"Draugs"} apsveic ${recipient?.display_name||"draugu"}. Nosūtīja ${gift.category==="cards"?"apsveikuma kartīti":"dāvanu"}: ${gift.name}.`,gift.art,gift.name,gift.category,recipient?.display_name||"Draugam",message).run();
+     giftPostId=crypto.randomUUID();
+     const postBody="🎉 "+(sender?.display_name||"Draugs")+" apsveic "+(recipient?.display_name||"draugu")+". Nosūtīja "+(gift.category==="cards"?"apsveikuma kartīti":"dāvanu")+": "+gift.name+". ";
+     await env.DB.prepare("INSERT INTO posts(id,user_id,body,gift_image_url,gift_name,gift_category,gift_recipient_name,gift_message) VALUES(?,?,?,?,?,?,?,?)").bind(giftPostId,me.id,postBody,gift.art,gift.name,gift.category,recipient?.display_name||"Draugam",message).run();
     }
-    await env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type) VALUES(?,?,?,'birthday_gift')").bind(crypto.randomUUID(),recipientId,me.id).run().catch(()=>{});
+    await env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,post_id) VALUES(?,?,?,'birthday_gift',?)").bind(crypto.randomUUID(),recipientId,me.id,giftPostId).run().catch(()=>{});
     return json({ok:true,message:visibility==="public"?"Apsveikums publicēts draugu plūsmā!":"Apsveikums nosūtīts privāti!",gift:{id,gift_id:gift.id,recipient_id:recipientId,visibility,message,created_at:new Date().toISOString()}},201);
    }
   }
