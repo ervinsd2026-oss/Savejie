@@ -13,7 +13,8 @@ export async function onRequest({request,env}){
   if(!VAPID_PUBLIC_KEY)return json({error:"Telefona paziņojumi vēl nav konfigurēti."},503);
   const body=await request.json().catch(()=>({}));const sub=body.subscription||{};
   const endpoint=String(sub.endpoint||"");const p256dh=String(sub.keys?.p256dh||"");const auth=String(sub.keys?.auth||"");
-  if(!endpoint.startsWith("https://")||endpoint.length>2048||!p256dh||!auth)return json({error:"Paziņojumu abonementa dati nav derīgi."},400);
+  let host="";try{host=new URL(endpoint).hostname.toLowerCase()}catch{}const allowed=host==="fcm.googleapis.com"||host.endsWith(".push.services.mozilla.com")||host==="push.services.mozilla.com"||host.endsWith(".push.apple.com")||host.endsWith(".notify.windows.com");
+  if(!endpoint.startsWith("https://")||!allowed||endpoint.length>2048||!p256dh||!auth)return json({error:"Paziņojumu abonementa dati nav derīgi."},400);
   await env.DB.prepare("INSERT INTO push_subscriptions(id,user_id,endpoint,p256dh,auth) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,p256dh=excluded.p256dh,auth=excluded.auth").bind(crypto.randomUUID(),user.id,endpoint,p256dh,auth).run();
   return json({ok:true});
  }
