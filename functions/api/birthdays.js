@@ -10,7 +10,7 @@ const GIFTS=[
 {id:"tulips",name:"Sarkano tulpju pušķis",price:250,art:"https://mint.gg/free-3d-models/png/red-tulip-bouquet.png",category:"flowers"},
 {id:"teddy",name:"Plīša lācītis",price:250,art:"https://mint.gg/free-3d-models/png/brown-teddy-bear.png?v=2026-12-08",category:"toys"},
 {id:"cake",name:"Dzimšanas dienas kūka",price:250,art:"https://mint.gg/free-3d-models/png/birthday-cake-with-candles.png",category:"sweets"},
-{id:"balloon",name:"Zilais svētku balons",price:250,art:"https://mint.gg/free-3d-models/png/blue-party-balloon.png",category:"surprises"},
+{id:"balloon",name:"Zilais svētku balons",price:250,art:"https://mint.gg/free-3d-models/png/blue-party-balloon.png",category:"balloons"},
 {id:"cupcake_birthday",name:"Svētku kēksiņš ar svecīti",price:250,art:"https://mint.gg/free-3d-models/png/birthday-cupcake-with-candle.png",category:"sweets"},
 {id:"choc_cupcake",name:"Šokolādes kēksiņš",price:250,art:"https://mint.gg/free-3d-models/png/chocolate-cupcake.png",category:"sweets"},
 {id:"choc_cake",name:"Šokolādes kūkas šķēle",price:250,art:"https://mint.gg/free-3d-models/png/chocolate-cake-slice.png",category:"sweets"},
