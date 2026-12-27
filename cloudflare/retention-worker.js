@@ -6,6 +6,15 @@ async function ensureMessageExpiry(db) {
   await db.prepare("CREATE INDEX IF NOT EXISTS messages_expiry_idx ON messages(expires_at)").run();
 }
 
+async function ensureSpecialPostExpiry(db) {
+  const columns = await db.prepare("PRAGMA table_info(posts)").all();
+  const names = new Set((columns.results || []).map(column => column.name));
+  for (const [column,definition] of [["post_type","TEXT NOT NULL DEFAULT 'standard'"],["visibility","TEXT NOT NULL DEFAULT 'public'"],["recipient_id","TEXT"],["expires_at","TEXT"]]) {
+    if (!names.has(column)) await db.prepare("ALTER TABLE posts ADD COLUMN "+column+" "+definition).run();
+  }
+  await db.prepare("CREATE INDEX IF NOT EXISTS posts_special_expiry_idx ON posts(expires_at)").run();
+}
+
 async function ensureAds(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS ads (
     id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -37,7 +46,12 @@ async function ensureAds(db) {
 async function cleanup(env) {
   const now = new Date().toISOString();
   await ensureMessageExpiry(env.DB);
+  await ensureSpecialPostExpiry(env.DB);
   await ensureAds(env.DB);
+
+  const expiringPosts = await env.DB.prepare("SELECT id,media_key FROM posts WHERE post_type IN ('daily_answer','greeting') AND expires_at IS NOT NULL AND expires_at<=? ORDER BY expires_at LIMIT 1000").bind(now).all();
+  for (const post of expiringPosts.results || []) if (post.media_key) await env.MEDIA.delete(post.media_key).catch(error => console.error("special post media cleanup", post.id, error));
+  if (expiringPosts.results?.length) await env.DB.batch(expiringPosts.results.map(post => env.DB.prepare("DELETE FROM posts WHERE id=? AND expires_at<=?").bind(post.id,now)));
 
   const stories = await env.DB.prepare("SELECT id,media_key FROM stories WHERE expires_at<=?").bind(now).all();
   for (const story of stories.results || []) if (story.media_key) await env.MEDIA.delete(story.media_key).catch(error => console.error("story media cleanup", story.id, error));
@@ -64,7 +78,7 @@ async function cleanup(env) {
   for (const ad of ads.results || []) if (ad.media_key) await env.MEDIA.delete(ad.media_key).catch(error => console.error("ad media cleanup", ad.id, error));
   if (ads.results?.length) await env.DB.prepare("UPDATE ads SET status='expired',media_key='' WHERE status='active' AND expires_at<=?").bind(now).run();
 
-  console.log("Savējie retention cleanup", { stories: stories.results?.length||0, messages: messages.results?.length||0, listings: listings.results?.length||0, ads: ads.results?.length||0 });
+  console.log("Savējie retention cleanup", { specialPosts: expiringPosts.results?.length||0, stories: stories.results?.length||0, messages: messages.results?.length||0, listings: listings.results?.length||0, ads: ads.results?.length||0 });
 }
 
 export default {
