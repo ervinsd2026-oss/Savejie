@@ -94,11 +94,11 @@ export default function AuthGate({ children }) {
           </div>
           <form onSubmit={submit}>
             {resetMode==='request' ? <>
-              <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
             </> : resetMode==='confirm' ? <>
               <label>{t('Jaunā parole')}<input type="password" value={resetPassword} onChange={e=>setResetPassword(e.target.value)} placeholder="Vismaz 10 rakstzīmes" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
               <label>{t('Atkārto jauno paroli')}<input type="password" value={resetPasswordConfirm} onChange={e=>setResetPasswordConfirm(e.target.value)} placeholder="Ievadi paroli vēlreiz" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
             </> : <>
+              <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
               <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
               {mode==='register'&&<>
                 <label>{t('Mobilā tālruņa numurs')}<span className="auth-phone-wrap"><span>🇱🇻 +371</span><input type="tel" value={form.phoneNumber} onChange={e=>change('phoneNumber',e.target.value.replace(/[^0-9]/g,'').slice(0,8))} placeholder="2XXXXXXX" autoComplete="tel-national" inputMode="numeric" required pattern="2[0-9]{7}" title="Ievadi Latvijas mobilā tālruņa 8 ciparus, sākot ar 2."/></span></label>
