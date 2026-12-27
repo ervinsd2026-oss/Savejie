@@ -186,6 +186,7 @@ CREATE TABLE IF NOT EXISTS user_admin_actions (
   id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, target_user_id TEXT NOT NULL,
   target_email TEXT NOT NULL DEFAULT '', target_username TEXT NOT NULL DEFAULT '',
   action TEXT NOT NULL, reason TEXT NOT NULL, blocked_until TEXT,
+  email_status TEXT NOT NULL DEFAULT 'not_applicable', email_message_id TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS user_admin_actions_created_idx ON user_admin_actions(created_at DESC);
