@@ -1262,3 +1262,9 @@
 @media(prefers-reduced-motion:reduce){.sj-welcome-photo{animation:none}}
 /* Remove the old decorative gold orb and sparkle that sit behind the welcome collage. */
 .sj-welcome::before,.sj-welcome::after{content:none!important;display:none!important;}
+
+
+/* Keep the welcome photo collage fully visible: remove the decorative orange orb and its glow. */
+.sj-welcome{background:linear-gradient(110deg,#352115,#211b22 62%,#392014)!important}
+.sj-welcome:after{display:none!important;content:none!important}
+.sj-welcome-people{position:relative;z-index:2}
