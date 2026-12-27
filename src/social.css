@@ -458,7 +458,7 @@
 .sj-chat-bubble{min-width:70px;padding:10px 12px;border:1px solid #51443c;border-radius:14px 14px 14px 4px;background:#2a2525;color:#f3ece5;box-shadow:0 5px 16px #0002}
 .sj-chat-message.mine .sj-chat-bubble{border-color:#785333;border-radius:14px 14px 4px 14px;background:linear-gradient(145deg,#4a3424,#30251f)}
 .sj-chat-bubble p{margin:0;color:#f5eee7;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.sj-chat-bubble>small{display:block;margin-top:6px;color:#b1a39a;font-size:8px;text-align:right}
-.sj-chat-image{display:block;max-width:min(300px,100%);max-height:280px;margin-top:7px;border-radius:9px;object-fit:contain}
+.sj-chat-image,.sj-chat-video{display:block;width:auto;max-width:min(300px,100%);max-height:280px;margin-top:7px;border-radius:9px;object-fit:contain}.sj-chat-video{background:#080808}
 .sj-message-delete{display:grid;place-items:center;width:25px;height:25px;border:0;border-radius:7px;background:transparent;color:#82766f;cursor:pointer}.sj-message-delete:hover{background:#3a2925;color:#f0a08a}
 .sj-typing-indicator{padding:0 20px 10px;color:#d4ad75;font-size:9px}.sj-typing-indicator span{margin-left:7px;letter-spacing:3px;animation:sjTyping 1s infinite}
 @keyframes sjTyping{50%{opacity:.25}}
