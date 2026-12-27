@@ -10,6 +10,14 @@ export async function onRequest({request,env}){
  ]);
  try{await env.DB.prepare("ALTER TABLE notifications ADD COLUMN group_invite_id TEXT").run()}catch{}
  if(request.method==="GET"){
+  // Create one birthday reminder per accepted friend and local calendar day (Riga).
+  const localDay=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Riga",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const monthDay=localDay.slice(5);
+  const birthdayFriends=await env.DB.prepare(`SELECT u.id FROM friend_requests fr JOIN users u ON u.id=CASE WHEN fr.sender_id=? THEN fr.recipient_id ELSE fr.sender_id END WHERE fr.status='accepted' AND (fr.sender_id=? OR fr.recipient_id=?) AND u.birthday IS NOT NULL AND substr(u.birthday,6,5)=?`).bind(user.id,user.id,user.id,monthDay).all();
+  for(const friend of birthdayFriends.results||[]){
+   const reminderId=`birthday-${user.id}-${friend.id}-${localDay}`;
+   await env.DB.prepare("INSERT OR IGNORE INTO notifications(id,recipient_id,actor_id,type) VALUES(?,?,?,'birthday_reminder')").bind(reminderId,user.id,friend.id).run();
+  }
   await env.DB.prepare("DELETE FROM notifications WHERE recipient_id=? AND created_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now','-12 hours') AND (type<>'group_invite' OR group_invite_id IN (SELECT id FROM group_invites WHERE status<>'pending'))").bind(user.id).run();
   const [rows,count]=await Promise.all([
    env.DB.prepare("SELECT n.id,n.type,n.post_id,n.comment_id,n.reply_id,n.group_invite_id,fr.id AS friend_request_id,n.read_at,n.created_at,u.id AS user_id,u.display_name AS actor_name,u.display_name,u.username,u.avatar_url,COALESCE(r.body,c.body) AS reply_body,gi.id AS invite_id,gi.status AS invite_status,gi.group_id,cg.title AS group_title FROM notifications n JOIN users u ON u.id=n.actor_id LEFT JOIN post_comment_replies r ON r.id=n.reply_id LEFT JOIN post_comments c ON c.id=n.comment_id LEFT JOIN group_invites gi ON n.type='group_invite' AND gi.id=n.group_invite_id LEFT JOIN friend_requests fr ON n.type='friend_request' AND fr.sender_id=n.actor_id AND fr.recipient_id=n.recipient_id AND fr.status='pending' LEFT JOIN conversations cg ON cg.id=gi.group_id WHERE n.recipient_id=? AND n.read_at IS NULL ORDER BY n.created_at DESC LIMIT 50").bind(user.id).all(),
