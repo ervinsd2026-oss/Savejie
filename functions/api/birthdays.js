@@ -36,6 +36,17 @@ const GIFTS=[
 ,{id:"white_hydrangea_bouquet",name:"Balto hortenziju pušķis",price:250,art:"https://mint.gg/free-3d-models/png/white-hydrangea-bouquet.png?v=2026-12-18",category:"flowers"}
 ,{id:"wildflower_bouquet",name:"Pļavas ziedu pušķis",price:250,art:"https://mint.gg/free-3d-models/png/wildflower-bouquet.png?v=2026-12-18",category:"flowers"}
 ,{id:"flower_vase",name:"Rožu pušķis zilā vāzē",price:250,art:"https://mint.gg/free-3d-models/png/flower-bouquet-in-vase.png?v=2026-12-08",category:"flowers"}
+
+,{id:"plush_bunny",name:"Mīkstais zaķītis",price:250,art:"https://mint.gg/free-3d-models/png/plush-bunny-toy.png",category:"toys"}
+,{id:"plush_dino",name:"Plīša dinozauriņš",price:250,art:"https://mint.gg/free-3d-models/png/plush-dinosaur-toy.png",category:"toys"}
+,{id:"plush_elephant",name:"Plīša zilonītis",price:250,art:"https://mint.gg/free-3d-models/png/plush-elephant-toy.png",category:"toys"}
+,{id:"plush_giraffe",name:"Plīša žirafe",price:250,art:"https://mint.gg/free-3d-models/png/plush-giraffe-toy.png",category:"toys"}
+,{id:"plush_panda",name:"Plīša panda",price:250,art:"https://mint.gg/free-3d-models/png/plush-panda-toy.png",category:"toys"}
+,{id:"plush_puppy",name:"Plīša sunītis",price:250,art:"https://mint.gg/free-3d-models/png/plush-puppy-dog-toy.png",category:"toys"}
+,{id:"plush_unicorn",name:"Plīša vienradzis",price:250,art:"https://mint.gg/free-3d-models/png/plush-unicorn-toy.png",category:"toys"}
+,{id:"plush_white_bear",name:"Baltais plīša lācītis",price:250,art:"https://mint.gg/free-3d-models/png/plush-teddy-bear-white.png",category:"toys"}
+,{id:"plush_lion",name:"Plīša lauvēns",price:250,art:"https://mint.gg/free-3d-models/png/plush-lion-toy.png",category:"toys"}
+,{id:"plush_monkey",name:"Plīša mērkaķītis",price:250,art:"https://mint.gg/free-3d-models/png/plush-monkey-toy.png",category:"toys"}
 ];
 async function prepare(db){
  try{await db.prepare("ALTER TABLE users ADD COLUMN birthday TEXT").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
