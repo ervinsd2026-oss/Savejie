@@ -123,8 +123,9 @@ export default function CallSystem({user,selectedConversation,conversationDetail
       await pcRef.current.setRemoteDescription(new RTCSessionDescription(signal.payload.sdp));
       setCurrent({...callRef.current,status:'connecting'});
       const queued=pendingIceRef.current.splice(0);for(const candidate of queued){try{await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate))}catch{}}
-     }else if(signal.signal_type==='ice'&&signal.payload&&pcRef.current){
-      if(pcRef.current.remoteDescription){try{await pcRef.current.addIceCandidate(new RTCIceCandidate(signal.payload))}catch{}}
+     }else if(signal.signal_type==='ice'&&signal.payload){
+      const peer=pcRef.current;
+      if(peer?.remoteDescription){try{await peer.addIceCandidate(new RTCIceCandidate(signal.payload))}catch{}}
       else pendingIceRef.current.push(signal.payload);
      }else if(signal.signal_type==='reject'){await finish(false);setCallError('Otrs lietotājs zvanu noraidīja.')}
      else if(signal.signal_type==='hangup'){await finish(false);setCallError('Saruna ir beigusies.')}
