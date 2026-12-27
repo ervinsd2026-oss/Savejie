@@ -112,8 +112,8 @@ async function sendQueuedNotificationPush(env){
  for(const device of devices.results||[]){
   const rows=await env.DB.prepare("SELECT n.id,n.type,n.post_id,u.display_name AS actor_name FROM notifications n JOIN users u ON u.id=n.actor_id WHERE n.recipient_id=? AND n.created_at>=? AND n.type<>'birthday_reminder' AND NOT EXISTS(SELECT 1 FROM push_delivery_log l WHERE l.notification_id=n.id AND l.subscription_id=?) ORDER BY n.created_at LIMIT 100").bind(device.user_id,device.created_at,device.id).all();
   for(const n of rows.results||[]){
-   const labels={message_received:"New message",friend_request:"Friend request",friend_accepted:"Friend request accepted",post_comment:"New comment",post_like:"New like",comment_reply:"New reply",group_invite:"Group invitation",group_join_request:"Group join request",birthday_gift:"Birthday gift"};
-   const body=(n.actor_name||"A Savējie user")+" sent you a notification.";
+   const labels={message_received:"💬 Jauna ziņa",friend_request:"👥 Drauga uzaicinājums",friend_accepted:"💜 Uzaicinājums pieņemts",post_comment:"💬 Jauns komentārs",post_like:"❤️ Patīk tavam ierakstam",comment_reply:"↩️ Jauna atbilde",group_invite:"👥 Ielūgums grupā",group_join_request:"👥 Grupas pieprasījums",birthday_gift:"🎁 Dzimšanas dienas dāvana"};
+   const actor=n.actor_name||"Kāds no Savējiem";const descriptions={message_received:"tev nosūtīja jaunu ziņu.",friend_request:"nosūtīja tev drauga uzaicinājumu.",friend_accepted:"pieņēma tavu drauga uzaicinājumu.",post_comment:"komentēja tavu ierakstu.",post_like:"atzīmēja tavu ierakstu ar Patīk.",comment_reply:"atbildēja uz tavu komentāru.",group_invite:"uzaicina tevi grupā.",group_join_request:"vēlas pievienoties tavai grupai.",birthday_gift:"nosūtīja tev virtuālu dāvanu."};const body=actor+" "+(descriptions[n.type]||"tev ir jauns paziņojums.");
    let url="/?push=notifications";
    if(n.type==="message_received")url="/?push=messages";
    else if(n.type==="friend_request"||n.type==="friend_accepted")url="/?push=friends";
