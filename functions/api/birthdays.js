@@ -80,7 +80,17 @@ const GIFTS=[
 {id:"birthday_card_4",name:"Krāšņs ziedu pušķis",price:250,art:"https://www.publicdomainpictures.net/pictures/710000/velka/best-wishes-flower-greeting.png",category:"cards"},
 {id:"birthday_card_5",name:"Krāsainie dārza ziedi",price:250,art:"https://www.publicdomainpictures.net/pictures/590000/velka/happy-birthday-colorful-flowers.jpg",category:"cards"},
 {id:"birthday_card_6",name:"Akvareļu sveiciens",price:250,art:"https://www.publicdomainpictures.net/pictures/680000/velka/happy-birthday-card-art-1743404414zKT.jpg",category:"cards"},
-{id:"birthday_card_7",name:"Pavasara ziedu vainags",price:250,art:"https://www.publicdomainpictures.net/pictures/710000/nahled/happy-birthday-greeting-1751796416ud4.png",category:"cards"}];
+{id:"birthday_card_7",name:"Pavasara ziedu vainags",price:250,art:"https://www.publicdomainpictures.net/pictures/710000/nahled/happy-birthday-greeting-1751796416ud4.png",category:"cards"}
+,{id:"birthday_card_8",name:"Dārza ziedu vainags",price:250,art:"https://www.publicdomainpictures.net/pictures/710000/velka/happy-birthday-flowers-1753285610Gyc.png",category:"cards"}
+,{id:"birthday_card_9",name:"Pavasara ziedu pušķis",price:250,art:"https://www.publicdomainpictures.net/pictures/680000/velka/happy-birthday-flowers-1742741314IPZ.png",category:"cards"}
+,{id:"birthday_card_10",name:"Krāsainais ziedu sveiciens",price:250,art:"https://www.publicdomainpictures.net/pictures/610000/velka/happy-birthday-1714766419oMl.jpg",category:"cards"}
+,{id:"birthday_card_11",name:"Pasteļbalonu svētku kartīte",price:250,art:"https://www.publicdomainpictures.net/pictures/660000/velka/happy-birthday-postcard-1735544427eBG.jpg",category:"cards"}
+,{id:"birthday_card_12",name:"Teksturēts krāsu sveiciens",price:250,art:"https://www.publicdomainpictures.net/pictures/660000/velka/happy-birthday-postcard-1735545604ihq.jpg",category:"cards"}
+,{id:"birthday_card_13",name:"Vintage ziedu un rožu kartīte",price:250,art:"https://www.publicdomainpictures.net/pictures/750000/velka/happy-birthday-geburtstagskarte-1767569909sFv.jpg",category:"cards"}
+,{id:"birthday_card_14",name:"Vintage svētku kūka",price:250,art:"https://www.publicdomainpictures.net/pictures/690000/velka/image-1747208417csu.jpg",category:"cards"}
+,{id:"birthday_card_15",name:"Anemonu ziedu apsveikums",price:250,art:"https://www.publicdomainpictures.net/pictures/420000/nahled/vintage-flower-birthday-card.jpg",category:"cards"}
+,{id:"birthday_card_16",name:"Ziedu kartīte ar pasteļzilu fonu",price:250,art:"https://www.publicdomainpictures.net/pictures/770000/velka/floral-birthday-card-17739516339Tn.jpg",category:"cards"}
+,{id:"birthday_card_17",name:"Tumši zaļš ziedu sveiciens",price:250,art:"https://www.publicdomainpictures.net/pictures/770000/velka/happy-birthday-geburtstag-grusse.jpg",category:"cards"}];
 async function prepare(db){
  try{await db.prepare("ALTER TABLE users ADD COLUMN birthday TEXT").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
  await db.prepare(`CREATE TABLE IF NOT EXISTS birthday_gifts(id TEXT PRIMARY KEY,sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,gift_id TEXT NOT NULL,visibility TEXT NOT NULL DEFAULT 'public' CHECK(visibility IN ('public','private')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`).run();
