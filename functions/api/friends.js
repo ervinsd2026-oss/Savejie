@@ -1,4 +1,5 @@
 import { currentUser } from "./_auth.js";
+import { sendPushToUser } from "./_push.js";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -82,6 +83,7 @@ export async function onRequest({ request, env }) {
         if (reverse) {
           await env.DB.prepare("UPDATE friend_requests SET status='accepted' WHERE id=? AND status='pending'").bind(reverse.id).run();
           await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type) VALUES (?,?,?,?)").bind(crypto.randomUUID(),recipientId,me.id,"friend_accepted").run();
+          await sendPushToUser(env,recipientId,{title:"Draudzība apstiprināta",body:(me.display_name||"Lietotājs")+" pieņēma tavu drauga uzaicinājumu.",url:"/?push=friends",tag:"savejie-friend-accepted"});
           return json({ ok: true, status: "accepted", message: "Jūs tagad esat draugi!" });
         }
 
@@ -94,6 +96,7 @@ export async function onRequest({ request, env }) {
           await env.DB.prepare("INSERT INTO friend_requests (id,sender_id,recipient_id,status) VALUES (?,?,?,'pending')").bind(crypto.randomUUID(),me.id,recipientId).run();
         }
         await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type) VALUES (?,?,?,?)").bind(crypto.randomUUID(),recipientId,me.id,"friend_request").run();
+        await sendPushToUser(env,recipientId,{title:"Jauns drauga uzaicinājums",body:(me.display_name||"Lietotājs")+" vēlas pievienoties tavam draugu lokam.",url:"/?push=friends",tag:"savejie-friend-request"});
         return json({ ok: true, status: "sent", message: "Drauga pieprasījums nosūtīts!" }, 201);
       }
 
@@ -103,7 +106,7 @@ export async function onRequest({ request, env }) {
         const nextStatus = action === "accept" ? "accepted" : action === "decline" ? "declined" : "cancelled";
         const result = await env.DB.prepare(`UPDATE friend_requests SET status=? WHERE id=? AND ${ownerColumn}=? AND status='pending'`).bind(nextStatus,requestId,me.id).run();
         if (!result.meta?.changes) return json({ error: "Pieprasījums vairs nav aktīvs vai tev nav tiesību to mainīt." }, 409);
-        if(action==="accept"){const sender=await env.DB.prepare("SELECT sender_id FROM friend_requests WHERE id=?").bind(requestId).first();if(sender?.sender_id)await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type) VALUES (?,?,?,?)").bind(crypto.randomUUID(),sender.sender_id,me.id,"friend_accepted").run();}
+        if(action==="accept"){const sender=await env.DB.prepare("SELECT sender_id FROM friend_requests WHERE id=?").bind(requestId).first();if(sender?.sender_id){await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type) VALUES (?,?,?,?)").bind(crypto.randomUUID(),sender.sender_id,me.id,"friend_accepted").run();await sendPushToUser(env,sender.sender_id,{title:"Draudzība apstiprināta",body:(me.display_name||"Lietotājs")+" pieņēma tavu drauga uzaicinājumu.",url:"/?push=friends",tag:"savejie-friend-accepted"});}}
         return json({ ok: true, status: nextStatus, message: action === "accept" ? "Draugs pievienots!" : action === "decline" ? "Pieprasījums noraidīts." : "Pieprasījums atcelts." });
       }
 
