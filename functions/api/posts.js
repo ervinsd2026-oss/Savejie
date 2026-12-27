@@ -43,7 +43,8 @@ async function classifyCommercialContent(env,body,media,moderationFiles){
  if(!Number.isFinite(probability))throw new Error("AI_RESPONSE_INVALID");
  return Math.max(0,Math.min(1,probability));
 }
-\nfunction json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
+
+function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 const images={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
 const videos={"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
 export async function onRequest({request,env}){
