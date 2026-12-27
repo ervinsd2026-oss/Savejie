@@ -1,16 +1,18 @@
 import { currentUser } from "./_auth.js";
-const VAPID_PUBLIC_KEY="BZnpNzPATDrK8djrVmfFeEFyFqoQEsms7UVOGeVUlq7sxz8cYfpCtITKIHyXF5g5XvGoZfWZ62ncctDOPh41doM";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 async function ensure(db){
  await db.prepare(`CREATE TABLE IF NOT EXISTS push_subscriptions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`).run();
  await db.prepare("CREATE INDEX IF NOT EXISTS push_subscriptions_user_idx ON push_subscriptions(user_id)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS push_vapid_keys(id TEXT PRIMARY KEY,public_key TEXT NOT NULL,private_jwk TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+ let keys=await db.prepare("SELECT public_key FROM push_vapid_keys WHERE id='primary'").first();
+ if(!keys){const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);const jwk=await crypto.subtle.exportKey("jwk",pair.privateKey);const publicKey="B"+jwk.x+jwk.y;const privateJwk=JSON.stringify({kty:jwk.kty,crv:jwk.crv,x:jwk.x,y:jwk.y,d:jwk.d});await db.prepare("INSERT OR IGNORE INTO push_vapid_keys(id,public_key,private_jwk) VALUES('primary',?,?)").bind(publicKey,privateJwk).run();keys=await db.prepare("SELECT public_key FROM push_vapid_keys WHERE id='primary'").first();}
+ return keys;
 }
 export async function onRequest({request,env}){
  const user=await currentUser(request,env);if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
- await ensure(env.DB);
- if(request.method==="GET")return json({publicKey:VAPID_PUBLIC_KEY,enabled:true});
+ const vapid=await ensure(env.DB);
+ if(request.method==="GET")return json({publicKey:vapid.public_key,enabled:true});
  if(request.method==="POST"){
-  if(!VAPID_PUBLIC_KEY)return json({error:"Telefona paziņojumi vēl nav konfigurēti."},503);
   const body=await request.json().catch(()=>({}));const sub=body.subscription||{};
   const endpoint=String(sub.endpoint||"");const p256dh=String(sub.keys?.p256dh||"");const auth=String(sub.keys?.auth||"");
   let host="";try{host=new URL(endpoint).hostname.toLowerCase()}catch{}const allowed=host==="fcm.googleapis.com"||host.endsWith(".push.services.mozilla.com")||host==="push.services.mozilla.com"||host.endsWith(".push.apple.com")||host.endsWith(".notify.windows.com");
