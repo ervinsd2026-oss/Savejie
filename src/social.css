@@ -1409,3 +1409,11 @@
 .sj-feed-media-expand{position:absolute;right:12px;top:12px;z-index:3;display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(202,157,105,.65);border-radius:50%;background:rgba(20,18,18,.9);color:#ffe0b4;cursor:pointer;box-shadow:0 3px 14px #0008}
 .sj-feed-media-expand:hover{background:#49331f}
 .sj-chat-image-viewer-panel>video{display:block;max-width:min(92vw,1100px);max-height:88vh;width:auto;height:auto;object-fit:contain;background:#090909}
+
+/* Dedicated MP3 attachment and subscriber audio download */
+.sj-message-composer button.sj-message-mp3{display:flex;align-items:center;justify-content:center;gap:4px;min-width:52px;padding:0 8px;border-color:#947044;background:linear-gradient(145deg,#463523,#30261f);color:#f4cd91;font-size:9px;font-weight:900;letter-spacing:.3px}
+.sj-message-composer button.sj-message-mp3 span{font-size:9px}
+.sj-chat-audio-wrap{display:grid;gap:7px;min-width:0;margin-top:6px}
+.sj-chat-audio-wrap .sj-chat-audio{margin:0;width:min(290px,100%)}
+.sj-chat-audio-download{display:inline-flex;align-items:center;justify-self:start;gap:6px;padding:6px 9px;border:1px solid #927044;border-radius:8px;background:#30261f;color:#f4cd91;text-decoration:none;font-size:10px;font-weight:800}
+.sj-chat-audio-download:hover{background:#493723;color:#ffe4b6}
