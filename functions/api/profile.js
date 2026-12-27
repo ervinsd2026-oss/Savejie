@@ -45,7 +45,7 @@ export async function onRequest({ request, env }) {
     if (!activePlan && requestedTheme !== "default") return json({ error: "Profila noformējuma tēmas pieejamas Premium abonentiem." }, 403);
     if (plusThemes.includes(requestedTheme) && sessionUser.subscription_plan !== "premium_plus") return json({ error: "Šī profila tēma pieejama tikai Premium Plus." }, 403);
     await env.DB.prepare("UPDATE users SET display_name=?, bio=?, avatar_url=?, interests=?, profile_theme=? WHERE id=?").bind(displayName, bio, avatarUrl || null, JSON.stringify(interests), requestedTheme, sessionUser.id).run();
-    const updated = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests,profile_theme FROM users WHERE id=?").bind(sessionUser.id).first();
+    const updated = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests,profile_theme,subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(sessionUser.id).first();
     try { updated.interests = JSON.parse(updated.interests || "[]"); } catch { updated.interests = []; }
     return json({ user: updated });
   }
