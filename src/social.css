@@ -974,3 +974,17 @@
 @media(hover:none){
   .sj-post:hover,.sj-story-card:hover{transform:none}
 }
+
+
+/* Moments: slightly larger story thumbnails on desktop and mobile */
+.sj-stories-row .sj-story-card{
+  flex-basis:116px;
+  height:158px;
+  border-radius:16px;
+}
+@media(max-width:700px){
+  .sj-stories-row .sj-story-card{
+    flex-basis:104px;
+    height:146px;
+  }
+}
