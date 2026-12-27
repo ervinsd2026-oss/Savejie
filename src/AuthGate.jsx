@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import './auth.css'
+import { useLanguage } from './LanguageContext.jsx'
 
 async function readApiResponse(response) {
   const raw = await response.text()
@@ -15,6 +16,7 @@ async function readApiResponse(response) {
 }
 
 export default function AuthGate({ children }) {
+  const { language, setLanguage, t } = useLanguage()
   const [user,setUser]=useState(null)
   const [mode,setMode]=useState('login')
   const [loading,setLoading]=useState(true)
@@ -45,7 +47,7 @@ export default function AuthGate({ children }) {
     finally{setBusy(false)}
   }
 
-  if(loading) return <div className="auth-loading"><span className="auth-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="savGoldAuth" x1="8" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop stopColor="#FFE6A0"/><stop offset=".48" stopColor="#F6B94F"/><stop offset="1" stopColor="#C87925"/></linearGradient></defs><g fill="url(#savGoldAuth)"><circle cx="32" cy="16.5" r="7.2"/><circle cx="13.8" cy="24" r="5.6"/><circle cx="50.2" cy="24" r="5.6"/></g><path d="M17.8 49.5c.7-10.1 5.8-16 14.2-16s13.5 5.9 14.2 16c.1 1.8-1.3 3.2-3.1 3.2H20.9c-1.8 0-3.2-1.4-3.1-3.2Z" fill="url(#savGoldAuth)"/><path d="M5.2 47.7c.5-7.3 4-11.2 9.2-11.2 2.6 0 4.8 1.1 6.4 3.1M58.8 47.7c-.5-7.3-4-11.2-9.2-11.2-2.6 0-4.8 1.1-6.4 3.1" fill="none" stroke="url(#savGoldAuth)" strokeWidth="4.4" strokeLinecap="round"/><path d="M7.5 54.5c.1-2.2.3-4.2.7-5.9M56.5 54.5c-.1-2.2-.3-4.2-.7-5.9" fill="none" stroke="#E8A842" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/></svg></span><p>Savējie ielādējas…</p></div>
+  if(loading) return <div className="auth-loading"><span className="auth-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="savGoldAuth" x1="8" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop stopColor="#FFE6A0"/><stop offset=".48" stopColor="#F6B94F"/><stop offset="1" stopColor="#C87925"/></linearGradient></defs><g fill="url(#savGoldAuth)"><circle cx="32" cy="16.5" r="7.2"/><circle cx="13.8" cy="24" r="5.6"/><circle cx="50.2" cy="24" r="5.6"/></g><path d="M17.8 49.5c.7-10.1 5.8-16 14.2-16s13.5 5.9 14.2 16c.1 1.8-1.3 3.2-3.1 3.2H20.9c-1.8 0-3.2-1.4-3.1-3.2Z" fill="url(#savGoldAuth)"/><path d="M5.2 47.7c.5-7.3 4-11.2 9.2-11.2 2.6 0 4.8 1.1 6.4 3.1M58.8 47.7c-.5-7.3-4-11.2-9.2-11.2-2.6 0-4.8 1.1-6.4 3.1" fill="none" stroke="url(#savGoldAuth)" strokeWidth="4.4" strokeLinecap="round"/><path d="M7.5 54.5c.1-2.2.3-4.2.7-5.9M56.5 54.5c-.1-2.2-.3-4.2-.7-5.9" fill="none" stroke="#E8A842" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/></svg></span><p>{t('Savējie ielādējas…')}</p></div>
   if(user) return React.cloneElement(children, { user })
 
   return <main className="auth-screen">
@@ -54,34 +56,34 @@ export default function AuthGate({ children }) {
       <section className="auth-welcome">
         <div className="auth-brand auth-brand-large"><span className="auth-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="savGoldAuth" x1="8" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop stopColor="#FFE6A0"/><stop offset=".48" stopColor="#F6B94F"/><stop offset="1" stopColor="#C87925"/></linearGradient></defs><g fill="url(#savGoldAuth)"><circle cx="32" cy="16.5" r="7.2"/><circle cx="13.8" cy="24" r="5.6"/><circle cx="50.2" cy="24" r="5.6"/></g><path d="M17.8 49.5c.7-10.1 5.8-16 14.2-16s13.5 5.9 14.2 16c.1 1.8-1.3 3.2-3.1 3.2H20.9c-1.8 0-3.2-1.4-3.1-3.2Z" fill="url(#savGoldAuth)"/><path d="M5.2 47.7c.5-7.3 4-11.2 9.2-11.2 2.6 0 4.8 1.1 6.4 3.1M58.8 47.7c-.5-7.3-4-11.2-9.2-11.2-2.6 0-4.8 1.1-6.4 3.1" fill="none" stroke="url(#savGoldAuth)" strokeWidth="4.4" strokeLinecap="round"/><path d="M7.5 54.5c.1-2.2.3-4.2.7-5.9M56.5 54.5c-.1-2.2-.3-4.2-.7-5.9" fill="none" stroke="#E8A842" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/></svg></span><span>Savējie</span></div>
         <div className="auth-welcome-copy">
-          <span className="auth-eyebrow">TAVA PRIVĀTĀ KOPIENA</span>
-          <h1>Tavi cilvēki.<br/><em>Tavi mirkļi.</em></h1>
-          <p>Vieta, kur satikt savējos, dalīties ikdienā un saglabāt mirkļus, kas patiešām ir svarīgi.</p>
+          <span className="auth-eyebrow">{t('TAVA PRIVĀTĀ KOPIENA')}</span>
+          <h1>{t('Tavi cilvēki.')}<br/><em>{t('Tavi mirkļi.')}</em></h1>
+          <p>{t('Vieta, kur satikt savējos, dalīties ikdienā un saglabāt mirkļus, kas patiešām ir svarīgi.')}</p>
         </div>
         <div className="auth-collage" aria-label="Savējo kopā būšanas mirkļu fotogrāfiju kolāža">
-          <div className="auth-photo auth-photo-main"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1000&auto=format&fit=crop" alt="Draugi kopā brīvā dabā"/><span>kopā ir labāk <b>✦</b></span></div>
+          <div className="auth-photo auth-photo-main"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1000&auto=format&fit=crop" alt="Draugi kopā brīvā dabā"/><span>{t('kopā ir labāk')} <b>✦</b></span></div>
           <div className="auth-photo auth-photo-top"><img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=700&auto=format&fit=crop" alt="Draugi pie viena galda"/></div>
           <div className="auth-photo auth-photo-side"><img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=700&auto=format&fit=crop" alt="Draugi kopā smejas"/></div>
           <div className="auth-photo auth-photo-bottom"><img src="https://images.unsplash.com/photo-1539635278303-d4002c07eae3?auto=format&fit=crop&w=1200&q=85" alt="Kopīgs ceļojuma mirklis"/></div>
           <div className="auth-photo auth-photo-small"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=500&auto=format&fit=crop" alt=""/></div>
-          <div className="auth-collage-note"><span>✦</span> Īsti cilvēki. Īsti mirkļi.</div>
+          <div className="auth-collage-note"><span>✦</span> {t('Īsti cilvēki. Īsti mirkļi.')}</div>
         </div>
-        <div className="auth-welcome-foot">SAVI CILVĒKI. TAVA VIETA. <span>© 2026 SAVĒJIE</span></div>
+        <div className="auth-welcome-foot">{t('SAVI CILVĒKI. TAVA VIETA.')} <span>© 2026 SAVĒJIE</span></div>
       </section>
       <section className="auth-form-side">
         <div className="auth-card">
           <div className="auth-form-heading">
-            <span className="auth-eyebrow">{mode==='register'?'PIEVIENOJIES SAVĒJIEM':'PRIEKS TEVI REDZĒT'}</span>
-            <h2>{mode==='register'?'Izveido savu kontu.':'Esi atkal savējo lokā.'}</h2>
-            <p className="auth-subtitle">{mode==='register'?'Izveido kontu un esi tuvāk saviem cilvēkiem.':'Pieslēdzies, lai satiktu savus cilvēkus.'}</p>
+            <span className="auth-eyebrow">{t(mode==='register'?'PIEVIENOJIES SAVĒJIEM':'PRIEKS TEVI REDZĒT')}</span>
+            <h2>{t(mode==='register'?'Izveido savu kontu.':'Esi atkal savējo lokā.')}</h2>
+            <p className="auth-subtitle">{t(mode==='register'?'Izveido kontu un esi tuvāk saviem cilvēkiem.':'Pieslēdzies, lai satiktu savus cilvēkus.')}</p>
           </div>
           <form onSubmit={submit}>
             {mode==='register'&&<>
-              <label>Vārds un uzvārds<input value={form.displayName} onChange={e=>change('displayName',e.target.value)} placeholder="Tavs vārds" autoComplete="name" required minLength={2} maxLength={48}/></label>
-              <label>Lietotājvārds<input value={form.username} onChange={e=>change('username',e.target.value)} placeholder="piem. janis_123" autoComplete="username" required minLength={3} maxLength={24} pattern="[A-Za-z0-9_.]+"/></label>
+              <label>{t('Vārds un uzvārds')}<input value={form.displayName} onChange={e=>change('displayName',e.target.value)} placeholder={t('Tavs vārds')} autoComplete="name" required minLength={2} maxLength={48}/></label>
+              <label>{t('Lietotājvārds')}<input value={form.username} onChange={e=>change('username',e.target.value)} placeholder="piem. janis_123" autoComplete="username" required minLength={3} maxLength={24} pattern="[A-Za-z0-9_.]+"/></label>
             </>}
-            <label>E-pasts<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
-            <label>Parole
+            <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
+            <label>{t('Parole')}
               <span className="auth-password-wrap">
                 <input type={showPassword?'text':'password'} value={form.password} onChange={e=>change('password',e.target.value)} placeholder="Vismaz 10 rakstzīmes" autoComplete={mode==='register'?'new-password':'current-password'} required minLength={10} maxLength={128}/>
                 <button className="auth-password-toggle" type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Paslēpt paroli':'Parādīt paroli'} aria-pressed={showPassword} title={showPassword?'Paslēpt paroli':'Parādīt paroli'}>
@@ -92,10 +94,15 @@ export default function AuthGate({ children }) {
               </span>
             </label>
             {error&&<div className="auth-error" role="alert">{error}</div>}
-            <button className="auth-submit" disabled={busy}>{busy?'Lūdzu, uzgaidi…':mode==='register'?'Izveidot kontu':'Pieslēgties'}</button>
+            <button className="auth-submit" disabled={busy}>{busy?t('Lūdzu, uzgaidi…'):t(mode==='register'?'Izveidot kontu':'Pieslēgties')}</button>
           </form>
-          <div className="auth-switch">{mode==='register'?'Jau esi reģistrējies?':'Vēl nav konta?'} <button onClick={()=>{setMode(mode==='register'?'login':'register');setError('')}}>{mode==='register'?'Pieslēgties':'Izveidot kontu'}</button></div>
-          <div className="auth-foot">Tavi cilvēki. Tavi mirkļi.</div>
+          <div className="auth-switch">{t(mode==='register'?'Jau esi reģistrējies?':'Vēl nav konta?')} <button onClick={()=>{setMode(mode==='register'?'login':'register');setError('')}}>{t(mode==='register'?'Pieslēgties':'Izveidot kontu')}</button></div>
+          <div className="auth-foot">{t('Tavi cilvēki. Tavi mirkļi.')}</div>
+          <div className="auth-language" aria-label="Language selection">
+            <button type="button" className={language==='lv'?'active':''} onClick={()=>setLanguage('lv')}>Latviešu</button>
+            <button type="button" className={language==='ru'?'active':''} onClick={()=>setLanguage('ru')}>Русский</button>
+            <button type="button" className={language==='en'?'active':''} onClick={()=>setLanguage('en')}>English</button>
+          </div>
         </div>
       </section>
     </div>
