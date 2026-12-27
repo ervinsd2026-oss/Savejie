@@ -62,8 +62,10 @@ CREATE TABLE IF NOT EXISTS messages (
   sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   body TEXT NOT NULL,
   media_key TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  expires_at TEXT
 );
+CREATE INDEX IF NOT EXISTS messages_expiry_idx ON messages(expires_at);
 CREATE INDEX IF NOT EXISTS messages_conversation_idx ON messages(conversation_id,created_at);
 CREATE TABLE IF NOT EXISTS call_signals (
   id TEXT PRIMARY KEY,
@@ -137,3 +139,30 @@ CREATE TABLE IF NOT EXISTS post_views (
   PRIMARY KEY(post_id,user_id)
 );
 CREATE INDEX IF NOT EXISTS post_views_post_idx ON post_views(post_id,viewed_at DESC);
+
+
+CREATE TABLE IF NOT EXISTS ads (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  plan_id TEXT NOT NULL,
+  plan_name TEXT NOT NULL,
+  duration_days INTEGER NOT NULL CHECK(duration_days IN (7,15,30)),
+  price_cents INTEGER NOT NULL,
+  business TEXT NOT NULL,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  description TEXT NOT NULL,
+  website TEXT NOT NULL DEFAULT '',
+  contact TEXT NOT NULL DEFAULT '',
+  cta TEXT NOT NULL DEFAULT 'Uzzināt vairāk',
+  media_key TEXT NOT NULL,
+  media_type TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending_payment' CHECK(status IN ('pending_payment','active','expired','cancelled')),
+  payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(payment_status IN ('unpaid','paid','refunded')),
+  payment_reference TEXT,
+  paid_at TEXT,
+  expires_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS ads_status_expiry_idx ON ads(status,expires_at);
+CREATE INDEX IF NOT EXISTS ads_user_created_idx ON ads(user_id,created_at DESC);
