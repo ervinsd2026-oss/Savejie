@@ -12,6 +12,7 @@ export async function onRequest({request,env}){
  ]);
  try{await env.DB.prepare("ALTER TABLE notifications ADD COLUMN group_invite_id TEXT").run()}catch{}
  try{await env.DB.prepare("ALTER TABLE notifications ADD COLUMN group_join_request_id TEXT").run()}catch{}
+ try{await env.DB.prepare("ALTER TABLE notifications ADD COLUMN conversation_id TEXT").run()}catch{}
  if(request.method==="GET"){
   // Create one birthday reminder per accepted friend and local calendar day (Riga).
   const localDay=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Riga",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
