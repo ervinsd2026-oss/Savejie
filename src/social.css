@@ -2699,4 +2699,4 @@
 
 /* Push opt-in is a phone-only control; desktop browsers keep the normal notification center. */
 .sj-birthday-push-row{display:none!important}
-@media(max-width:767px){.sj-birthday-push-row{display:flex!important}}
+@media(max-width:767px) and (hover:none) and (pointer:coarse){.sj-birthday-push-row{display:flex!important}}
