@@ -9,7 +9,7 @@ export async function getStorageUsage(userId, env) {
   let total = 0;
   for (const prefix of [`posts/${userId}/`,`stories/${userId}/`,`marketplace/${userId}/`,`profile-avatars/${userId}.`,`profile-banners/${userId}`]) {
     let cursor;
-    for (let page=0; page<20; page++) {
+    while (true) {
       const result = await env.MEDIA.list({ prefix, limit: 1000, cursor });
       for (const object of result.objects || []) total += Number(object.size || 0);
       if (!result.truncated || !result.cursor) break;
