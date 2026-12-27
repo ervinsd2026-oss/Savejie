@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Home, UserRound, Users, UsersRound, MessageCircle, Bell, Search, Plus, Heart, Compass, MessageSquare, Send, Image, Music, Mic, Square, Settings, LogOut, X, Camera, Pencil, Menu, Video, Phone, ChevronLeft, ChevronRight, Share2, Clock, Smile, MoreHorizontal, Download, Eye, Maximize2, Trash2, Sparkles, Check, ShoppingBag, Gamepad2, Crown, Megaphone, ShieldCheck, RefreshCw, Clock3, AlertTriangle } from 'lucide-react'
+import { Home, UserRound, Users, UsersRound, MessageCircle, Bell, Search, Plus, Heart, Compass, MessageSquare, Send, Image, Music, Mic, Square, Settings, LogOut, X, Camera, Pencil, Menu, Video, Phone, ChevronLeft, ChevronRight, Share2, Clock, Smile, MoreHorizontal, Download, Eye, Maximize2, Trash2, Sparkles, Check, ShoppingBag, Gamepad2, Crown, Megaphone, ShieldCheck, RefreshCw, Clock3, AlertTriangle, Paperclip } from 'lucide-react'
 import CallSystem from './CallSystem.jsx'
 import Marketplace from './Marketplace.jsx'
 import Ads from './Ads.jsx'
@@ -781,7 +781,7 @@ export default function SocialApp({ user: initialUser }) {
      <h3>{['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()]}</h3>
      <p>Uzraksti savu atbildi un, ja vēlies, pievieno foto vai video. Tā uzreiz nonāks kopējā plūsmā.</p>
      <form className="sj-quick-post-form" onSubmit={submitDailyAnswer}>
-      <textarea value={dailyAnswer} onChange={e=>setDailyAnswer(e.target.value)} maxLength={2000} rows={3} placeholder="Tava atbilde…" />
+      <textarea value={dailyAnswer} onChange={e=>setDailyAnswer(e.target.value)} maxLength={1800} rows={3} placeholder="Tava atbilde…" />
       <input ref={dailyInput} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onChange={e=>e.target.files?.[0]&&chooseSpecialFile(e.target.files[0],setDailyFile,setDailyPreview)}/>
       {dailyPreview&&<div className="sj-quick-file-preview">{dailyFile?.type?.startsWith('video/')?<video src={dailyPreview} controls/>:<img src={dailyPreview} alt="Pievienotais foto"/>}<button type="button" onClick={()=>clearSpecialFile(setDailyFile,setDailyPreview,dailyInput)}>Noņemt</button></div>}
       <div className="sj-quick-post-actions"><button type="button" className="sj-quick-attach" onClick={()=>dailyInput.current?.click()}><Paperclip size={15}/>{dailyFile?'Mainīt failu':'Pievienot foto/video'}</button><button type="submit" disabled={busy||(!dailyAnswer.trim()&&!dailyFile)}><Send size={15}/>{busy?'Sūta…':'Sūtīt'}</button></div>
@@ -794,7 +794,7 @@ export default function SocialApp({ user: initialUser }) {
      <p>Uzraksti sveicienu, pievieno foto vai video un publicē to kopējā plūsmā vai nosūti tikai konkrētam draugam.</p>
      <div className="sj-right-inspiration-mark">✦ <span>Īsti cilvēki. Īsti mirkļi.</span></div>
      <form className="sj-quick-post-form" onSubmit={submitGreeting}>
-      <textarea value={greetingDraft} onChange={e=>setGreetingDraft(e.target.value)} maxLength={2000} rows={3} placeholder="Uzraksti savu sveicienu…"/>
+      <textarea value={greetingDraft} onChange={e=>setGreetingDraft(e.target.value)} maxLength={1800} rows={3} placeholder="Uzraksti savu sveicienu…"/>
       <label className="sj-quick-audience">Redzamība<select value={greetingAudience} onChange={e=>setGreetingAudience(e.target.value)}><option value="public">Kopējā ziņu plūsma</option><option value="friend">Tikai izvēlētajam draugam</option></select></label>
       {greetingAudience==='friend'&&<select className="sj-quick-friend" value={greetingFriend} onFocus={()=>{if(!friendLists.friends.length)loadFriends()}} onChange={e=>setGreetingFriend(e.target.value)}><option value="">Izvēlies draugu…</option>{friendLists.friends.map(friend=><option key={friend.id} value={friend.id}>{friend.display_name||friend.username}</option>)}</select>}
       <input ref={greetingInput} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onChange={e=>e.target.files?.[0]&&chooseSpecialFile(e.target.files[0],setGreetingFile,setGreetingPreview)}/>
