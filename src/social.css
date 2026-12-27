@@ -2424,3 +2424,52 @@
   line-height:1;
 }
 .sj-emoji-grid button{transform:translateY(-1px)}
+
+
+/* Reaction picker: optically center category icons and improve sticker contrast. */
+.sj-reaction-library-tabs button{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box;
+  padding:0!important;
+  line-height:1!important;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  font-size:19px;
+}
+.sj-reaction-tab-icon{
+  display:block;
+  line-height:1;
+  transform:translateY(-3px);
+  pointer-events:none;
+}
+.sj-reaction-library-tabs button.active{
+  background:linear-gradient(145deg,#344d62,#1d2c3b)!important;
+  border-color:#d6ad70!important;
+  box-shadow:inset 0 1px 5px #ffffff18,0 0 0 2px #d6ad7022!important;
+}
+.sj-reaction-library-tabs button:not(.active){
+  background:linear-gradient(145deg,#293b4b,#1a2632)!important;
+  border-color:#526b7e!important;
+}
+.sj-reaction-library-grid button{
+  background:
+    radial-gradient(circle at 50% 34%,rgba(113,169,194,.28),transparent 66%),
+    linear-gradient(145deg,#344b5c 0%,#263747 52%,#1b2936 100%)!important;
+  border:1px solid #6b8799!important;
+  box-shadow:inset 0 1px 7px #ffffff18,0 4px 10px #0006!important;
+}
+.sj-reaction-library-grid button:hover{
+  background:
+    radial-gradient(circle at 50% 34%,rgba(157,211,231,.42),transparent 68%),
+    linear-gradient(145deg,#405d70,#263d50)!important;
+  border-color:#b3d5e5!important;
+  filter:brightness(1.08);
+}
+.sj-reaction-library-grid button .sj-reaction-art{
+  filter:drop-shadow(0 5px 7px #000b) drop-shadow(0 0 5px #d7efff44)!important;
+}
+.sj-reaction-library-grid button.selected{
+  border-color:#f0c77d!important;
+  background:radial-gradient(circle at 50% 34%,#6b5941,#344454 72%)!important;
+}
