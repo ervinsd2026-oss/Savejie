@@ -29,7 +29,7 @@ export async function onRequest({request,env}){
    if(!review||review.moderation_status!=="pending_review")return json({error:"Šis ieraksts jau ir pārbaudīts vai vairs nav pieejams."},404);
    const status=decision==="approve"?"approved":"rejected";
    await env.DB.batch([
-    env.DB.prepare("UPDATE posts SET moderation_status=?,expires_at=CASE WHEN post_type IN ('daily_answer','greeting') AND ?='approved' THEN strftime('%Y-%m-%dT%H:%M:%fZ','now','+24 hours') ELSE expires_at END WHERE id=? AND moderation_status='pending_review'").bind(status,status,id),
+    env.DB.prepare("UPDATE posts SET moderation_status=?,expires_at=CASE WHEN ?='approved' THEN strftime('%Y-%m-%dT%H:%M:%fZ','now','+24 hours') ELSE expires_at END WHERE id=? AND moderation_status='pending_review'").bind(status,status,id),
     env.DB.prepare("UPDATE post_moderation_reviews SET status=?,decision=?,reviewed_by=?,reviewed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE post_id=? AND status='pending'").bind(decision==="approve"?"approved":"rejected",decision,user.id,id)
    ]);
    if(decision==="reject"&&review.media_key&&env.MEDIA){
