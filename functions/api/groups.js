@@ -4,9 +4,12 @@ async function ensureGroupTables(db){
  await db.batch([
   db.prepare(`CREATE TABLE IF NOT EXISTS group_details(group_id TEXT PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,description TEXT NOT NULL DEFAULT '',cover_key TEXT,updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`),
   db.prepare(`CREATE TABLE IF NOT EXISTS group_invites(id TEXT PRIMARY KEY,group_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,inviter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,invitee_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','declined')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),responded_at TEXT,UNIQUE(group_id,invitee_id))`),
-  db.prepare("CREATE INDEX IF NOT EXISTS group_invites_user_idx ON group_invites(invitee_id,status,created_at DESC)")
+  db.prepare("CREATE INDEX IF NOT EXISTS group_invites_user_idx ON group_invites(invitee_id,status,created_at DESC)"),
+  db.prepare(`CREATE TABLE IF NOT EXISTS group_join_requests(id TEXT PRIMARY KEY,group_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','declined')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),responded_at TEXT,UNIQUE(group_id,user_id))`),
+  db.prepare("CREATE INDEX IF NOT EXISTS group_join_requests_group_idx ON group_join_requests(group_id,status,created_at DESC)")
  ]);
  try{await db.prepare("ALTER TABLE notifications ADD COLUMN group_invite_id TEXT").run()}catch{}
+ try{await db.prepare("ALTER TABLE notifications ADD COLUMN group_join_request_id TEXT").run()}catch{}
 }
 async function isFriend(db,a,b){return !!(await db.prepare("SELECT 1 FROM friend_requests WHERE status='accepted' AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) LIMIT 1").bind(a,b,b,a).first())}
 async function isMember(db,g,u){return !!(await db.prepare("SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(g,u).first())}
@@ -22,7 +25,14 @@ export async function onRequest({request,env}){
     (SELECT m.created_at FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_at
     FROM conversation_members mine JOIN conversations c ON c.id=mine.conversation_id LEFT JOIN group_details gd ON gd.group_id=c.id
     WHERE mine.user_id=? AND c.is_group=1 ORDER BY COALESCE(last_at,c.created_at) DESC LIMIT 100`).bind(me.id).all();
-   return json({groups:rows.results||[]});
+   const discoverable=await env.DB.prepare(`SELECT c.id,c.title,c.created_by,c.created_at,gd.description,CASE WHEN gd.cover_key IS NOT NULL THEN '/api/group-media/'||c.id ELSE NULL END AS cover_url,u.display_name AS owner_name,
+    (SELECT COUNT(*) FROM conversation_members cm WHERE cm.conversation_id=c.id) AS member_count,
+    gjr.status AS my_request_status
+    FROM conversations c LEFT JOIN group_details gd ON gd.group_id=c.id JOIN users u ON u.id=c.created_by
+    LEFT JOIN group_join_requests gjr ON gjr.group_id=c.id AND gjr.user_id=?
+    WHERE c.is_group=1 AND c.created_by<>? AND NOT EXISTS(SELECT 1 FROM conversation_members cm WHERE cm.conversation_id=c.id AND cm.user_id=?)
+    ORDER BY c.created_at DESC LIMIT 100`).bind(me.id,me.id,me.id).all();
+   return json({groups:rows.results||[],discoverableGroups:discoverable.results||[]});
   }
   if(request.method!=="POST")return json({error:"Nepareiza pieprasījuma metode."},405);
   const type=request.headers.get("content-type")||"";
@@ -62,6 +72,32 @@ export async function onRequest({request,env}){
     await env.DB.batch(stmts);
    }catch(e){if(coverKey)await env.MEDIA.delete(coverKey).catch(()=>{});throw e}
    return json({ok:true,groupId:id,invitedCount:inviteCount},201);
+  }
+  if(action==="request_join"){
+   const groupId=String(body.groupId||"");
+   const target=await env.DB.prepare("SELECT id,created_by FROM conversations WHERE id=? AND is_group=1").bind(groupId).first();
+   if(!target||target.created_by===me.id)return json({error:"Grupa nav pieejama pievienošanās pieprasījumam."},404);
+   if(await isMember(env.DB,groupId,me.id))return json({error:"Tu jau esi šīs grupas dalībnieks."},409);
+   const prior=await env.DB.prepare("SELECT id,status FROM group_join_requests WHERE group_id=? AND user_id=?").bind(groupId,me.id).first();
+   if(prior?.status==="pending")return json({ok:true,pending:true});
+   const requestId=prior?.id||crypto.randomUUID();
+   await env.DB.batch([
+    env.DB.prepare(`INSERT INTO group_join_requests(id,group_id,user_id,status,created_at,responded_at) VALUES(?,?,?,'pending',strftime('%Y-%m-%dT%H:%M:%fZ','now'),NULL) ON CONFLICT(group_id,user_id) DO UPDATE SET id=excluded.id,status='pending',created_at=excluded.created_at,responded_at=NULL`).bind(requestId,groupId,me.id),
+    env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,group_join_request_id) VALUES(?,?,?,'group_join_request',?)").bind(crypto.randomUUID(),target.created_by,me.id,requestId)
+   ]);
+   return json({ok:true,pending:true},201);
+  }
+  if(action==="respond_join_request"){
+   const requestId=String(body.requestId||""),decision=String(body.decision||"");
+   if(!requestId||!["accept","decline"].includes(decision))return json({error:"Izvēlies, vai apstiprināt vai noraidīt pieprasījumu."},400);
+   const join=await env.DB.prepare("SELECT gjr.id,gjr.group_id,gjr.user_id,gjr.status,c.created_by FROM group_join_requests gjr JOIN conversations c ON c.id=gjr.group_id WHERE gjr.id=? AND c.is_group=1").bind(requestId).first();
+   if(!join||join.created_by!==me.id)return json({error:"Šo pieprasījumu vari pārvaldīt tikai grupas īpašnieks."},403);
+   if(join.status!=="pending")return json({error:"Šis pievienošanās pieprasījums vairs nav aktīvs."},409);
+   const statements=[env.DB.prepare("UPDATE group_join_requests SET status=?,responded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(decision==="accept"?"accepted":"declined",requestId)];
+   if(decision==="accept")statements.push(env.DB.prepare("INSERT OR IGNORE INTO conversation_members(conversation_id,user_id) VALUES(?,?)").bind(join.group_id,join.user_id));
+   statements.push(env.DB.prepare("UPDATE notifications SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE type='group_join_request' AND group_join_request_id=?").bind(requestId));
+   await env.DB.batch(statements);
+   return json({ok:true,status:decision==="accept"?"accepted":"declined",groupId:join.group_id});
   }
   if(action==="respond_invite"){
    const inviteId=String(body.inviteId||""),decision=String(body.decision||"");
@@ -104,10 +140,11 @@ export async function onRequest({request,env}){
    const inviteRows=await env.DB.prepare("SELECT id FROM group_invites WHERE group_id=?").bind(groupId).all();
    const inviteIds=(inviteRows.results||[]).map(x=>x.id);
    const statements=[
-    env.DB.prepare("DELETE FROM notifications WHERE type='group_invite' AND group_invite_id IN (SELECT id FROM group_invites WHERE group_id=?)").bind(groupId),
+    env.DB.prepare("DELETE FROM notifications WHERE (type='group_invite' AND group_invite_id IN (SELECT id FROM group_invites WHERE group_id=?)) OR (type='group_join_request' AND group_join_request_id IN (SELECT id FROM group_join_requests WHERE group_id=?))").bind(groupId,groupId),
     env.DB.prepare("DELETE FROM messages WHERE conversation_id=?").bind(groupId),
     env.DB.prepare("DELETE FROM conversation_members WHERE conversation_id=?").bind(groupId),
     env.DB.prepare("DELETE FROM group_invites WHERE group_id=?").bind(groupId),
+    env.DB.prepare("DELETE FROM group_join_requests WHERE group_id=?").bind(groupId),
     env.DB.prepare("DELETE FROM group_details WHERE group_id=?").bind(groupId),
     env.DB.prepare("DELETE FROM conversations WHERE id=? AND is_group=1 AND created_by=?").bind(groupId,me.id)
    ];
