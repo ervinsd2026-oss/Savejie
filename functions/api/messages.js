@@ -1,10 +1,13 @@
 import { currentUser } from "./_auth.js";
+import { ensureMessageExpiry, purgeExpiredMessages } from "./_retention.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 async function blocked(db,a,b){return !!(await db.prepare("SELECT 1 FROM message_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(a,b,b,a).first())}
 export async function onRequest({request,env}){
  if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
  const me=await currentUser(request,env);if(!me)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  try{
+  await ensureMessageExpiry(env.DB);
+  await purgeExpiredMessages(env);
   if(request.method==="GET"){
    const url=new URL(request.url),q=(url.searchParams.get("q")||"").trim().slice(0,60);
    if(q){
