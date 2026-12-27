@@ -64,19 +64,37 @@ export default function CallSystem({user,selectedConversation,conversationDetail
   localStreamRef.current=stream;
   return stream;
  };
+ const createCallId=()=>{
+  if(globalThis.crypto?.randomUUID)return globalThis.crypto.randomUUID();
+  if(!globalThis.crypto?.getRandomValues)throw new Error('Šajā pārlūkā nav pieejama droša zvana inicializācija. Atjaunini Chrome un mēģini vēlreiz.');
+  const bytes=new Uint8Array(16);globalThis.crypto.getRandomValues(bytes);
+  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+ };
  const startCall=useCallback(async(mode,conversationId,other)=>{
   if(callRef.current||!conversationId||!other?.id)return;
-  const target={callId:crypto.randomUUID(),conversationId,other,mode,direction:'outgoing',status:'calling',startedAt:Date.now()};
-  setCallError('');setCurrent(target);
+  let target=null;
+  setCallError('');
   try{
+   target={callId:createCallId(),conversationId,other,mode,direction:'outgoing',status:'calling',startedAt:Date.now()};
+   setCurrent(target);
    const stream=await getMedia(mode);
-   if(!mountedRef.current)return;
+   if(!mountedRef.current){stream.getTracks().forEach(track=>track.stop());return}
    const pc=makePeer(target);
    stream.getTracks().forEach(track=>pc.addTrack(track,stream));
    const offer=await pc.createOffer();
    await pc.setLocalDescription(offer);
    await send(target,'offer',{sdp:pc.localDescription,mode},mode);
-  }catch(error){setCallError(error.message||'Neizdevās sākt zvanu.');stopMedia();setCurrent(null)}
+  }catch(error){
+   const message=error?.name==='NotAllowedError'?'Atļauj Savējie piekļuvi kamerai un mikrofonam Chrome iestatījumos.':
+    error?.name==='NotFoundError'?'Šajā ierīcē netika atrasta kamera vai mikrofons.':
+    error?.name==='NotReadableError'?'Kamera vai mikrofons jau tiek izmantots citā lietotnē.':
+    error?.name==='OverconstrainedError'?'Xiaomi kamera neatbalstīja izvēlētos video iestatījumus. Mēģini vēlreiz.':
+    error?.message||'Neizdevās sākt zvanu.';
+   setCallError(message);stopMedia();
+   if(target)setCurrent({...target,status:'failed'});
+  }
  },[]);
  const acceptCall=async()=>{
   const item=incoming;if(!item||callRef.current)return;
