@@ -12,8 +12,9 @@ export async function onRequest({request,env,params}){
  }
  const object=await env.MEDIA.get(key);if(!object)return new Response("Not found",{status:404});
  const headers=new Headers();object.writeHttpMetadata(headers);
- if(/\\.(mp4|webm)$/i.test(key)&&!String(headers.get("content-type")||"").startsWith("video/"))headers.set("content-type",key.toLowerCase().endsWith(".mp4")?"video/mp4":"video/webm");
- else if(/\\.(ogg|m4a|mp3|wav|aac|flac|3gp|3g2)$/i.test(key)&&!String(headers.get("content-type")||"").startsWith("audio/"))headers.set("content-type",key.toLowerCase().endsWith(".ogg")?"audio/ogg":key.toLowerCase().endsWith(".m4a")?"audio/mp4":key.toLowerCase().endsWith(".mp3")?"audio/mpeg":key.toLowerCase().endsWith(".wav")?"audio/wav":"audio/webm");
+ if(/\/voice-[^/]+\.(webm|mp4)$/i.test(key)&&!String(headers.get("content-type")||"").startsWith("audio/"))headers.set("content-type",key.toLowerCase().endsWith(".mp4")?"audio/mp4":"audio/webm");
+ else if(/\.(mp4|webm)$/i.test(key)&&!String(headers.get("content-type")||"").startsWith("video/")&&!String(headers.get("content-type")||"").startsWith("audio/"))headers.set("content-type",key.toLowerCase().endsWith(".mp4")?"video/mp4":"video/webm");
+ else if(/\.(ogg|m4a|mp3|wav|aac|flac|3gp|3g2)$/i.test(key)&&!String(headers.get("content-type")||"").startsWith("audio/"))headers.set("content-type",key.toLowerCase().endsWith(".ogg")?"audio/ogg":key.toLowerCase().endsWith(".m4a")?"audio/mp4":key.toLowerCase().endsWith(".mp3")?"audio/mpeg":key.toLowerCase().endsWith(".wav")?"audio/wav":"audio/webm");
  if(download){
   const ext=(key.match(/\\.([a-z0-9]+)$/i)||[])[1]||"mp3";
   headers.set("content-disposition",`attachment; filename="savejie-audio.${ext}"`);
