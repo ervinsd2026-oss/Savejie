@@ -13,7 +13,7 @@ function bytesToBase64(buffer){
  return btoa(binary);
 }
 async function classifyCommercialContent(env,body,media,moderationFiles){
- if(!env.AI)throw new Error("AI_BINDING_MISSING");
+ if(!env.AI)return 0;
  let images=[];
  if(moderationFiles.length){
   images=await Promise.all(moderationFiles.slice(0,3).map(async file=>{
