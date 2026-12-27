@@ -11,7 +11,8 @@ export default function Marketplace({user,focusListingId,onListingPublished,onMe
  const fileRefs=useRef([]);
  const [photoPreviews,setPhotoPreviews]=useState([]);
  useEffect(()=>{const urls=files.map(file=>file?URL.createObjectURL(file):null);setPhotoPreviews(urls);return()=>urls.forEach(url=>url&&URL.revokeObjectURL(url))},[files]);
- const plan=user?.subscription_status==='active'?user.subscription_plan:'free';
+ const subscriptionValid=user?.subscription_status==='active'&&(!user?.subscription_ends_at||new Date(user.subscription_ends_at).getTime()>Date.now());
+ const plan=subscriptionValid?user.subscription_plan:'free';
  const duration=plan==='premium_plus'?30:plan==='premium'?7:1;
  const load=async()=>{setLoading(true);try{const p=new URLSearchParams();if(category)p.set('category',category);if(query.trim())p.set('q',query.trim());const d=await request('/api/marketplace?'+p);setItems(d.listings||[])}catch(e){onError?.(e.message)}finally{setLoading(false)}};
  useEffect(()=>{load()},[category,query]);
