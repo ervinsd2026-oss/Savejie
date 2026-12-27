@@ -703,7 +703,7 @@ export default function SocialApp({ user: initialUser }) {
      <h3>Neliels žests var iepriecināt.</h3>
      <p>Nosūti draugam personīgu sveicienu, padalies ar skaistu mirkli vai uzaicini savējos uz kopīgu sarunu.</p>
      <div className="sj-right-inspiration-mark">✦ <span>Īsti cilvēki. Īsti mirkļi.</span></div>
-     <button type="button" className="sj-right-action" onClick={()=>setActive('birthdays')}>Apskatīt dzimšanas dienas <ChevronRight size={15}/></button>
+     <button type="button" className="sj-right-action" onClick={()=>{setDraft(v=>(v.trim()?v.trim()+'\\n\\n':'')+'Šodien nosūti kādam no savējiem sirsnīgu sveicienu. 🧡');setActive('home');setNotice('Sveiciena ideja pievienota ieraksta melnrakstam.')}}>Uzrakstīt sveicienu <ChevronRight size={15}/></button>
     </section>
    </aside>
   </div>
