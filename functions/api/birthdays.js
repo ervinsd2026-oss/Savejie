@@ -2,21 +2,21 @@ import { currentUser } from "./_auth.js";
 import { getPlan } from "./_premium.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const GIFTS=[
-{id:"rose",name:"Sarkana roze",price:99,art:"https://img.mistjar.com/a/set938/icon-rose-1024.webp?v=82440aba8e",category:"flowers"},
-{id:"bouquet",name:"Krāšņs rožu pušķis",price:99,art:"https://img.mistjar.com/a/set1009/icon-butterfly-1024.webp?v=1f50c0d312",category:"flowers"},
-{id:"chocolate",name:"Šokolādes konfekšu lāde",price:99,art:"https://img.mistjar.com/a/set938/icon-chocolate-box-1024.webp?v=0cd856d3f6",category:"surprises"},
-{id:"teddy",name:"Lācītis ar sirdi",price:99,art:"https://img.mistjar.com/a/set938/icon-teddy-with-heart-1024.webp?v=b7a9d52370",category:"cute"},
-{id:"heart",name:"Mirdzoša sirds",price:99,art:"https://img.mistjar.com/a/set524/jelly-heart-icon-1024.webp?v=67df71968f",category:"cute"},
-{id:"diamond",name:"Dimanta pārsteigums",price:99,art:"https://img.mistjar.com/a/set941/jelly-diamond-1024.webp?v=b3a25c648f",category:"surprises"},
-{id:"bow",name:"Zīda dāvanu bantīte",price:99,art:"https://img.mistjar.com/a/set524/jelly-bow-icon-1024.webp?v=f0f3feeaaa",category:"surprises"},
-{id:"butterfly",name:"Krāsains tauriņš",price:99,art:"https://img.mistjar.com/a/set524/jelly-butterfly-icon-1024.webp?v=4bc4359ba3",category:"surprises"},
-{id:"crown",name:"Karaliskais kronis",price:99,art:"https://img.mistjar.com/a/set524/jelly-crown-icon-1024.webp?v=d35d6da5d1",category:"surprises"},
-{id:"star",name:"Zvaigžņu mirdzums",price:99,art:"https://img.mistjar.com/a/set524/jelly-star-icon-1024.webp?v=219d8c18c7",category:"surprises"},
-{id:"rainbow",name:"Varavīksnes prieks",price:99,art:"https://img.mistjar.com/a/set524/jelly-rainbow-icon-1024.webp?v=5837fb280f",category:"surprises"},
-{id:"sun",name:"Saules smaids",price:99,art:"https://img.mistjar.com/a/set524/jelly-sun-icon-1024.webp?v=0b81cc2f42",category:"cute"},
-{id:"moon",name:"Mēness vēlējums",price:99,art:"https://img.mistjar.com/a/set524/jelly-moon-icon-1024.webp?v=0af93bf4e9",category:"surprises"},
-{id:"flower",name:"Ziedošs zieds",price:99,art:"https://img.mistjar.com/a/set1009/icon-flower-1024.webp?v=1fd4073df7",category:"flowers"},
-{id:"feather",name:"Maiga spalva",price:99,art:"https://img.mistjar.com/a/set1009/icon-feather-1024.webp?v=69a91c8af1",category:"surprises"}
+{id:"rose",name:"Sarkana roze",price:250,art:"https://img.mistjar.com/a/set938/icon-rose-1024.webp?v=82440aba8e",category:"flowers"},
+{id:"bouquet",name:"Krāšņs rožu pušķis",price:250,art:"https://img.mistjar.com/a/set1009/icon-butterfly-1024.webp?v=1f50c0d312",category:"flowers"},
+{id:"chocolate",name:"Šokolādes konfekšu lāde",price:250,art:"https://img.mistjar.com/a/set938/icon-chocolate-box-1024.webp?v=0cd856d3f6",category:"surprises"},
+{id:"teddy",name:"Lācītis ar sirdi",price:250,art:"https://img.mistjar.com/a/set938/icon-teddy-with-heart-1024.webp?v=b7a9d52370",category:"cute"},
+{id:"heart",name:"Mirdzoša sirds",price:250,art:"https://img.mistjar.com/a/set524/jelly-heart-icon-1024.webp?v=67df71968f",category:"cute"},
+{id:"diamond",name:"Dimanta pārsteigums",price:250,art:"https://img.mistjar.com/a/set941/jelly-diamond-1024.webp?v=b3a25c648f",category:"surprises"},
+{id:"bow",name:"Zīda dāvanu bantīte",price:250,art:"https://img.mistjar.com/a/set524/jelly-bow-icon-1024.webp?v=f0f3feeaaa",category:"surprises"},
+{id:"butterfly",name:"Krāsains tauriņš",price:250,art:"https://img.mistjar.com/a/set524/jelly-butterfly-icon-1024.webp?v=4bc4359ba3",category:"surprises"},
+{id:"crown",name:"Karaliskais kronis",price:250,art:"https://img.mistjar.com/a/set524/jelly-crown-icon-1024.webp?v=d35d6da5d1",category:"surprises"},
+{id:"star",name:"Zvaigžņu mirdzums",price:250,art:"https://img.mistjar.com/a/set524/jelly-star-icon-1024.webp?v=219d8c18c7",category:"surprises"},
+{id:"rainbow",name:"Varavīksnes prieks",price:250,art:"https://img.mistjar.com/a/set524/jelly-rainbow-icon-1024.webp?v=5837fb280f",category:"surprises"},
+{id:"sun",name:"Saules smaids",price:250,art:"https://img.mistjar.com/a/set524/jelly-sun-icon-1024.webp?v=0b81cc2f42",category:"cute"},
+{id:"moon",name:"Mēness vēlējums",price:250,art:"https://img.mistjar.com/a/set524/jelly-moon-icon-1024.webp?v=0af93bf4e9",category:"surprises"},
+{id:"flower",name:"Ziedošs zieds",price:250,art:"https://img.mistjar.com/a/set1009/icon-flower-1024.webp?v=1fd4073df7",category:"flowers"},
+{id:"feather",name:"Maiga spalva",price:250,art:"https://img.mistjar.com/a/set1009/icon-feather-1024.webp?v=69a91c8af1",category:"surprises"}
 ];
 async function prepare(db){
  try{await db.prepare("ALTER TABLE users ADD COLUMN birthday TEXT").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
