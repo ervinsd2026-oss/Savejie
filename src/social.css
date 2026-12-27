@@ -857,3 +857,6 @@
 .sj-top-icon.active{border-color:#d99a45;background:linear-gradient(145deg,#49301d,#30232a);color:#ffd078;box-shadow:0 0 0 2px #e8a43a20,0 0 18px #e8a43a22}
 .sj-top-icon:focus-visible{outline:2px solid #ffc66b;outline-offset:3px}
 .sj-top-count{font-variant-numeric:tabular-nums}
+
+/* Briefly highlight the exact post opened from a notification */
+.sj-post-target-highlight{border-color:rgba(246,185,79,.95)!important;box-shadow:0 0 0 2px rgba(246,185,79,.24),0 0 32px rgba(246,185,79,.2)!important;transition:border-color .25s ease,box-shadow .25s ease}
