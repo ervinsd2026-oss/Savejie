@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
   display_name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
   avatar_url TEXT,
-  bio TEXT NOT NULL DEFAULT '',\n  interests TEXT NOT NULL DEFAULT '[]',
+  bio TEXT NOT NULL DEFAULT '',\n  interests TEXT NOT NULL DEFAULT '[]',\n  blocked_until TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE TABLE IF NOT EXISTS sessions (
@@ -180,3 +180,12 @@ CREATE TABLE IF NOT EXISTS guest_ads (
 );
 CREATE INDEX IF NOT EXISTS guest_ads_status_expiry_idx ON guest_ads(status,expires_at);
 CREATE UNIQUE INDEX IF NOT EXISTS guest_ads_payment_reference_unique ON guest_ads(payment_reference) WHERE payment_reference IS NOT NULL AND payment_reference<>'';
+
+
+CREATE TABLE IF NOT EXISTS user_admin_actions (
+  id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, target_user_id TEXT NOT NULL,
+  target_email TEXT NOT NULL DEFAULT '', target_username TEXT NOT NULL DEFAULT '',
+  action TEXT NOT NULL, reason TEXT NOT NULL, blocked_until TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS user_admin_actions_created_idx ON user_admin_actions(created_at DESC);
