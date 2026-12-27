@@ -20,6 +20,7 @@ async function ensureAds(db) {
   )`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS ads_status_expiry_idx ON ads(status,expires_at)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS ads_user_created_idx ON ads(user_id,created_at DESC)").run();
+  await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS ads_payment_reference_unique ON ads(payment_reference) WHERE payment_reference IS NOT NULL AND payment_reference<>''").run();
 }
 
 async function cleanup(env) {
