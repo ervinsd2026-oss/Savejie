@@ -988,3 +988,40 @@
     height:146px;
   }
 }
+
+
+/* Premium desktop header finish: subtle warm light and a refined divider. */
+.sj-top{
+  position:sticky;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse 34% 150% at 8% 0%,rgba(190,126,54,.13),transparent 72%),
+    radial-gradient(ellipse 30% 150% at 88% 100%,rgba(104,76,139,.13),transparent 72%),
+    linear-gradient(105deg,rgba(20,19,21,.98),rgba(17,17,20,.96) 52%,rgba(20,18,23,.98));
+  border-bottom:1px solid transparent;
+  box-shadow:0 8px 26px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.sj-top:before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent 4%,rgba(232,174,94,.08) 18%,transparent 34%,transparent 66%,rgba(157,122,190,.07) 84%,transparent 97%);
+}
+.sj-top:after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  left:0;
+  right:0;
+  bottom:-1px;
+  height:1px;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent 2%,rgba(210,151,78,.45) 18%,rgba(255,255,255,.12) 48%,rgba(151,119,184,.35) 82%,transparent 98%);
+}
+.sj-top>*{position:relative;z-index:1}
+@media(max-width:700px){
+  .sj-top{background:rgba(17,17,18,.96)}
+  .sj-top:before{opacity:.55}
+}
