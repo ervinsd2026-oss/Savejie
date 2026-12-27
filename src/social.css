@@ -1948,3 +1948,45 @@
   width:15px;
   height:15px;
 }
+
+
+/* Global people-search results: keep profile photos perfectly circular at every breakpoint. */
+.sj-top-people-results>button>.sj-avatar{
+  display:inline-flex;
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  max-width:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  flex:0 0 34px!important;
+  aspect-ratio:1/1;
+  box-sizing:border-box;
+  border-radius:50%!important;
+  overflow:visible;
+  image-rendering:auto;
+}
+.sj-top-people-results>button>.sj-avatar>img{
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:100%;
+  min-height:100%;
+  border-radius:50%!important;
+  object-fit:cover;
+  object-position:center;
+  image-rendering:auto;
+}
+.sj-top-people-results>button{
+  min-width:0;
+}
+.sj-top-people-results>button>span{
+  min-width:0;
+}
+@media(max-width:700px){
+  .sj-top-people-results>button>.sj-avatar{
+    width:34px!important;
+    height:34px!important;
+    flex:0 0 34px!important;
+  }
+}
