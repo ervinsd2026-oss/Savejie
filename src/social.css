@@ -1260,3 +1260,5 @@
  .sj-welcome-people-note{right:0;font-size:7px;padding:5px 7px;white-space:nowrap;}
 }
 @media(prefers-reduced-motion:reduce){.sj-welcome-photo{animation:none}}
+/* Remove the old decorative gold orb and sparkle that sit behind the welcome collage. */
+.sj-welcome::before,.sj-welcome::after{content:none!important;display:none!important;}
