@@ -1,5 +1,6 @@
 import { currentUser } from "./_auth.js";
 import { storageAllowance, formatBytes } from "./_premium.js";
+async function ensureMarketplaceLink(db){try{await db.prepare("ALTER TABLE posts ADD COLUMN marketplace_listing_id TEXT").run()}catch(e){}await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS posts_marketplace_listing_unique ON posts(marketplace_listing_id) WHERE marketplace_listing_id IS NOT NULL").run()}
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 const images={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
 const videos={"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
@@ -7,15 +8,16 @@ export async function onRequest({request,env}){
  if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
+ await ensureMarketplaceLink(env.DB);
  if(request.method==="GET"){
   const url=new URL(request.url);
   const profileUserId=(url.searchParams.get("userId")||"").trim();
   if(profileUserId&&!await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(profileUserId).first())return json({error:"Lietotājs nav atrasts."},404);
   const targetId=profileUserId||null;
-  const result=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM post_comments c WHERE c.post_id=p.id) AS comments FROM posts p JOIN users u ON u.id=p.user_id WHERE (? IS NULL OR p.user_id=?) ORDER BY p.created_at DESC LIMIT 50").bind(user.id,targetId,targetId).all();
+  const result=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.marketplace_listing_id,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,ml.title AS marketplace_title,ml.description AS marketplace_description,ml.category AS marketplace_category,ml.price AS marketplace_price,ml.price_type AS marketplace_price_type,ml.status AS marketplace_status,ml.media_keys AS marketplace_media_keys,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM post_comments c WHERE c.post_id=p.id) AS comments FROM posts p JOIN users u ON u.id=p.user_id LEFT JOIN marketplace_listings ml ON ml.id=p.marketplace_listing_id AND ml.expires_at>? WHERE (? IS NULL OR p.user_id=?) AND (p.marketplace_listing_id IS NULL OR ml.id IS NOT NULL) ORDER BY p.created_at DESC LIMIT 50").bind(user.id,new Date().toISOString(),targetId,targetId).all();
   const reactionRows=await env.DB.prepare("SELECT r.post_id,r.reaction_key,COUNT(*) AS total,SUM(CASE WHEN r.user_id=? THEN 1 ELSE 0 END) AS mine FROM post_reactions r JOIN posts p ON p.id=r.post_id WHERE (? IS NULL OR p.user_id=?) AND p.id IN (SELECT id FROM posts WHERE (? IS NULL OR user_id=?) ORDER BY created_at DESC LIMIT 50) GROUP BY r.post_id,r.reaction_key").bind(user.id,targetId,targetId,targetId,targetId).all();
   const reactionMap={};for(const r of reactionRows.results||[]){(reactionMap[r.post_id]||=[]).push({key:r.reaction_key,count:r.total,mine:!!r.mine})}
-  const posts=(result.results||[]).map(p=>({...p,reactions:reactionMap[p.id]||[],media_url:p.media_key?"/api/post-media/"+p.id:null}));
+  const posts=(result.results||[]).map(p=>{let keys=[];try{keys=JSON.parse(p.marketplace_media_keys||"[]")}catch{}return {...p,marketplace_image_url:p.marketplace_listing_id&&keys.length?"/api/marketplace-media/"+p.marketplace_listing_id+"?image=0":null,marketplace_media_keys:undefined,reactions:reactionMap[p.id]||[],media_url:p.media_key?"/api/post-media/"+p.id:null}});
   const stats=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM posts WHERE user_id=?) AS posts,(SELECT COUNT(*) FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)) AS friends,(SELECT COUNT(*) FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.user_id=? AND c.is_group=1) AS groups").bind(targetId||user.id,targetId||user.id,targetId||user.id,targetId||user.id).first();
   return json({posts,stats:stats||{posts:0,friends:0,groups:0}});
  }
