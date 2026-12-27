@@ -7,9 +7,9 @@ const plans = [
   { id:'gold', name:'GOLD', days:15, price:'9,99 €', color:'#E7B84F', tint:'rgba(231,184,79,.12)', description:'Vairāk laika, lai sasniegtu klientus.', popular:true },
   { id:'platinum', name:'PLATINUM', days:30, price:'17,99 €', color:'#B58AE8', tint:'rgba(181,138,232,.12)', description:'Ilgākai un stabilai redzamībai.' }
 ]
-const initial = { business:'', title:'', category:'Pakalpojumi', description:'', website:'', contact:'', cta:'Uzzināt vairāk' }
+const initial = { business:'', title:'', category:'Pakalpojumi', description:'', website:'', contact:'', contactEmail:'', cta:'Uzzināt vairāk' }
 
-export default function Ads({ user }) {
+export default function Ads({ user, guest = false }) {
   const [step,setStep] = useState(1)
   const [planId,setPlanId] = useState('gold')
   const [form,setForm] = useState(initial)
@@ -24,7 +24,7 @@ export default function Ads({ user }) {
   const [loadError,setLoadError] = useState('')
   const plan = plans.find(p=>p.id===planId) || plans[1]
   const loadAds = async()=>{try{const r=await fetch('/api/ads',{credentials:'same-origin',headers:{accept:'application/json'}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt reklāmas.');setOrders(d.my_ads||[]);setActiveAds(d.ads||[]);setLoadError('')}catch(e){setLoadError(e.message)}}
-  useEffect(()=>{loadAds()},[])
+  useEffect(()=>{if(!guest)loadAds()},[guest])
   const cancelOrder = async(id)=>{try{const r=await fetch('/api/ads',{method:'DELETE',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās atcelt pasūtījumu.');await loadAds()}catch(e){setLoadError(e.message)}}
   const submitOrder = async()=>{
     if(submitting||!validate())return
@@ -34,11 +34,12 @@ export default function Ads({ user }) {
       data.append('planId',planId)
       Object.entries(form).forEach(([key,value])=>data.append(key,value))
       data.append('media',file)
+      const endpoint=guest?'/api/ads/guest':'/api/ads'
       if(fileDuration)data.append('durationSeconds',String(fileDuration))
-      const response=await fetch('/api/ads',{method:'POST',credentials:'same-origin',body:data})
+      const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',body:data})
       const result=await response.json()
       if(!response.ok)throw new Error(result.error||'Neizdevās saglabāt reklāmas pasūtījumu.')
-      await loadAds()
+      if(!guest)await loadAds()
       reset()
       setShowNotice(true)
     }catch(error){setErrors(v=>({...v,submit:error.message}))}
@@ -51,6 +52,7 @@ export default function Ads({ user }) {
     if(!form.business.trim())e.business='Norādi uzņēmuma vai zīmola nosaukumu.'
     if(!form.title.trim())e.title='Ievadi reklāmas virsrakstu.'
     if(!form.description.trim())e.description='Pievieno īsu un saprotamu aprakstu.'
+    if(guest&&(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.contactEmail.trim())))e.contactEmail='Ievadi derīgu e-pasta adresi pasūtījuma apstiprinājumam.'
     if(!file)e.file='Pievieno reklāmas attēlu vai video.'
     if(form.website.trim()&&!/^https?:\/\//i.test(form.website.trim()))e.website='Saitei jāsākas ar https:// vai http://.'
     setErrors(e)
@@ -78,7 +80,7 @@ export default function Ads({ user }) {
   const fieldsReady=useMemo(()=>!!(form.business.trim()&&form.title.trim()&&form.description.trim()&&file),[form,file])
   return <section className="sj-ads-page">
     <div className="sj-ads-heading">
-      <div><span className="sj-ads-eyebrow"><Megaphone size={14}/> SAVĒJIE REKLĀMAS</span><h1>Reklamē savu <em>ideju.</em></h1><p>Parādi savu uzņēmumu, pakalpojumu vai īpašo piedāvājumu Savējie kopienai.</p></div>
+      <div><span className="sj-ads-eyebrow"><Megaphone size={14}/> SAVĒJIE REKLĀMAS</span><h1>Reklamē savu <em>ideju.</em></h1><p>Parādi savu uzņēmumu, pakalpojumu vai īpašo piedāvājumu Savējie kopienai.</p>{guest&&<p className="sj-ads-guest-note">Reklāmu vari pieteikt bez Savējie konta. Tev būs vajadzīga e-pasta adrese pasūtījuma informācijai.</p>}</div>
       <div className="sj-ads-heading-mark"><Megaphone size={31}/><span>REKLĀMAS<br/>PLATFORMA</span></div>
     </div>
     <div className="sj-ads-tabs" aria-label="Reklāmas izveides soļi">
@@ -99,7 +101,7 @@ export default function Ads({ user }) {
         <label className="sj-ads-field full"><span>Reklāmas apraksts <i>*</i></span><textarea value={form.description} onChange={e=>update('description',e.target.value)} placeholder="Apraksti savu produktu, pakalpojumu vai īpašo piedāvājumu. Kas to padara vērtīgu klientam?" rows={5} maxLength={500}/><small>{form.description.length}/500 rakstzīmes</small>{errors.description&&<small className="sj-ads-error">{errors.description}</small>}</label>
         <div className="sj-ads-field full"><span>Reklāmas attēls vai video <i>*</i></span><label className="sj-ads-upload">{preview?(file?.type.startsWith('video/')?<video src={preview} controls/>:<img src={preview} alt="Reklāmas priekšskatījums"/>):<><UploadCloud size={28}/><b>Augšupielādē reklāmas materiālu</b><small>Attēls līdz 12 MB vai video līdz 50 MB · video līdz 60 sekundēm</small><span className="sj-ads-upload-btn"><ImagePlus size={16}/> Izvēlēties failu</span></>}<input type="file" accept="image/*,video/mp4,video/webm" onChange={chooseFile}/>{preview&&<span className="sj-ads-change-file"><ImagePlus size={15}/> Mainīt failu</span>}</label>{errors.file&&<small className="sj-ads-error">{errors.file}</small>}</div>
         <label className="sj-ads-field"><span>Mājaslapas vai reklāmas saite</span><input value={form.website} onChange={e=>update('website',e.target.value)} placeholder="https://www.tavsuznemums.lv"/>{errors.website&&<small className="sj-ads-error">{errors.website}</small>}</label>
-        <label className="sj-ads-field"><span>Kontaktinformācija</span><input value={form.contact} onChange={e=>update('contact',e.target.value)} placeholder="Tālrunis vai e-pasts"/></label>
+        <label className="sj-ads-field"><span>Kontaktinformācija klientiem</span><input value={form.contact} onChange={e=>update('contact',e.target.value)} placeholder="Tālrunis vai e-pasts"/></label>{guest&&<label className="sj-ads-field full"><span>Tavs e-pasts pasūtījuma apstiprinājumam <i>*</i></span><input type="email" value={form.contactEmail} onChange={e=>update('contactEmail',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/><small>Uz šo adresi nosūtīsim pasūtījuma un maksājuma informāciju. Tā netiks attēlota reklāmā.</small>{errors.contactEmail&&<small className="sj-ads-error">{errors.contactEmail}</small>}</label>}
         <label className="sj-ads-field full"><span>Pogas teksts</span><select value={form.cta} onChange={e=>update('cta',e.target.value)}>{['Uzzināt vairāk','Apmeklēt mājaslapu','Sazināties','Pieteikties','Apskatīt piedāvājumu'].map(x=><option key={x}>{x}</option>)}</select></label>
       </div>
       <div className="sj-ads-form-note"><ShieldCheck size={17}/> Reklāma tiks publicēta tikai pēc maksājuma apstiprināšanas. Izvēlētais termiņš sāksies no reklāmas aktivizēšanas brīža.</div>
@@ -113,11 +115,12 @@ export default function Ads({ user }) {
       <div className="sj-ads-actions"><button type="button" className="sj-ads-back" onClick={()=>setStep(2)}><ArrowLeft size={16}/> Labot informāciju</button><button type="button" className="sj-ads-reset" onClick={reset}><X size={15}/> Sākt no jauna</button></div>
     </div>}
     {showNotice&&<div className="sj-ads-modal-backdrop" onClick={()=>setShowNotice(false)}><div className="sj-ads-modal" onClick={e=>e.stopPropagation()}><button type="button" onClick={()=>setShowNotice(false)}><X/></button><ShieldCheck size={30}/><h3>Reklāmas pasūtījums saglabāts</h3><p>Pasūtījums ir saglabāts un gaida apmaksu. Reklāma netiks publicēta un tās 7, 15 vai 30 dienu termiņš nesāksies, kamēr maksājums nebūs apstiprināts. Pašlaik nauda netika iekasēta.</p></div></div>}
-    <section className="sj-ads-dashboard">
+    {!guest&&<section className="sj-ads-dashboard">
       <div className="sj-ads-section-title"><div><span>REKLĀMU PĀRVALDĪBA</span><h2>Mani reklāmas pasūtījumi</h2><p>Šeit redzēsi pasūtījumu statusu un aktīvās reklāmas.</p></div></div>
       {loadError&&<p className="sj-ads-error">{loadError}</p>}
-      {orders.length===0?<p className="sj-ads-dashboard-empty">Te vēl nav neviena reklāmas pasūtījuma.</p>:<div className="sj-ads-order-list">{orders.map(order=><article className="sj-ads-order-row" key={order.id}><div><b>{order.business} · {order.title}</b><small>{order.plan_name} · {order.duration_days} dienas · {order.price} €</small></div><div className="sj-ads-order-actions"><span className={'sj-ads-status '+order.status}>{order.status==='pending_payment'?'Gaida apmaksu':order.status==='active'?'Aktīva':order.status==='expired'?'Beigusies':order.status==='cancelled'?'Atcelta':order.status}</span>{order.status==='pending_payment'&&<button type="button" onClick={()=>cancelOrder(order.id)}>Atcelt</button>}</div></article>)}</div>}
+      {guest?null:orders.length===0?<p className="sj-ads-dashboard-empty">Te vēl nav neviena reklāmas pasūtījuma.</p>:<div className="sj-ads-order-list">{orders.map(order=><article className="sj-ads-order-row" key={order.id}><div><b>{order.business} · {order.title}</b><small>{order.plan_name} · {order.duration_days} dienas · {order.price} €</small></div><div className="sj-ads-order-actions"><span className={'sj-ads-status '+order.status}>{order.status==='pending_payment'?'Gaida apmaksu':order.status==='active'?'Aktīva':order.status==='expired'?'Beigusies':order.status==='cancelled'?'Atcelta':order.status}</span>{order.status==='pending_payment'&&<button type="button" onClick={()=>cancelOrder(order.id)}>Atcelt</button>}</div></article>)}</div>}
       {activeAds.length>0&&<><h3 className="sj-ads-live-heading">Pašlaik aktīvās reklāmas</h3><div className="sj-ads-live-grid">{activeAds.map(ad=><article className="sj-ads-live-card" key={ad.id}>{ad.media_type==='video'?<video src={ad.media_url} controls/>:<img src={ad.media_url} alt={ad.title}/>}<div><small>{ad.category} · {ad.business}</small><b>{ad.title}</b><p>{ad.description}</p><small>Aktīva līdz {new Date(ad.expires_at).toLocaleString('lv-LV')}</small></div></article>)}</div></>}
-    </section>
+    </section>}
+    {guest&&<div className="sj-ads-public-contact">Jautājumi par reklāmu? Raksti uz <a href="mailto:savejie.id@gmail.com">savejie.id@gmail.com</a> · <a href="/">Atpakaļ uz Savējiem</a></div>}
   </section>
 }
