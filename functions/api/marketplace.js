@@ -82,6 +82,7 @@ export async function onRequest({request,env}){
     keys=newKeys;
    }
    await env.DB.prepare("UPDATE marketplace_listings SET title=?,description=?,category=?,price=?,price_type=?,condition=?,brand=?,location=?,delivery=?,phone=?,media_keys=? WHERE id=? AND user_id=?").bind(title,description,category,price,priceType,condition,brand,location,delivery,phone,JSON.stringify(keys),id,me.id).run();
+   await env.DB.prepare("UPDATE posts SET body=? WHERE marketplace_listing_id=? AND user_id=?").bind("Jauns sludinājums Savējo tirgū: "+title,id,me.id).run();
    return json({ok:true});
   }
   if(request.method==="DELETE"){
