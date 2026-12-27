@@ -1360,3 +1360,12 @@
   .sj-profile-banner-tools{margin:8px 0 6px}
   .sj-profile-banner-button{min-height:38px;flex:1}
 }
+
+
+/* Let the uploaded profile banner show through the entire left sidebar panel. */
+.sj-sidebar.has-profile-banner{background-color:#151517;background-position:center top;background-repeat:no-repeat;background-size:cover}
+.sj-sidebar.has-profile-banner .sj-mini-profile{background:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important}
+.sj-sidebar.has-profile-banner nav button{background-color:rgba(18,18,21,.34)}
+.sj-sidebar.has-profile-banner nav button.active,.sj-sidebar.has-profile-banner nav button:hover{background:linear-gradient(100deg,rgba(59,43,32,.88),rgba(48,35,49,.88))}
+.sj-sidebar.has-profile-banner .sj-side-bottom{padding:10px;border-radius:12px;background:rgba(15,15,18,.48)}
+@media(max-width:700px){.sj-sidebar.has-profile-banner{background-color:#151517!important}}
