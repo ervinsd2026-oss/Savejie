@@ -444,6 +444,16 @@ export default function SocialApp({ user: initialUser }) {
  const [postPreview,setPostPreview]=useState('')
  const postInput=useRef(null)
  const storyInput=useRef(null)
+ const [dailyAnswer,setDailyAnswer]=useState('')
+ const [dailyFile,setDailyFile]=useState(null)
+ const [dailyPreview,setDailyPreview]=useState('')
+ const dailyInput=useRef(null)
+ const [greetingDraft,setGreetingDraft]=useState('')
+ const [greetingFile,setGreetingFile]=useState(null)
+ const [greetingPreview,setGreetingPreview]=useState('')
+ const greetingInput=useRef(null)
+ const [greetingAudience,setGreetingAudience]=useState('public')
+ const [greetingFriend,setGreetingFriend]=useState('')
  useEffect(()=>{ Promise.all([api('/api/profile'),api('/api/posts')]).then(([p,f])=>{setUser(p.user);setProfile({displayName:p.user.display_name||'',bio:p.user.bio||'',avatarUrl:p.user.avatar_url||'',interests:p.user.interests||[],profileTheme:p.user.profile_theme||'default'});setPosts(f.posts||[]);setStats(f.stats||{posts:0,friends:0,groups:0}) }).catch(e=>setError(e.message)).finally(()=>setLoading(false)) },[])
  useEffect(()=>{api('/api/profile/banner?meta=1').then(data=>setProfileBannerUrl(data.bannerUrl||'')).catch(()=>{})},[])
  useEffect(()=>{api('/api/stories').then(d=>setStories(d.stories||[])).catch(e=>setError(e.message))},[])
@@ -512,6 +522,31 @@ export default function SocialApp({ user: initialUser }) {
  const clearStoryFile=()=>{if(storyPreview)URL.revokeObjectURL(storyPreview);setStoryFile(null);setStoryPreview('');if(storyInput.current)storyInput.current.value=''}
  const clearPostFile=()=>{if(postPreview)URL.revokeObjectURL(postPreview);setPostFile(null);setPostPreview('');if(postInput.current)postInput.current.value=''}
  const publishPost=async e=>{e?.preventDefault?.();if(busy)return;if(!draft.trim()&&!postFile){setError('Vispirms ieraksti tekstu vai pievieno foto/video.');return}setBusy(true);setError('');try{let data;if(postFile){const moderationFrames=await createPostModerationFrames(postFile);if(!moderationFrames.length)throw new Error('Neizdevās sagatavot foto vai video drošības pārbaudei.');const form=new FormData();form.append('media',postFile);form.append('body',draft.trim());moderationFrames.forEach(frame=>form.append('moderation_images',frame));const response=await fetch('/api/posts',{method:'POST',credentials:'same-origin',body:form});const raw=await response.text();try{data=raw?JSON.parse(raw):{}}catch{throw new Error('Serveris atgrieza nepareizu atbildi.')}if(!response.ok)throw new Error(data.error||'Ierakstu neizdevās publicēt.')}else data=await api('/api/posts',{method:'POST',body:JSON.stringify({body:draft})});if(data?.review_pending){setDraft('');clearPostFile();setNotice('Ieraksts nosūtīts administratīvai pārbaudei. Tas būs redzams plūsmā pēc izvērtēšanas.');return}if(!data?.post?.id)throw new Error('Serveris neapstiprināja ieraksta saglabāšanu. Lūdzu, mēģini vēlreiz.');setPosts(v=>[data.post,...v.filter(p=>p.id!==data.post.id)]);setStats(v=>({...v,posts:v.posts+1}));setDraft('');clearPostFile();setNotice('Ieraksts publicēts visiem Savējie lietotājiem!')}catch(e){setError(e.message||'Ierakstu neizdevās publicēt. Mēģini vēlreiz.')}finally{setBusy(false)}}
+ const chooseSpecialFile=async(file,setFile,setPreview)=>{if(!await validateMedia(file))return;setFile(file);setPreview(URL.createObjectURL(file))}
+ const clearSpecialFile=(setFile,setPreview,input)=>{setFile(null);setPreview(v=>{if(v)URL.revokeObjectURL(v);return ''});if(input.current)input.current.value=''}
+ const publishSpecialPost=async({kind,body,file,visibility='public',recipientId=null})=>{
+  if(busy)return;
+  if(!body.trim()&&!file){setError('Uzraksti tekstu vai pievieno foto/video.');return}
+  if(kind==='greeting'&&visibility==='friend'&&!recipientId){setError('Izvēlies draugu, kuram nosūtīt sveicienu.');return}
+  setBusy(true);setError('');
+  try{
+   let data;
+   if(file){
+    const frames=await createPostModerationFrames(file);
+    if(!frames.length)throw new Error('Neizdevās sagatavot foto vai video drošības pārbaudei.');
+    const form=new FormData();form.append('media',file);form.append('body',body.trim());form.append('post_type',kind);form.append('visibility',visibility);if(recipientId)form.append('recipient_id',recipientId);frames.forEach(frame=>form.append('moderation_images',frame));
+    const response=await fetch('/api/posts',{method:'POST',credentials:'same-origin',body:form});const raw=await response.text();try{data=raw?JSON.parse(raw):{}}catch{throw new Error('Serveris atgrieza nepareizu atbildi.')}
+    if(!response.ok)throw new Error(data.error||'Ierakstu neizdevās nosūtīt.');
+   }else data=await api('/api/posts',{method:'POST',body:JSON.stringify({body:body.trim(),post_type:kind,visibility,recipient_id:recipientId})});
+   if(data?.review_pending){setNotice('Ieraksts nosūtīts administratora pārbaudei. Pēc apstiprināšanas tas būs redzams plūsmā.');return {pending:true}}
+   if(!data?.post?.id)throw new Error('Serveris neapstiprināja ieraksta saglabāšanu.');
+   setPosts(v=>[data.post,...v.filter(p=>p.id!==data.post.id)]);setStats(v=>({...v,posts:v.posts+1}));
+   setNotice(visibility==='friend'?'Personīgais sveiciens nosūtīts drauga plūsmai. Tas būs redzams 24 stundas.':'Publicēts kopējā ziņu plūsmā. Ieraksts būs redzams 24 stundas.');
+   return {pending:false};
+  }finally{setBusy(false)}
+ }
+ const submitDailyAnswer=async e=>{e.preventDefault();try{const q=['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()];const result=await publishSpecialPost({kind:'daily_answer',body:'DIENAS JAUTĀJUMS\n'+q+'\n\n'+dailyAnswer,file:dailyFile});if(result){setDailyAnswer('');clearSpecialFile(setDailyFile,setDailyPreview,dailyInput)}}catch(e){setError(e.message||'Atbildi neizdevās publicēt.')}}
+ const submitGreeting=async e=>{e.preventDefault();try{const recipient=friendLists.friends.find(f=>f.id===greetingFriend);const body=greetingAudience==='friend'?'PERSONĪGS SVEICIENS '+(recipient?.display_name||recipient?.username||'draugam')+'\n\n'+greetingDraft:'SVEICIENS SAVĒJIEM\n\n'+greetingDraft;const result=await publishSpecialPost({kind:'greeting',body,file:greetingFile,visibility:greetingAudience==='friend'?'friend':'public',recipientId:greetingAudience==='friend'?greetingFriend:null});if(result){setGreetingDraft('');setGreetingFriend('');clearSpecialFile(setGreetingFile,setGreetingPreview,greetingInput)}}catch(e){setError(e.message||'Sveicienu neizdevās nosūtīt.')}}
  const publishStory=async e=>{e.preventDefault();if(!storyFile||busy)return;setBusy(true);setError('');try{const form=new FormData();form.append('media',storyFile);form.append('title',storyTitle.trim());form.append('description',storyDescription.trim());const response=await fetch('/api/stories',{method:'POST',credentials:'same-origin',body:form});const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{}if(!response.ok)throw new Error(data.error||'Mirkli neizdevās publicēt.');setStories(v=>[data.story,...v]);clearStoryFile();setStoryTitle('');setStoryDescription('');setShowStoryComposer(false);setNotice('Mirkli publicēts! Tas būs redzams 24 stundas.')}catch(e){setError(e.message)}finally{setBusy(false)}}
  const loadProfileStatistics=async()=>{if(profileStatsLoading)return;setProfileStatsLoading(true);setError('');try{const data=await api('/api/profile/statistics');setProfileStatistics(data);setProfileStatsOpen(true)}catch(e){if(e.message.includes('Premium')){setProfileStatsOpen(true);setProfileStatistics({locked:true})}else setError(e.message)}finally{setProfileStatsLoading(false)}}
  const saveProfile=async e=>{e.preventDefault();setBusy(true);setError('');try{const data=await api('/api/profile',{method:'PUT',body:JSON.stringify(profile)});setUser(data.user);setProfile({displayName:data.user.display_name,bio:data.user.bio||'',avatarUrl:data.user.avatar_url||'',interests:data.user.interests||[],profileTheme:data.user.profile_theme||'default'});setEditing(false);setNotice('Profils saglabāts!')}catch(e){setError(e.message)}finally{setBusy(false)}}
@@ -744,17 +779,28 @@ export default function SocialApp({ user: initialUser }) {
     <section className="sj-right-card sj-right-prompt">
      <div className="sj-right-card-kicker"><Sparkles size={15}/> DIENAS JAUTĀJUMS</div>
      <h3>{['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()]}</h3>
-     <p>Uzsāc sarunu ar savējiem — dalies ar savu atbildi sākuma plūsmā.</p>
-     <button type="button" className="sj-right-action" onClick={()=>{const q=['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()];setDraft(v=>(v.trim()?v.trim()+'\n\n':'')+q+'\n');setActive('home');setNotice('Dienas jautājums pievienots ieraksta melnrakstam.')}}>Atbildēt plūsmā <ChevronRight size={15}/></button>
+     <p>Uzraksti savu atbildi un, ja vēlies, pievieno foto vai video. Tā uzreiz nonāks kopējā plūsmā.</p>
+     <form className="sj-quick-post-form" onSubmit={submitDailyAnswer}>
+      <textarea value={dailyAnswer} onChange={e=>setDailyAnswer(e.target.value)} maxLength={2000} rows={3} placeholder="Tava atbilde…" />
+      <input ref={dailyInput} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onChange={e=>e.target.files?.[0]&&chooseSpecialFile(e.target.files[0],setDailyFile,setDailyPreview)}/>
+      {dailyPreview&&<div className="sj-quick-file-preview">{dailyFile?.type?.startsWith('video/')?<video src={dailyPreview} controls/>:<img src={dailyPreview} alt="Pievienotais foto"/>}<button type="button" onClick={()=>clearSpecialFile(setDailyFile,setDailyPreview,dailyInput)}>Noņemt</button></div>}
+      <div className="sj-quick-post-actions"><button type="button" className="sj-quick-attach" onClick={()=>dailyInput.current?.click()}><Paperclip size={15}/>{dailyFile?'Mainīt failu':'Pievienot foto/video'}</button><button type="submit" disabled={busy||(!dailyAnswer.trim()&&!dailyFile)}><Send size={15}/>{busy?'Sūta…':'Sūtīt'}</button></div>
+     </form>
     </section>
-
 
     <section className="sj-right-card sj-right-inspiration">
      <div className="sj-right-card-kicker"><Heart size={15}/> IDEJA SAVĒJIEM</div>
      <h3>Neliels žests var iepriecināt.</h3>
-     <p>Nosūti draugam personīgu sveicienu, padalies ar skaistu mirkli vai uzaicini savējos uz kopīgu sarunu.</p>
+     <p>Uzraksti sveicienu, pievieno foto vai video un publicē to kopējā plūsmā vai nosūti tikai konkrētam draugam.</p>
      <div className="sj-right-inspiration-mark">✦ <span>Īsti cilvēki. Īsti mirkļi.</span></div>
-     <button type="button" className="sj-right-action" onClick={()=>{setDraft(v=>(v.trim()?v.trim()+'\n\n':'')+'Šodien nosūti kādam no savējiem sirsnīgu sveicienu. 🧡');setActive('home');setNotice('Sveiciena ideja pievienota ieraksta melnrakstam.')}}>Uzrakstīt sveicienu <ChevronRight size={15}/></button>
+     <form className="sj-quick-post-form" onSubmit={submitGreeting}>
+      <textarea value={greetingDraft} onChange={e=>setGreetingDraft(e.target.value)} maxLength={2000} rows={3} placeholder="Uzraksti savu sveicienu…"/>
+      <label className="sj-quick-audience">Redzamība<select value={greetingAudience} onChange={e=>setGreetingAudience(e.target.value)}><option value="public">Kopējā ziņu plūsma</option><option value="friend">Tikai izvēlētajam draugam</option></select></label>
+      {greetingAudience==='friend'&&<select className="sj-quick-friend" value={greetingFriend} onFocus={()=>{if(!friendLists.friends.length)loadFriends()}} onChange={e=>setGreetingFriend(e.target.value)}><option value="">Izvēlies draugu…</option>{friendLists.friends.map(friend=><option key={friend.id} value={friend.id}>{friend.display_name||friend.username}</option>)}</select>}
+      <input ref={greetingInput} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onChange={e=>e.target.files?.[0]&&chooseSpecialFile(e.target.files[0],setGreetingFile,setGreetingPreview)}/>
+      {greetingPreview&&<div className="sj-quick-file-preview">{greetingFile?.type?.startsWith('video/')?<video src={greetingPreview} controls/>:<img src={greetingPreview} alt="Pievienotais foto"/>}<button type="button" onClick={()=>clearSpecialFile(setGreetingFile,setGreetingPreview,greetingInput)}>Noņemt</button></div>}
+      <div className="sj-quick-post-actions"><button type="button" className="sj-quick-attach" onClick={()=>greetingInput.current?.click()}><Paperclip size={15}/>{greetingFile?'Mainīt failu':'Pievienot foto/video'}</button><button type="submit" disabled={busy||(!greetingDraft.trim()&&!greetingFile)||(greetingAudience==='friend'&&!greetingFriend)}><Send size={15}/>{busy?'Sūta…':'Sūtīt'}</button></div>
+     </form>
     </section>
     <section className="sj-right-card sj-right-report">
      <div className="sj-right-card-kicker"><AlertTriangle size={15}/> LIETOTĀJU DROŠĪBA</div>
