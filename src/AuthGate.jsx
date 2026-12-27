@@ -37,6 +37,9 @@ export default function AuthGate({ children }) {
   },[])
 
   const change=(key,value)=>setForm(v=>({...v,[key]:value}))
+  const emailComparison = form.email.trim() && form.emailConfirm.trim()
+    ? (form.email.trim().toLowerCase() === form.emailConfirm.trim().toLowerCase() ? 'match' : 'mismatch')
+    : 'incomplete'
   const submit=async e=>{
     e.preventDefault(); setBusy(true); setError(''); setNotice('')
     try{
@@ -100,7 +103,7 @@ export default function AuthGate({ children }) {
               <label>{t('Atkārto jauno paroli')}<input type="password" value={resetPasswordConfirm} onChange={e=>setResetPasswordConfirm(e.target.value)} placeholder="Ievadi paroli vēlreiz" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
             </> : <>
               <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
-              {mode==='register'&&<label>{t('Apstiprini e-pastu')}<input type="email" value={form.emailConfirm} onChange={e=>change('emailConfirm',e.target.value)} placeholder="Ievadi e-pastu vēlreiz" autoComplete="off" required/></label>}
+              {mode==='register'&&<label>{t('Apstiprini e-pastu')}<input type="email" value={form.emailConfirm} onChange={e=>change('emailConfirm',e.target.value)} placeholder="Ievadi e-pastu vēlreiz" autoComplete="off" required/>{emailComparison==='mismatch'&&<span className="auth-email-match auth-email-mismatch" role="alert">E-pasti nesakrīt</span>}{emailComparison==='match'&&<span className="auth-email-match auth-email-success" role="status">E-pasti sakrīt</span>}</label>}
               {mode==='register'&&<>
                 <label>{t('Mobilā tālruņa numurs')}<span className="auth-phone-wrap"><span>🇱🇻 +371</span><input type="tel" value={form.phoneNumber} onChange={e=>change('phoneNumber',e.target.value.replace(/[^0-9]/g,'').slice(0,8))} placeholder="2XXXXXXX" autoComplete="tel-national" inputMode="numeric" required pattern="2[0-9]{7}" title="Ievadi Latvijas mobilā tālruņa 8 ciparus, sākot ar 2."/></span></label>
               </>}
@@ -123,7 +126,7 @@ export default function AuthGate({ children }) {
             </>}
             {notice&&<div className="auth-notice" role="status">{notice}</div>}
             {error&&<div className="auth-error" role="alert">{error}</div>}
-            <button className="auth-submit" disabled={busy}>{busy?t('Lūdzu, uzgaidi…'):resetMode==='request'?'Nosūtīt atjaunošanas saiti':resetMode==='confirm'?'Saglabāt jauno paroli':t(mode==='register'?'Izveidot kontu':'Pieslēgties')}</button>
+            <button className="auth-submit" disabled={busy || (resetMode==='none' && mode==='register' && emailComparison!=='match')}>{busy?t('Lūdzu, uzgaidi…'):resetMode==='request'?'Nosūtīt atjaunošanas saiti':resetMode==='confirm'?'Saglabāt jauno paroli':t(mode==='register'?'Izveidot kontu':'Pieslēgties')}</button>
           </form>
           {resetMode==='none' ? <>
             <div className="auth-switch">{t(mode==='register'?'Jau esi reģistrējies?':'Vēl nav konta?')} <button onClick={()=>{setMode(mode==='register'?'login':'register');setError('');setNotice('')}}>{t(mode==='register'?'Pieslēgties':'Izveidot kontu')}</button></div>
