@@ -1025,3 +1025,15 @@
   .sj-top{background:rgba(17,17,18,.96)}
   .sj-top:before{opacity:.55}
 }
+
+
+/* Temporary Old Riga / European elegance background trial. Remove this block to restore the previous background. */
+.sj-app{
+  background:
+    linear-gradient(180deg,rgba(12,13,17,.78) 0%,rgba(12,13,17,.86) 42%,rgba(12,13,17,.92) 100%),
+    url("https://images.pexels.com/photos/33830451/pexels-photo-33830451/free-photo-of-aerial-view-of-riga-latvia-s-historic-center.jpeg?auto=compress&dpr=1&w=1920") center top / cover fixed,
+    #101012;
+}
+@media(max-width:700px){
+  .sj-app{background-attachment:scroll;background-position:center top;}
+}
