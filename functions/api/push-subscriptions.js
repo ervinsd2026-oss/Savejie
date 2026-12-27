@@ -3,7 +3,7 @@ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:
 function publicVapidKey(jwk){
  const decode=value=>Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((value.length+3)%4)),ch=>ch.charCodeAt(0));
  const raw=Uint8Array.from([4,...decode(jwk.x),...decode(jwk.y)]);let binary="";for(const byte of raw)binary+=String.fromCharCode(byte);
- return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");
+ return btoa(binary).split("+").join("-").split("/").join("_").replace(/=+$/g,"");
 }
 async function ensure(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS push_subscriptions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
