@@ -61,7 +61,8 @@ export async function onRequest({request,env}){
  if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
- await ensureMarketplaceLink(env.DB);\n await ensureModeration(env.DB);
+ await ensureMarketplaceLink(env.DB);
+ await ensureModeration(env.DB);
  if(request.method==="GET"){
   const url=new URL(request.url);
   const profileUserId=(url.searchParams.get("userId")||"").trim();
