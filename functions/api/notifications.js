@@ -29,7 +29,8 @@ export async function onRequest({request,env}){
   let data;try{data=await request.json()}catch{return json({error:"Nepareizs pieprasījums."},400)}
   if(data.action==="dismiss"){
    if(!data.id)return json({error:"Paziņojuma ID nav norādīts."},400);
-   await env.DB.prepare("DELETE FROM notifications WHERE id=? AND recipient_id=?").bind(data.id,user.id).run();
+   await env.DB.prepare("UPDATE notifications SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND recipient_id=? AND type='birthday_reminder'").bind(data.id,user.id).run();
+   await env.DB.prepare("DELETE FROM notifications WHERE id=? AND recipient_id=? AND type<>'birthday_reminder'").bind(data.id,user.id).run();
    return json({ok:true});
   }
   if(data.action==="read"){
