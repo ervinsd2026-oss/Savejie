@@ -1503,3 +1503,48 @@
  .sj-admin-review-actions{display:grid;grid-template-columns:1fr}
  .sj-admin-review-actions button{width:100%;min-height:44px}
 }
+
+
+/* Image viewer corner actions: smaller standalone icons without circular buttons. */
+.sj-chat-image-viewer-close{
+  top:12px;
+  right:12px;
+  width:30px;
+  height:30px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#fff;
+}
+.sj-chat-image-viewer-close svg{
+  width:18px;
+  height:18px;
+}
+.sj-chat-image-viewer-panel>a.sj-chat-image-download{
+  top:12px;
+  right:48px;
+  width:30px;
+  height:30px;
+  min-height:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#ffe0b4;
+}
+.sj-chat-image-viewer-panel>a.sj-chat-image-download svg{
+  width:17px;
+  height:17px;
+}
+.sj-chat-image-viewer-panel>a.sj-chat-image-download:hover{
+  background:transparent;
+  color:#fff0d3;
+  filter:none;
+}
+.sj-chat-image-viewer-close:hover{
+  background:transparent;
+  color:#ffe0b4;
+}
