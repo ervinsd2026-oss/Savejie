@@ -1380,3 +1380,14 @@
    url("https://images.pexels.com/photos/33830451/pexels-photo-33830451/free-photo-of-aerial-view-of-riga-latvia-s-historic-center.jpeg?auto=compress&dpr=1&w=1920");
  }
 }
+
+/* Private chat image viewer */
+.sj-chat-image-open{display:block;width:fit-content;max-width:100%;margin-top:7px;padding:0;border:0;background:transparent;cursor:zoom-in;text-align:left}
+.sj-chat-image-open .sj-chat-image{margin:0;cursor:zoom-in;transition:filter .18s ease}
+.sj-chat-image-open:hover .sj-chat-image{filter:brightness(1.08)}
+.sj-chat-image-viewer{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,6,10,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sj-chat-image-viewer-panel{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(1100px,96vw);max-height:94vh;padding:18px;border:1px solid rgba(202,157,105,.42);border-radius:18px;background:linear-gradient(145deg,#211e20,#111216);box-shadow:0 24px 90px #000b}
+.sj-chat-image-viewer-panel>img{display:block;max-width:min(86vw,1060px);max-height:calc(88vh - 74px);width:auto;height:auto;object-fit:contain;border-radius:10px}
+.sj-chat-image-viewer-panel>a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:1px solid #a77a4b;border-radius:10px;background:linear-gradient(110deg,#49331f,#34272a);color:#ffe0b4;text-decoration:none;font-size:12px;font-weight:800}
+.sj-chat-image-viewer-close{position:absolute;top:10px;right:10px;z-index:1;display:grid;place-items:center;width:36px;height:36px;border:1px solid #9a7758;border-radius:50%;background:#171416eF;color:#fff;cursor:pointer}
+@media(max-width:700px){.sj-chat-image-viewer{padding:10px}.sj-chat-image-viewer-panel{max-width:96vw;padding:12px;border-radius:14px}.sj-chat-image-viewer-panel>img{max-width:90vw;max-height:78vh}}
