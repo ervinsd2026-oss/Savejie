@@ -27,7 +27,7 @@ export default function AuthGate({ children }) {
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [showPassword,setShowPassword]=useState(false)
-  const [form,setForm]=useState({firstName:'',lastName:'',username:'',email:'',phoneNumber:'',password:'',passwordConfirm:'',gender:'',birthDay:'',birthMonth:'',birthYear:'',termsAccepted:false,privacyAccepted:false})
+  const [form,setForm]=useState({firstName:'',lastName:'',username:'',email:'',emailConfirm:'',phoneNumber:'',password:'',passwordConfirm:'',gender:'',birthDay:'',birthMonth:'',birthYear:'',termsAccepted:false,privacyAccepted:false})
 
   useEffect(()=>{
     fetch('/api/auth/me',{credentials:'same-origin'})
@@ -49,6 +49,7 @@ export default function AuthGate({ children }) {
         const data=await readApiResponse(response); setNotice(data.message||'Parole nomainīta.'); setResetMode('none'); setMode('login'); setResetPassword(''); setResetPasswordConfirm(''); window.history.replaceState({},'',window.location.pathname)
       }else{
         if(mode==='register'){
+          if(form.email.trim().toLowerCase()!==form.emailConfirm.trim().toLowerCase()) throw new Error('E-pasta adreses nesakrīt.')
           if(form.password!==form.passwordConfirm) throw new Error('Paroles nesakrīt.')
           if(!form.gender || !form.birthDay || !form.birthMonth || !form.birthYear) throw new Error('Aizpildi dzimumu un dzimšanas datumu.')
           if(!form.termsAccepted || !form.privacyAccepted) throw new Error('Lai turpinātu, jāpiekrīt Noteikumiem un Privātuma politikai.')
@@ -99,7 +100,7 @@ export default function AuthGate({ children }) {
               <label>{t('Atkārto jauno paroli')}<input type="password" value={resetPasswordConfirm} onChange={e=>setResetPasswordConfirm(e.target.value)} placeholder="Ievadi paroli vēlreiz" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
             </> : <>
               <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
-              <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
+              {mode==='register'&&<label>{t('Apstiprini e-pastu')}<input type="email" value={form.emailConfirm} onChange={e=>change('emailConfirm',e.target.value)} placeholder="Ievadi e-pastu vēlreiz" autoComplete="off" required/></label>}
               {mode==='register'&&<>
                 <label>{t('Mobilā tālruņa numurs')}<span className="auth-phone-wrap"><span>🇱🇻 +371</span><input type="tel" value={form.phoneNumber} onChange={e=>change('phoneNumber',e.target.value.replace(/[^0-9]/g,'').slice(0,8))} placeholder="2XXXXXXX" autoComplete="tel-national" inputMode="numeric" required pattern="2[0-9]{7}" title="Ievadi Latvijas mobilā tālruņa 8 ciparus, sākot ar 2."/></span></label>
               </>}
