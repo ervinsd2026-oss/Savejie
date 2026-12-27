@@ -1188,3 +1188,31 @@
 .sj-group-friend-picker input{accent-color:#c58b4b}
 .sj-group-friend-picker>small{color:#a89d96;font-size:10px}
 @media(max-width:760px){.sj-groups-layout{grid-template-columns:1fr;min-height:calc(100vh - 250px)}.sj-groups-list{border-right:0;border-bottom:1px solid #443a36}.sj-group-thread{min-height:430px}.sj-group-history{max-height:330px;padding:13px}.sj-group-thread-head{padding:11px 13px}.sj-group-thread-head button{padding:7px;font-size:8px}}
+
+
+/* Group cover images, descriptions and invitation actions */
+.sj-group-avatar{overflow:hidden}
+.sj-group-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.sj-group-description-input{width:100%;resize:vertical;min-height:76px;padding:12px;border:1px solid #594737;border-radius:9px;background:#171619;color:#fff;font:inherit;font-size:12px}
+.sj-group-cover-picker{display:grid;justify-items:start;gap:7px}
+.sj-group-cover-button{display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:1px dashed #9b754e;border-radius:11px;background:#211e20;color:#e8c18a;font-size:11px;font-weight:800;cursor:pointer}
+.sj-group-cover-picker>small,.sj-group-invite-hint{color:#a89d96;font-size:9px}
+.sj-group-cover-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sj-group-cover-preview img{width:120px;height:82px;object-fit:cover;border:1px solid #72563b;border-radius:11px}
+.sj-group-cover-preview button{display:inline-flex;align-items:center;gap:5px;padding:8px 10px;border:1px solid #594737;border-radius:8px;background:#292326;color:#e7c28c;font-size:10px;cursor:pointer}
+.sj-group-thread-head .sj-group-avatar{width:48px;height:48px;flex:none}
+.sj-group-thread-head>div{min-width:0}
+.sj-group-thread-head>div small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.45}
+.sj-group-invite-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sj-group-invite-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:7px 12px;border:1px solid #986d3c;border-radius:9px;background:linear-gradient(115deg,#ffe17a,#f28a25);color:#241506;font-size:10px;font-weight:800;cursor:pointer}
+.sj-group-invite-actions button.subtle{border-color:#51464a;background:#29272c;color:#e5dce0}
+.sj-group-invite-actions button:disabled{opacity:.55;cursor:wait}
+.sj-group-invite-status{display:inline-block;margin-top:8px;color:#d7b17c!important}
+.sj-notification-copy{flex:1}
+.sj-notification{cursor:pointer}
+.sj-notification button{cursor:pointer}
+@media(max-width:700px){
+ .sj-group-cover-preview img{width:100px;height:72px}
+ .sj-group-thread-head .sj-group-avatar{width:40px;height:40px}
+ .sj-group-invite-actions button{flex:1}
+}
