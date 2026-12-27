@@ -424,6 +424,9 @@
 .sj-profile-theme-gold .sj-cover{background:radial-gradient(ellipse at 30% 20%,#b77a3455,transparent 55%),linear-gradient(115deg,#332519,#1e1a1b 70%)}
 .sj-profile-theme-midnight .sj-cover{background:radial-gradient(ellipse at 80% 10%,#687aa555,transparent 55%),linear-gradient(115deg,#172231,#1c1b27 70%)}
 .sj-profile-theme-aurora .sj-cover{background:radial-gradient(ellipse at 20% 20%,#6b4c9c77,transparent 48%),radial-gradient(ellipse at 85% 70%,#347b7977,transparent 48%),linear-gradient(115deg,#1d1b2b,#1b2428)}
+.sj-profile-theme-sapphire .sj-cover{background:radial-gradient(ellipse at 18% 22%,#2d8be477,transparent 48%),radial-gradient(ellipse at 86% 76%,#4562b877,transparent 48%),linear-gradient(115deg,#101d36,#172b45)}
+.sj-profile-theme-rose .sj-cover{background:radial-gradient(ellipse at 20% 20%,#d16b9877,transparent 48%),radial-gradient(ellipse at 84% 72%,#a65d8277,transparent 48%),linear-gradient(115deg,#321d2b,#241b2a)}
+.sj-profile-theme-obsidian .sj-cover{background:radial-gradient(ellipse at 25% 18%,#a9a9b044,transparent 48%),radial-gradient(ellipse at 84% 72%,#755e9a55,transparent 48%),linear-gradient(115deg,#090b12,#1b1b25)}
 .sj-theme-select-label select{width:100%;margin-top:7px;padding:11px 12px;border:1px solid #55463d;border-radius:10px;background:#242124;color:#f2e9df;font:inherit}
 .sj-theme-select-label small{display:block;margin-top:6px;color:#d8aa6a;font-size:10px}
 
