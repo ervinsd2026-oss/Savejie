@@ -1,8 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {ShoppingBag,Plus,Search,Camera,Clock,MapPin,Tag,MessageCircle,Trash2,Check,X} from 'lucide-react';
-import {Avatar} from './SocialApp.jsx';
 import './marketplace.css';
 async function request(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options,headers:{accept:'application/json',...(options.body&&!(options.body instanceof FormData)?{'content-type':'application/json'}:{}),...options.headers}});const t=await r.text();let d={};try{d=t?JSON.parse(t):{}}catch{}if(!r.ok)throw new Error(d.error||'Pieprasījums neizdevās.');return d}
+function Avatar({user,size=32}){return <span className="sj-marketplace-avatar" style={{width:size,height:size}}>{user?.avatar_url?<img src={user.avatar_url} alt=""/>:(user?.display_name||'?').slice(0,1).toUpperCase()}</span>}
 const categories=['Elektronika','Auto un transports','Māja un dārzs','Apģērbs un apavi','Bērniem','Sports un atpūta','Skaistums un veselība','Mājdzīvnieki','Pakalpojumi','Cits'];
 const conditions=['Jauns','Lietots — teicamā stāvoklī','Lietots — labā stāvoklī','Lietots — ar defektiem'];
 const empty={title:'',description:'',category:'Elektronika',price:'',price_type:'fixed',condition:'Jauns',brand:'',location:'',delivery:'agreement'};
