@@ -1037,3 +1037,71 @@
 @media(max-width:700px){
   .sj-app{background-attachment:scroll;background-position:center top;}
 }
+
+
+/* Stronger white typography and richer gold accents — preserve layout and Riga background. */
+.sj-app{color:#fff}
+.sj-app h1,.sj-app h2,.sj-app h3,
+.sj-app b,.sj-app strong,
+.sj-brand,.sj-user,
+.sj-post-head b,.sj-stories-heading b,
+.sj-profile-title h1,.sj-friend-section-head h3{
+  color:#fff!important;
+}
+.sj-app p,.sj-app small,.sj-app label,
+.sj-app .sj-discover-intro,
+.sj-app .sj-empty p,.sj-app .sj-placeholder p,
+.sj-app .sj-right-card p,.sj-app .sj-post-head small,
+.sj-app .sj-feed-title small,.sj-app .sj-profile-title small,
+.sj-app .sj-sidebar nav button,
+.sj-app .sj-post-actions button,
+.sj-app .sj-compose-bottom span{
+  color:#d5d3d2;
+}
+.sj-app .sj-welcome p,.sj-app .sj-mini-profile small,
+.sj-app .sj-mini-profile>span:nth-of-type(2){color:#e2ddd7}
+.sj-app .sj-sidebar nav button.active,
+.sj-app .sj-sidebar nav button:hover,
+.sj-app .sj-side-bottom button,
+.sj-app .sj-profile-interests>b,
+.sj-app .sj-private,
+.sj-app .sj-add-story,
+.sj-app .sj-friends-total,
+.sj-app .sj-friend-date,
+.sj-app .sj-friend-state,
+.sj-app .sj-top-icon{
+  color:#ffd27a!important;
+}
+.sj-app .sj-profile-stats b,
+.sj-app .sj-sidebar-stats b,
+.sj-app .sj-match-count,
+.sj-app .sj-friend-tabs button.active,
+.sj-app .sj-friend-tabs button b{
+  color:#ffe0a0!important;
+}
+.sj-app .sj-welcome>span,.sj-app .sj-feed-title span,
+.sj-app .sj-profile-title span,.sj-app .sj-placeholder>span,
+.sj-app .sj-right-card>span,.sj-app .sj-edit-head span,
+.sj-app .sj-friend-section-head>div>span{
+  color:#ffc45e!important;
+}
+.sj-app .sj-compose-bottom button,.sj-app .sj-save,
+.sj-app .sj-friend-actions button:not(.subtle){
+  background:linear-gradient(115deg,#ffe17a 0%,#ffb52e 55%,#f28a25 100%);
+  color:#241506!important;
+  box-shadow:0 5px 20px rgba(255,174,48,.28);
+}
+.sj-app .sj-top-icon.active{
+  color:#ffe4a6!important;
+  border-color:#e8a63e;
+  box-shadow:0 0 0 2px rgba(255,190,75,.25),0 0 22px rgba(255,174,48,.28);
+}
+.sj-app .sj-profile-interests>div>span{
+  color:#ffdda0;
+  border-color:rgba(238,177,91,.72);
+  background:rgba(211,139,49,.16);
+}
+.sj-app .sj-sidebar-stats span,
+.sj-app .sj-stories-heading small,
+.sj-app .sj-stories-empty{color:#d1cbc5}
+.sj-app input::placeholder,.sj-app textarea::placeholder{color:#b9b2ad}
