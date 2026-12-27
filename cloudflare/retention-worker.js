@@ -33,7 +33,7 @@ async function cleanup(env) {
 
   const messages = await env.DB.prepare("SELECT id,media_key FROM messages WHERE expires_at<=? ORDER BY expires_at LIMIT 1000").bind(now).all();
   for (const message of messages.results || []) if (message.media_key) await env.MEDIA.delete(message.media_key).catch(error => console.error("message media cleanup", message.id, error));
-  if (messages.results?.length) await env.DB.prepare("DELETE FROM messages WHERE expires_at<=?").bind(now).run();
+  if (messages.results?.length) await env.DB.batch(messages.results.map(message => env.DB.prepare("DELETE FROM messages WHERE id=? AND expires_at<=?").bind(message.id,now)));
 
   const listings = await env.DB.prepare("SELECT id,media_keys FROM marketplace_listings WHERE expires_at<=? OR status='removed'").bind(now).all();
   for (const listing of listings.results || []) {
