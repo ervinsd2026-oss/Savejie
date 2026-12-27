@@ -211,3 +211,11 @@ CREATE TABLE IF NOT EXISTS admin_emails (
   added_by TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+
+-- Temporary daily answers and greetings expire 24 hours after publication.
+ALTER TABLE posts ADD COLUMN post_type TEXT NOT NULL DEFAULT 'standard';
+ALTER TABLE posts ADD COLUMN visibility TEXT NOT NULL DEFAULT 'public';
+ALTER TABLE posts ADD COLUMN recipient_id TEXT;
+ALTER TABLE posts ADD COLUMN expires_at TEXT;
+CREATE INDEX IF NOT EXISTS posts_special_expiry_idx ON posts(expires_at);
+CREATE INDEX IF NOT EXISTS posts_recipient_idx ON posts(recipient_id,created_at DESC);
