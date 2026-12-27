@@ -838,3 +838,17 @@
 }
 
 @media(max-width:700px){.sj-top{gap:10px;padding:0 13px}.sj-top-actions{gap:6px}.sj-top-icon{width:38px;height:38px}.sj-user span{display:none}}
+
+/* Public friend profile */
+.sj-profile-open-avatar{display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;cursor:pointer;border-radius:50%;flex:0 0 auto}
+.sj-profile-open-avatar:focus-visible,.sj-profile-open-name:focus-visible{outline:2px solid #e8ad50;outline-offset:3px}
+.sj-profile-open-name{display:inline-flex;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.sj-public-profile .sj-profile-body{padding-top:22px}
+.sj-public-profile-back{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.sj-public-profile-back>button{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.04);color:inherit;cursor:pointer}
+.sj-public-profile-back>span{font-size:10px;letter-spacing:.16em;color:var(--sj-muted,#a5a5b3)}
+.sj-public-profile-identity{display:flex;align-items:center;gap:16px;min-width:0}
+.sj-public-profile-identity h1{margin:0 0 5px}
+.sj-public-profile-identity small{color:var(--sj-muted,#a5a5b3)}
+.sj-public-posts-title{margin-top:32px}
+@media(max-width:700px){.sj-public-profile .sj-profile-body{padding:18px 14px 90px}.sj-public-profile .sj-profile-title{align-items:flex-start;gap:12px}.sj-public-profile-identity{gap:11px}.sj-public-profile-identity h1{font-size:22px}.sj-public-profile-back{margin-bottom:16px}}
