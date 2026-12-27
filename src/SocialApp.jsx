@@ -731,6 +731,15 @@ export default function SocialApp({ user: initialUser }) {
      <p>Uzsāc sarunu ar savējiem — dalies ar savu atbildi sākuma plūsmā.</p>
      <button type="button" className="sj-right-action" onClick={()=>{const q=['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()];setDraft(v=>(v.trim()?v.trim()+'\n\n':'')+q+'\n');setActive('home');setNotice('Dienas jautājums pievienots ieraksta melnrakstam.')}}>Atbildēt plūsmā <ChevronRight size={15}/></button>
     </section>
+
+
+    <section className="sj-right-card sj-right-inspiration">
+     <div className="sj-right-card-kicker"><Heart size={15}/> IDEJA SAVĒJIEM</div>
+     <h3>Neliels žests var iepriecināt.</h3>
+     <p>Nosūti draugam personīgu sveicienu, padalies ar skaistu mirkli vai uzaicini savējos uz kopīgu sarunu.</p>
+     <div className="sj-right-inspiration-mark">✦ <span>Īsti cilvēki. Īsti mirkļi.</span></div>
+     <button type="button" className="sj-right-action" onClick={()=>{setDraft(v=>(v.trim()?v.trim()+'\n\n':'')+'Šodien nosūti kādam no savējiem sirsnīgu sveicienu. 🧡');setActive('home');setNotice('Sveiciena ideja pievienota ieraksta melnrakstam.')}}>Uzrakstīt sveicienu <ChevronRight size={15}/></button>
+    </section>
     <section className="sj-right-card sj-right-report">
      <div className="sj-right-card-kicker"><AlertTriangle size={15}/> LIETOTĀJU DROŠĪBA</div>
      <h3>Ziņot par lietotāju</h3>
@@ -741,14 +750,6 @@ export default function SocialApp({ user: initialUser }) {
       <button type="submit" disabled={reportBusy||reportTarget.trim().length<2||reportDescription.trim().length<10}><Send size={15}/>{reportBusy?'Nosūta…':'Nosūtīt sūdzību'}</button>
      </form>
      <small>Sūdzību redzēs tikai Savējie administrators. Tā automātiski nebloķē norādīto kontu.</small>
-    </section>
-
-    <section className="sj-right-card sj-right-inspiration">
-     <div className="sj-right-card-kicker"><Heart size={15}/> IDEJA SAVĒJIEM</div>
-     <h3>Neliels žests var iepriecināt.</h3>
-     <p>Nosūti draugam personīgu sveicienu, padalies ar skaistu mirkli vai uzaicini savējos uz kopīgu sarunu.</p>
-     <div className="sj-right-inspiration-mark">✦ <span>Īsti cilvēki. Īsti mirkļi.</span></div>
-     <button type="button" className="sj-right-action" onClick={()=>{setDraft(v=>(v.trim()?v.trim()+'\n\n':'')+'Šodien nosūti kādam no savējiem sirsnīgu sveicienu. 🧡');setActive('home');setNotice('Sveiciena ideja pievienota ieraksta melnrakstam.')}}>Uzrakstīt sveicienu <ChevronRight size={15}/></button>
     </section>
    </aside>
   </div>
