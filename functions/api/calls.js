@@ -3,7 +3,6 @@ function json(data,status=200){return new Response(JSON.stringify(data),{status,
 export async function onRequest({request,env}){
  if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
  const me=await currentUser(request,env);if(!me)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
- if(me.subscription_status!=="active"||me.subscription_plan!=="premium_plus")return json({calls:[]});
  if(request.method!=="GET")return json({error:"Nepareiza metode."},405);
  try{
   const rows=await env.DB.prepare(`SELECT s.call_id,s.sender_id,s.payload,s.created_at,c.id AS conversation_id,u.display_name,u.username,u.avatar_url
