@@ -123,7 +123,7 @@ export async function onRequest({request,env}){
     if(visibility==="public"){
      const sender=await env.DB.prepare("SELECT display_name FROM users WHERE id=?").bind(me.id).first();
      const recipient=await env.DB.prepare("SELECT display_name FROM users WHERE id=?").bind(recipientId).first();
-     await env.DB.prepare("INSERT INTO posts(id,user_id,body,gift_image_url,gift_name,gift_category,gift_recipient_name,gift_message) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),me.id,`🎁 ${sender?.display_name||"Draugs"} apsveica ${recipient?.display_name||"draugu"} un nosūtīja ${gift.category==="cards"?"apsveikuma kartīti":"dāvanu"}: ${gift.name}.${message?"\\n\\n"+message:""}`,gift.art,gift.name,gift.category,recipient?.display_name||"Draugam",message).run();
+     await env.DB.prepare("INSERT INTO posts(id,user_id,body,gift_image_url,gift_name,gift_category,gift_recipient_name,gift_message) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),me.id,`🎉 ${sender?.display_name||"Draugs"} apsveic ${recipient?.display_name||"draugu"}. Nosūtīja ${gift.category==="cards"?"apsveikuma kartīti":"dāvanu"}: ${gift.name}.`,gift.art,gift.name,gift.category,recipient?.display_name||"Draugam",message).run();
     }
     await env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type) VALUES(?,?,?,'birthday_gift')").bind(crypto.randomUUID(),recipientId,me.id).run().catch(()=>{});
     return json({ok:true,message:visibility==="public"?"Apsveikums publicēts draugu plūsmā!":"Apsveikums nosūtīts privāti!",gift:{id,gift_id:gift.id,recipient_id:recipientId,visibility,message,created_at:new Date().toISOString()}},201);
