@@ -99,13 +99,13 @@ export default function AuthGate({ children }) {
               <label>{t('Jaunā parole')}<input type="password" value={resetPassword} onChange={e=>setResetPassword(e.target.value)} placeholder="Vismaz 10 rakstzīmes" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
               <label>{t('Atkārto jauno paroli')}<input type="password" value={resetPasswordConfirm} onChange={e=>setResetPasswordConfirm(e.target.value)} placeholder="Ievadi paroli vēlreiz" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
             </> : <>
-              {mode==='register'&&<>
-                <div className="auth-name-grid"><label>{t('Vārds')}<input value={form.firstName} onChange={e=>change('firstName',e.target.value)} placeholder={t('Tavs vārds')} autoComplete="given-name" required minLength={1} maxLength={24}/></label><label>{t('Uzvārds')}<input value={form.lastName} onChange={e=>change('lastName',e.target.value)} placeholder={t('Tavs uzvārds')} autoComplete="family-name" required minLength={1} maxLength={24}/></label></div>
-                <label>{t('Lietotājvārds')}<input value={form.username} onChange={e=>change('username',e.target.value)} placeholder="piem. janis_123" autoComplete="username" required minLength={3} maxLength={24} pattern="[A-Za-z0-9_.]+"/></label>
-              </>}
               <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
               {mode==='register'&&<>
                 <label>{t('Mobilā tālruņa numurs')}<span className="auth-phone-wrap"><span>🇱🇻 +371</span><input type="tel" value={form.phoneNumber} onChange={e=>change('phoneNumber',e.target.value.replace(/[^0-9]/g,'').slice(0,8))} placeholder="2XXXXXXX" autoComplete="tel-national" inputMode="numeric" required pattern="2[0-9]{7}" title="Ievadi Latvijas mobilā tālruņa 8 ciparus, sākot ar 2."/></span></label>
+              </>}
+              {mode==='register'&&<>
+                <div className="auth-name-grid"><label>{t('Vārds')}<input value={form.firstName} onChange={e=>change('firstName',e.target.value)} placeholder={t('Tavs vārds')} autoComplete="given-name" required minLength={1} maxLength={24}/></label><label>{t('Uzvārds')}<input value={form.lastName} onChange={e=>change('lastName',e.target.value)} placeholder={t('Tavs uzvārds')} autoComplete="family-name" required minLength={1} maxLength={24}/></label></div>
+                <label>{t('Lietotājvārds')}<input value={form.username} onChange={e=>change('username',e.target.value)} placeholder="piem. janis_123" autoComplete="username" required minLength={3} maxLength={24} pattern="[A-Za-z0-9_.]+"/></label>
               </>}
               <label>{t('Parole')}<span className="auth-password-wrap">
                 <input type={showPassword?'text':'password'} value={form.password} onChange={e=>change('password',e.target.value)} placeholder="Vismaz 10 rakstzīmes" autoComplete={mode==='register'?'new-password':'current-password'} required minLength={10} maxLength={128}/>
