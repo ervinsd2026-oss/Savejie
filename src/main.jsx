@@ -10,4 +10,4 @@ const infoRoutes={'/noteikumi':'noteikumi','/palidziba':'palidziba','/izstradata
 const infoPath=window.location.pathname.split('/').filter(Boolean).join('/')
 const infoPage=infoRoutes['/'+infoPath]
 
-createRoot(document.getElementById('root')).render(<React.StrictMode>{window.location.pathname==='/reklama'?<Ads guest/>:infoPage?<InfoPage page={infoPage}/>:<AuthGate><SocialApp /></AuthGate>}</React.StrictMode>)
+createRoot(document.getElementById('root')).render(<React.StrictMode>{window.location.pathname.replace(/\\/$/,'')==='/reklama'?<Ads guest/>:infoPage?<InfoPage page={infoPage}/>:<AuthGate><SocialApp /></AuthGate>}</React.StrictMode>)
