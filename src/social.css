@@ -1128,6 +1128,24 @@
   text-shadow:0 0 18px rgba(255,177,49,.42);
 }
 
+/* Logout is intentionally gold and must override the generic sidebar label rule. */
+.sj-app .sj-sidebar nav button.sj-nav-logout{
+  color:#ffbf45!important;
+  font-weight:800!important;
+  text-shadow:0 0 10px rgba(255,184,55,.24);
+}
+.sj-app .sj-sidebar nav button.sj-nav-logout svg{
+  color:#ffbf45!important;
+}
+.sj-app .sj-sidebar nav button.sj-nav-logout:hover{
+  color:#ffe09a!important;
+  background:rgba(255,181,75,.14)!important;
+  text-shadow:0 0 14px rgba(255,190,75,.4);
+}
+.sj-app .sj-sidebar nav button.sj-nav-logout:hover svg{
+  color:#ffe09a!important;
+}
+
 /* Subtle woven Lielvārde-inspired textile detail, blended into the header rather than laid over it. */
 .sj-top:before{
   content:"";
