@@ -47,12 +47,13 @@ export async function onRequest({request,env,params}){
    let key=null;
    if(file){
     if(!env.MEDIA)return json({error:"Failu krātuve nav pieslēgta."},503);
-    const isAudio=file.type.startsWith("audio/")&&["audio/webm","audio/ogg","audio/mp4","audio/mpeg","audio/wav","audio/x-m4a","audio/aac"].includes(file.type);
+    const mime=(file.type||"").split(";")[0].trim().toLowerCase();
+    const isAudio=mime.startsWith("audio/")&&["audio/webm","audio/ogg","audio/mp4","audio/mpeg","audio/wav","audio/x-m4a","audio/aac","audio/3gpp","audio/3gpp2","audio/flac"].includes(mime);
     const isImage=["image/jpeg","image/png","image/webp","image/gif"].includes(file.type);
     if((!isAudio&&!isImage)||file.size<1||file.size>10*1024*1024)return json({error:"Pievieno atbalstītu attēlu vai audio ierakstu līdz 10 MB."},400);
-    const ext=isAudio?(file.type.includes("ogg")?"ogg":file.type.includes("mp4")||file.type.includes("m4a")?"m4a":file.type.includes("mpeg")?"mp3":file.type.includes("wav")?"wav":file.type.includes("aac")?"aac":"webm"):"";
+    const ext=isAudio?(mime.includes("ogg")?"ogg":mime.includes("mp4")||mime.includes("m4a")?"m4a":mime.includes("mpeg")?"mp3":mime.includes("wav")?"wav":mime.includes("aac")?"aac":mime.includes("flac")?"flac":mime.includes("3gpp2")?"3g2":mime.includes("3gpp")?"3gp":"webm"):"";
     key="messages/"+id+"/"+crypto.randomUUID()+(ext?"."+ext:"");
-    await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"private, max-age=60"}});
+    await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:isAudio?mime:file.type,cacheControl:"private, max-age=60"}});
    }
    const messageId=crypto.randomUUID();
    try{await env.DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body,media_key) VALUES(?,?,?,?,?)").bind(messageId,id,me.id,text,key).run()}
