@@ -10,7 +10,7 @@ export default function CallSystem({user,selectedConversation,conversationDetail
  const [cameraOff,setCameraOff]=useState(false);
  const [speakerOn,setSpeakerOn]=useState(true);
  const [callError,setCallError]=useState('');
- const pcRef=useRef(null),localStreamRef=useRef(null),remoteVideoRef=useRef(null),localVideoRef=useRef(null);
+ const pcRef=useRef(null),localStreamRef=useRef(null),remoteVideoRef=useRef(null),remoteAudioRef=useRef(null),localVideoRef=useRef(null);
  const callRef=useRef(null),pendingIceRef=useRef([]),seenRef=useRef(new Set()),mountedRef=useRef(true);
  const setCurrent=value=>{callRef.current=value;setCall(value)};
  const send=async(target,type,payload={},mode)=>{
@@ -48,7 +48,7 @@ export default function CallSystem({user,selectedConversation,conversationDetail
   };
   pc.onconnectionstatechange=()=>{
    if(pc.connectionState==='failed'){setCallError('Savienojumu neizdevās izveidot. Pārbaudi tīklu un mēģini vēlreiz.')}
-   if(pc.connectionState==='connected')setCallError('');
+   if(pc.connectionState==='connected'){setCallError('');if(callRef.current?.callId===target.callId)setCurrent({...callRef.current,status:'connected'});}
   };
   return pc;
  };
@@ -92,7 +92,7 @@ export default function CallSystem({user,selectedConversation,conversationDetail
  const rejectCall=async()=>{const item=incoming;if(item){try{await send({callId:item.call_id,conversationId:item.conversation_id},'reject',{})}catch{}}setIncoming(null)};
  const toggleMute=()=>{const next=!muted;localStreamRef.current?.getAudioTracks().forEach(t=>{t.enabled=!next});setMuted(next)};
  const toggleCamera=()=>{const next=!cameraOff;localStreamRef.current?.getVideoTracks().forEach(t=>{t.enabled=!next});setCameraOff(next)};
- useEffect(()=>{mountedRef.current=true;onRegister?.(startCall);return()=>{mountedRef.current=false;onRegister?.(null);stopMedia()}},[onRegister,startCall]);
+ useEffect(()=>{mountedRef.current=true;onRegister?.(startCall);return()=>{mountedRef.current=false;onRegister?.(null);stopMedia()}},[]);
  useEffect(()=>{
   let alive=true;
   const poll=async()=>{
@@ -120,8 +120,8 @@ export default function CallSystem({user,selectedConversation,conversationDetail
      }else if(signal.signal_type==='ice'&&signal.payload&&pcRef.current){
       if(pcRef.current.remoteDescription){try{await pcRef.current.addIceCandidate(new RTCIceCandidate(signal.payload))}catch{}}
       else pendingIceRef.current.push(signal.payload);
-     }else if(signal.signal_type==='reject'){setCallError('Otrs lietotājs zvanu noraidīja.');await finish(false)}
-     else if(signal.signal_type==='hangup'){setCallError('Saruna ir beigusies.');await finish(false)}
+     }else if(signal.signal_type==='reject'){await finish(false);setCallError('Otrs lietotājs zvanu noraidīja.')}
+     else if(signal.signal_type==='hangup'){await finish(false);setCallError('Saruna ir beigusies.')}
     }
    }catch{}finally{processing=false}
   };
@@ -130,13 +130,13 @@ export default function CallSystem({user,selectedConversation,conversationDetail
   return()=>{alive=false;clearInterval(timer);clearTimeout(timeout)};
  },[call?.callId,finish]);
  useEffect(()=>{if(localVideoRef.current&&localStreamRef.current)localVideoRef.current.srcObject=localStreamRef.current},[call,call?.status]);
- useEffect(()=>{if(remoteVideoRef.current&&remoteStream)remoteVideoRef.current.srcObject=remoteStream},[remoteStream]);
+ useEffect(()=>{if(remoteVideoRef.current&&remoteStream)remoteVideoRef.current.srcObject=remoteStream;if(remoteAudioRef.current&&remoteStream){remoteAudioRef.current.srcObject=remoteStream;remoteAudioRef.current.play().catch(()=>{})}},[remoteStream]);
  const other=call?.other||{display_name:incoming?.display_name||'Savējais',avatar_url:incoming?.avatar_url};
  return <>
   {incoming&&!call&&<div className="sj-call-incoming-shade"><section className="sj-call-incoming"><div className="sj-call-avatar">{other.avatar_url?<img src={other.avatar_url} alt=""/>:<span>{(incoming.display_name||'S').slice(0,1)}</span>}</div><span className="sj-call-eyebrow">IENĀKOŠAIS {incoming.payload?.mode==='video'?'VIDEO':'BALSS'} ZVANS</span><h2>{incoming.display_name}</h2><p>@{incoming.username}</p><div className="sj-call-actions"><button className="sj-call-accept" onClick={acceptCall}><Phone size={18}/> Pieņemt</button><button className="sj-call-decline" onClick={rejectCall}><PhoneOff size={18}/> Noraidīt</button></div></section></div>}
   {call&&<div className="sj-call-shade"><section className={'sj-call-window '+(call.mode==='video'?'video':'audio')}>
-   <header><div><span className="sj-call-live-dot"/>{call.status==='calling'?'Zvana…':call.status==='connecting'?'Savieno…':'Saruna'}</div><button onClick={()=>finish(true)} aria-label="Beigt zvanu"><X size={19}/></button></header>
-   <div className="sj-call-stage">
+   <header><div><span className="sj-call-live-dot"/>{call.status==='calling'?'Zvana…':call.status==='connecting'?'Savieno…':call.status==='connected'?'Savienots':'Saruna'}</div><button onClick={()=>finish(true)} aria-label="Beigt zvanu"><X size={19}/></button></header>
+   <audio ref={remoteAudioRef} autoPlay playsInline className="sj-call-audio-output"/><div className="sj-call-stage">
     {call.mode==='video'?<><video ref={remoteVideoRef} className="sj-call-remote-video" autoPlay playsInline/><video ref={localVideoRef} className="sj-call-local-video" autoPlay muted playsInline/><div className="sj-call-name">{other.display_name}</div></>:<div className="sj-call-audio-person"><div className="sj-call-avatar">{other.avatar_url?<img src={other.avatar_url} alt=""/>:<span>{(other.display_name||'S').slice(0,1)}</span>}</div><h2>{other.display_name}</h2><p>{call.status==='calling'?'Gaida atbildi…':call.status==='connecting'?'Veido savienojumu…':'Savienots'}</p><Volume2 size={26}/></div>}
    </div>
    {callError&&<div className="sj-call-error">{callError}</div>}
