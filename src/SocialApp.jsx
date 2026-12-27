@@ -186,7 +186,7 @@ function RichText({text=''}) {
    const key=match[1];
    if(key.startsWith('flag-')){
     const code=key.slice(5).toUpperCase();
-    return FLAG_CODES.includes(code)?<img key={index} className="sj-inline-flag" src={'https://flagcdn.com/w80/'+code.toLowerCase()+'.png'} alt={code+' karogs'} title={code}/>:null;
+    return FLAG_CODES.includes(code)?<span key={index} className="sj-inline-flag" role="img" aria-label={code+' karogs'} title={code}>{flagEmoji(code)}</span>:null;
    }
    return PREMIUM_REACTION_MAP[key]?<ReactionArtwork key={index} reactionKey={key} className="sj-inline-sticker"/>:null;
   }
