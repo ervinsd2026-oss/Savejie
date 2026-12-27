@@ -128,7 +128,8 @@ export async function onRequest({request,env}){
      const recipient=await env.DB.prepare("SELECT display_name FROM users WHERE id=?").bind(recipientId).first();
      giftPostId=crypto.randomUUID();
      const postBody="🎉 "+(sender?.display_name||"Draugs")+" apsveic "+(recipient?.display_name||"draugu")+". Nosūtīja "+(gift.category==="cards"?"apsveikuma kartīti":"dāvanu")+": "+gift.name+". ";
-     await env.DB.prepare("INSERT INTO posts(id,user_id,body,gift_image_url,gift_name,gift_category,gift_recipient_name,gift_message) VALUES(?,?,?,?,?,?,?,?)").bind(giftPostId,me.id,postBody,gift.art,gift.name,gift.category,recipient?.display_name||"Draugam",message).run();
+     const expiresAt=new Date(Date.now()+24*60*60*1000).toISOString();
+     await env.DB.prepare("INSERT INTO posts(id,user_id,body,gift_image_url,gift_name,gift_category,gift_recipient_name,gift_message,expires_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(giftPostId,me.id,postBody,gift.art,gift.name,gift.category,recipient?.display_name||"Draugam",message,expiresAt).run();
     }
     await env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,post_id) VALUES(?,?,?,'birthday_gift',?)").bind(crypto.randomUUID(),recipientId,me.id,giftPostId).run().catch(()=>{});
     return json({ok:true,message:visibility==="public"?"Apsveikums publicēts draugu plūsmā!":"Apsveikums nosūtīts privāti!",gift:{id,gift_id:gift.id,recipient_id:recipientId,visibility,message,created_at:new Date().toISOString()}},201);
