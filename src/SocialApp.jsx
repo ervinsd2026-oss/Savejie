@@ -156,9 +156,9 @@ function RichText({text=''}) {
 
 function escapeDraftHtml(value){return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function draftToEditorHtml(value){
- return String(value||'').split(/(\\[\\[sj:[a-z0-9_-]+\\]\\])/gi).map(part=>{
-  const match=part.match(/^\\[\\[sj:([a-z0-9_-]+)\\]\\]$/i);
-  if(!match)return escapeDraftHtml(part).replace(/\\n/g,'<br>');
+ return String(value||'').split(/(\[\[sj:[a-z0-9_-]+\]\])/gi).map(part=>{
+  const match=part.match(/^\[\[sj:([a-z0-9_-]+)\]\]$/i);
+  if(!match)return escapeDraftHtml(part).replace(/\n/g,'<br>');
   const key=match[1];
   if(key.startsWith('flag-')){
    const code=key.slice(5).toUpperCase();
@@ -173,12 +173,12 @@ function editorToDraft(root){
   if(node.nodeType===3)return node.nodeValue||'';
   if(node.nodeType!==1)return '';
   if(node.dataset&&node.dataset.sjToken)return '[[sj:'+node.dataset.sjToken+']]';
-  if(node.tagName==='BR')return '\\n';
+  if(node.tagName==='BR')return '\n';
   let result=Array.from(node.childNodes).map(walk).join('');
-  if((node.tagName==='DIV'||node.tagName==='P')&&node.parentNode!==root)result+='\\n';
+  if((node.tagName==='DIV'||node.tagName==='P')&&node.parentNode!==root)result+='\n';
   return result;
  };
- return Array.from(root.childNodes).map(walk).join('').replace(/\\n$/,'');
+ return Array.from(root.childNodes).map(walk).join('').replace(/\n$/,'');
 }
 function RichDraftEditor({value,onChange,editorRef,placeholder,maxLength=500,className='',onFocus}){
  const local=useRef(null);
