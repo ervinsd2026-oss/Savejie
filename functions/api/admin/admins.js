@@ -1,4 +1,4 @@
-import { currentUser, isPrimaryAdmin } from "../_auth.js";
+import { currentUser, isAdminUser } from "../_auth.js";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -16,7 +16,7 @@ export async function onRequest({ request, env }) {
   if (!env.DB) return json({ error: "Datubāze nav pieslēgta." }, 503);
   const actor = await currentUser(request, env);
   if (!actor) return json({ error: "Lai turpinātu, pieslēdzies." }, 401);
-  if (!isPrimaryAdmin(actor)) return json({ error: "Administratoru piekļuves var pārvaldīt tikai galvenais administrators." }, 403);
+  if (!isAdminUser(actor)) return json({ error: "Administratoru piekļuves var pārvaldīt tikai administrators." }, 403);
   try {
     await ensure(env.DB);
     if (request.method === "GET") {
