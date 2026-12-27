@@ -36,10 +36,12 @@ export async function onRequest({ request, env }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return json({ error: "Ievadi derīgu e-pasta adresi." }, 400);
     if (email === "daukstse2022@gmail.com") return json({ error: "Galveno administratoru nevar pievienot vai noņemt no šī saraksta." }, 400);
     if (action === "add") {
+      const account = await env.DB.prepare("SELECT id,email FROM users WHERE lower(email)=lower(?) LIMIT 1").bind(email).first();
+      if (!account) return json({ error: "Šim e-pastam Savējos vēl nav reģistrēta konta. Vispirms personai jāizveido konts, un tikai pēc tam to varēsi pievienot administratoriem." }, 404);
       const existing = await env.DB.prepare("SELECT email FROM admin_emails WHERE email=? COLLATE NOCASE").bind(email).first();
       if (existing) return json({ error: "Šis e-pasts jau ir administratoru sarakstā." }, 409);
-      await env.DB.prepare("INSERT INTO admin_emails (email,added_by) VALUES (?,?)").bind(email, actor.id).run();
-      return json({ success: true, message: "E-pasts pievienots administratoru sarakstam. Ja konts jau pastāv, piekļuve ir aktīva; citādi tā aktivizēsies pēc reģistrācijas ar šo e-pastu." }, 201);
+      await env.DB.prepare("INSERT INTO admin_emails (email,added_by) VALUES (?,?)").bind(account.email, actor.id).run();
+      return json({ success: true, message: "Reģistrētais Savējie konts ir pievienots administratoriem. Pilnā administratora piekļuve ir aktivizēta." }, 201);
     }
     if (action === "remove") {
       const result = await env.DB.prepare("DELETE FROM admin_emails WHERE email=? COLLATE NOCASE").bind(email).run();
