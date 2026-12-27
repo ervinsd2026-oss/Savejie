@@ -1,5 +1,5 @@
 import { currentUser } from "./_auth.js";
-import { getPlan } from "./_premium.js";
+import { getPlan, storageAllowance, formatBytes } from "./_premium.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 const imageTypes={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
 const categories=["Elektronika","Auto un transports","Māja un dārzs","Apģērbs un apavi","Bērniem","Sports un atpūta","Skaistums un veselība","Mājdzīvnieki","Pakalpojumi","Cits"];
@@ -36,7 +36,7 @@ export async function onRequest({request,env}){
    const files=form.getAll("images").filter(f=>f&&typeof f.arrayBuffer==="function"&&f.size>0);
    if(files.length<1||files.length>5)return json({error:"Pievieno no 1 līdz 5 produkta fotogrāfijām."},400);
    if(!env.MEDIA)return json({error:"Attēlu krātuve nav pieslēgta."},503);
-   const plan=await getPlan(me.id,env),duration=plan==="premium_plus"?30:plan==="premium"?7:1;
+   const allowance=await storageAllowance(me.id,env),plan=allowance.plan,duration=plan==="premium_plus"?30:plan==="premium"?7:1,totalSize=files.reduce((sum,f)=>sum+f.size,0);if(totalSize>allowance.available)return json({error:"Krātuves limits sasniegts. Tavs "+plan+" plāns ļauj izmantot vēl "+formatBytes(allowance.available)+". Apskati Premium plānus."},413);
    const keys=[];
    for(const file of files){const ext=imageTypes[file.type];if(!ext||file.size>8*1024*1024)return json({error:"Katram attēlam jābūt JPG, PNG vai WEBP formātā un līdz 8 MB."},400);}
    const id=crypto.randomUUID();
