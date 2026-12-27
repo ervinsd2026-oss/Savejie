@@ -2659,7 +2659,10 @@
 
 
 /* Public community groups and approval-based joining */
-.sj-discover-groups-title{margin-top:16px;padding-top:14px;border-top:1px solid #443a36}
+.sj-discover-groups-section{margin-top:18px;padding:14px 0 4px;border-top:1px solid #443a36;min-width:0}
+.sj-discover-groups-title{margin:0 0 10px;padding:0;border:0}
+.sj-discover-groups-section>.sj-discover-group-card{display:inline-flex;vertical-align:top;width:min(320px,100%);margin:0 10px 10px 0;border:1px solid #40383a;border-radius:12px;min-height:110px}
+.sj-discover-groups-section>.sj-message-empty{max-width:440px;border-radius:10px}
 .sj-discover-empty{padding:14px!important;font-size:11px;line-height:1.5}
 .sj-discover-group-card{display:flex;align-items:flex-start;gap:11px;padding:12px;border-bottom:1px solid #3b3432;background:linear-gradient(110deg,#262225,#211f22)}
 .sj-discover-group-copy{display:grid;gap:6px;min-width:0;flex:1}
@@ -2668,4 +2671,4 @@
 .sj-discover-group-copy>p{margin:0;color:#d0c4bb;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 .sj-discover-group-copy>button{justify-self:start;min-height:31px;padding:7px 12px;border:1px solid #9a6d3e;border-radius:9px;background:linear-gradient(115deg,#ffe17a,#f28a25);color:#241506;font-size:10px;font-weight:800;cursor:pointer}
 .sj-discover-group-copy>button:disabled{border-color:#5a514c;background:#343033;color:#c0b5ac;cursor:default}
-@media(max-width:760px){.sj-discover-group-card{padding:11px}.sj-discover-group-copy>button{min-height:36px}}
+@media(max-width:760px){.sj-discover-groups-section{margin-top:14px;padding-top:12px}.sj-discover-groups-section>.sj-discover-group-card{display:flex;width:min(86vw,340px);margin-right:8px;flex:0 0 auto}.sj-discover-group-card{padding:11px}.sj-discover-group-copy>button{min-height:36px}}
