@@ -46,16 +46,19 @@ export async function onRequest({request,env}){
    await env.DB.prepare("UPDATE user_reports SET status=?,reviewed_by=?,reviewed_at=? WHERE id=?").bind(status,user.id,status==="pending"?null:new Date().toISOString(),reportId).run();
    return json({success:true,message:status==="closed"?"Sūdzība atzīmēta kā atrisināta.":status==="reviewed"?"Sūdzība atzīmēta kā izskatīta.":"Sūdzība atgriezta neizskatīto sarakstā."});
   }
-  const reportedName=String(data?.reportedName||"").trim().replace(/\\s+/g," ").slice(0,120);
+  const reportedName=String(data?.reportedName||"").trim().replace(/\s+/g," ").slice(0,120);
   const description=String(data?.description||"").trim().slice(0,3000);
   if(reportedName.length<2)return json({error:"Norādi lietotāja vārdu, uzvārdu vai lietotājvārdu."},400);
   if(description.length<10)return json({error:"Lūdzu, apraksti sūdzību vismaz 10 rakstzīmēs."},400);
-  const recent=await env.DB.prepare("SELECT COUNT(*) AS total FROM user_reports WHERE reporter_id=? AND created_at>=datetime('now','-1 hour')").bind(user.id).first();
+  const recent=await env.DB.prepare("SELECT COUNT(*) AS total FROM user_reports WHERE reporter_id=? AND julianday(created_at)>=julianday('now','-1 hour')").bind(user.id).first();
   if(Number(recent?.total||0)>=5)return json({error:"Stundas laikā vari nosūtīt ne vairāk kā 5 sūdzības."},429);
   const lookup=reportedName.replace(/^@/,"");
-  const matches=await env.DB.prepare("SELECT id,username,display_name FROM users WHERE lower(username)=lower(?) OR lower(display_name)=lower(?) ORDER BY CASE WHEN lower(username)=lower(?) THEN 0 ELSE 1 END LIMIT 2").bind(lookup,reportedName,lookup).all();
-  const found=matches.results||[];
-  const target=found.length===1?found[0]:null;
+  let target=await env.DB.prepare("SELECT id,username,display_name FROM users WHERE lower(username)=lower(?) LIMIT 1").bind(lookup).first();
+  if(!target){
+   const matches=await env.DB.prepare("SELECT id,username,display_name FROM users WHERE lower(display_name)=lower(?) LIMIT 2").bind(reportedName).all();
+   const found=matches.results||[];
+   target=found.length===1?found[0]:null;
+  }
   if(target?.id===user.id)return json({error:"Par savu kontu sūdzību iesniegt nevar."},400);
   const id=crypto.randomUUID();
   await env.DB.prepare("INSERT INTO user_reports(id,reporter_id,target_user_id,reported_name,description) VALUES(?,?,?,?,?)").bind(id,user.id,target?.id||null,reportedName,description).run();
