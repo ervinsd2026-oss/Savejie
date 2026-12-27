@@ -32,7 +32,7 @@ export async function onRequest({request,env,params}){
     const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM story_views WHERE story_id=?").bind(params.id).first();
     const plan=await getPlan(user.id,env);
     if(plan==="free")return json({viewCount:count?.total||0,canViewList:false});
-    const rows=await env.DB.prepare("SELECT u.id AS user_id,u.username,u.display_name,u.avatar_url,v.viewed_at FROM story_views v JOIN users u ON u.id=v.user_id WHERE v.story_id=? ORDER BY v.viewed_at DESC LIMIT 200").bind(params.id).all();
+    const rows=await env.DB.prepare("SELECT u.id AS user_id,u.username,u.display_name,u.avatar_url,v.viewed_at FROM story_views v JOIN users u ON u.id=v.user_id WHERE v.story_id=? ORDER BY v.viewed_at DESC").bind(params.id).all();
     return json({viewCount:count?.total||0,canViewList:true,viewers:rows.results||[]});
   }
 
