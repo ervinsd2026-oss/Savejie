@@ -27,7 +27,7 @@ export default function AuthGate({ children }) {
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [showPassword,setShowPassword]=useState(false)
-  const [form,setForm]=useState({displayName:'',username:'',email:'',password:''})
+  const [form,setForm]=useState({firstName:'',lastName:'',username:'',email:'',phoneNumber:'',password:'',passwordConfirm:'',gender:'',birthDay:'',birthMonth:'',birthYear:'',termsAccepted:false,privacyAccepted:false})
 
   useEffect(()=>{
     fetch('/api/auth/me',{credentials:'same-origin'})
@@ -48,6 +48,11 @@ export default function AuthGate({ children }) {
         const response=await fetch('/api/auth/password-reset-confirm',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({token:resetToken,password:resetPassword})})
         const data=await readApiResponse(response); setNotice(data.message||'Parole nomainīta.'); setResetMode('none'); setMode('login'); setResetPassword(''); setResetPasswordConfirm(''); window.history.replaceState({},'',window.location.pathname)
       }else{
+        if(mode==='register'){
+          if(form.password!==form.passwordConfirm) throw new Error('Paroles nesakrīt.')
+          if(!form.gender || !form.birthDay || !form.birthMonth || !form.birthYear) throw new Error('Aizpildi dzimumu un dzimšanas datumu.')
+          if(!form.termsAccepted || !form.privacyAccepted) throw new Error('Lai turpinātu, jāpiekrīt Noteikumiem un Privātuma politikai.')
+        }
         const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(form)})
         const data=await readApiResponse(response)
         if(!data.user) throw new Error('Serveris neapstiprināja konta izveidi. Mēģini vēlreiz.')
@@ -95,16 +100,25 @@ export default function AuthGate({ children }) {
               <label>{t('Atkārto jauno paroli')}<input type="password" value={resetPasswordConfirm} onChange={e=>setResetPasswordConfirm(e.target.value)} placeholder="Ievadi paroli vēlreiz" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
             </> : <>
               {mode==='register'&&<>
-                <label>{t('Vārds un uzvārds')}<input value={form.displayName} onChange={e=>change('displayName',e.target.value)} placeholder={t('Tavs vārds')} autoComplete="name" required minLength={2} maxLength={48}/></label>
+                <div className="auth-name-grid"><label>{t('Vārds')}<input value={form.firstName} onChange={e=>change('firstName',e.target.value)} placeholder={t('Tavs vārds')} autoComplete="given-name" required minLength={1} maxLength={24}/></label><label>{t('Uzvārds')}<input value={form.lastName} onChange={e=>change('lastName',e.target.value)} placeholder={t('Tavs uzvārds')} autoComplete="family-name" required minLength={1} maxLength={24}/></label></div>
                 <label>{t('Lietotājvārds')}<input value={form.username} onChange={e=>change('username',e.target.value)} placeholder="piem. janis_123" autoComplete="username" required minLength={3} maxLength={24} pattern="[A-Za-z0-9_.]+"/></label>
               </>}
               <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
+              {mode==='register'&&<>
+                <label>{t('Mobilā tālruņa numurs')}<span className="auth-phone-wrap"><span>🇱🇻 +371</span><input type="tel" value={form.phoneNumber} onChange={e=>change('phoneNumber',e.target.value.replace(/[^0-9]/g,'').slice(0,8))} placeholder="2XXXXXXX" autoComplete="tel-national" inputMode="numeric" required pattern="2[0-9]{7}" title="Ievadi Latvijas mobilā tālruņa 8 ciparus, sākot ar 2."/></span></label>
+              </>}
               <label>{t('Parole')}<span className="auth-password-wrap">
                 <input type={showPassword?'text':'password'} value={form.password} onChange={e=>change('password',e.target.value)} placeholder="Vismaz 10 rakstzīmes" autoComplete={mode==='register'?'new-password':'current-password'} required minLength={10} maxLength={128}/>
                 <button className="auth-password-toggle" type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Paslēpt paroli':'Parādīt paroli'} aria-pressed={showPassword} title={showPassword?'Paslēpt paroli':'Parādīt paroli'}>
                   {showPassword?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.8 10.8 0 0112 5c5.2 0 9 5.5 9 7a10.7 10.7 0 01-3 4.2M6.2 6.2C3.9 7.7 2 10.4 2 12c0 1.5 3.8 7 10 7 1.2 0 2.3-.2 3.3-.6" /></svg>:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>}
                 </button>
               </span></label>
+              {mode==='register'&&<>
+                <label>{t('Atkārto paroli')}<input type="password" value={form.passwordConfirm} onChange={e=>change('passwordConfirm',e.target.value)} placeholder="Ievadi paroli vēlreiz" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
+                <div className="auth-register-group"><span className="auth-register-label">{t('Dzimums')}</span><div className="auth-gender-options"><label><input type="radio" name="gender" value="male" checked={form.gender==='male'} onChange={e=>change('gender',e.target.value)}/><span>Vīrietis</span></label><label><input type="radio" name="gender" value="female" checked={form.gender==='female'} onChange={e=>change('gender',e.target.value)}/><span>Sieviete</span></label></div></div>
+                <div className="auth-register-group"><span className="auth-register-label">{t('Dzimšanas datums')}</span><div className="auth-birth-grid"><select aria-label="Diena" value={form.birthDay} onChange={e=>change('birthDay',e.target.value)} required><option value="">Diena</option>{Array.from({length:31},(_,i)=><option key={i+1} value={String(i+1).padStart(2,'0')}>{i+1}</option>)}</select><select aria-label="Mēnesis" value={form.birthMonth} onChange={e=>change('birthMonth',e.target.value)} required><option value="">Mēnesis</option>{['Janvāris','Februāris','Marts','Aprīlis','Maijs','Jūnijs','Jūlijs','Augusts','Septembris','Oktobris','Novembris','Decembris'].map((m,i)=><option key={m} value={String(i+1).padStart(2,'0')}>{m}</option>)}</select><select aria-label="Gads" value={form.birthYear} onChange={e=>change('birthYear',e.target.value)} required><option value="">Gads</option>{Array.from({length:100},(_,i)=>new Date().getFullYear()-10-i).map(y=><option key={y} value={y}>{y}</option>)}</select></div></div>
+                <div className="auth-consents"><label><input type="checkbox" checked={form.termsAccepted} onChange={e=>change('termsAccepted',e.target.checked)}/><span>Piekrītu Lietošanas noteikumiem.</span></label><label><input type="checkbox" checked={form.privacyAccepted} onChange={e=>change('privacyAccepted',e.target.checked)}/><span>Piekrītu Privātuma politikai.</span></label></div>
+              </>}
             </>}
             {notice&&<div className="auth-notice" role="status">{notice}</div>}
             {error&&<div className="auth-error" role="alert">{error}</div>}
