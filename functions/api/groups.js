@@ -29,7 +29,7 @@ export async function onRequest({request,env}){
   let body={},cover=null;
   if(type.includes("multipart/form-data")){
    const form=await request.formData();
-   body={action:String(form.get("action")||"create"),title:String(form.get("title")||""),description:String(form.get("description")||""),memberIds:JSON.parse(String(form.get("memberIds")||"[]"))};
+   body={action:String(form.get("action")||"create"),groupId:String(form.get("groupId")||""),title:String(form.get("title")||""),description:String(form.get("description")||""),memberIds:JSON.parse(String(form.get("memberIds")||"[]"))};
    cover=form.get("cover");if(cover&&typeof cover.arrayBuffer!=="function")cover=null;
   }else body=await request.json().catch(()=>({}));
   const action=String(body.action||"create");
@@ -123,10 +123,17 @@ export async function onRequest({request,env}){
    await env.DB.prepare("UPDATE group_invites SET status='declined',responded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE group_id=? AND invitee_id=? AND status='accepted'").bind(groupId,uid).run();
    return json({ok:true});
   }
-  if(action==="rename"){
-   if(group.created_by!==me.id)return json({error:"Grupas nosaukumu var mainīt tikai tās izveidotājs."},403);
-   const title=String(body.title||"").trim().slice(0,60);if(title.length<2)return json({error:"Nosaukumam jābūt vismaz 2 rakstzīmēm."},400);
-   await env.DB.prepare("UPDATE conversations SET title=? WHERE id=?").bind(title,groupId).run();return json({ok:true,title});
+  if(action==="edit"){
+   if(group.created_by!==me.id)return json({error:"Grupu var rediģēt tikai tās izveidotājs."},403);
+   const title=String(body.title||"").trim().slice(0,60),description=String(body.description||"").trim().slice(0,500);
+   if(title.length<2)return json({error:"Grupas nosaukumam jābūt vismaz 2 rakstzīmēm."},400);
+   let coverKey=null;
+   if(cover){const allowed={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};if(!allowed[cover.type]||cover.size<1||cover.size>5*1024*1024)return json({error:"Grupas attēlam izvēlies JPG, PNG, WEBP vai GIF līdz 5 MB."},400);if(!env.MEDIA)return json({error:"Attēlu krātuve nav pieslēgta."},503);coverKey="group-covers/"+crypto.randomUUID()+"."+allowed[cover.type];}
+   const old=await env.DB.prepare("SELECT cover_key FROM group_details WHERE group_id=?").bind(groupId).first();
+   if(coverKey)await env.MEDIA.put(coverKey,await cover.arrayBuffer(),{httpMetadata:{contentType:cover.type,cacheControl:"private, max-age=3600"}});
+   try{await env.DB.batch([env.DB.prepare("UPDATE conversations SET title=? WHERE id=? AND created_by=?").bind(title,groupId,me.id),env.DB.prepare("UPDATE group_details SET description=?,cover_key=COALESCE(?,cover_key) WHERE group_id=?").bind(description,coverKey,groupId)]);}catch(e){if(coverKey)await env.MEDIA.delete(coverKey).catch(()=>{});throw e}
+   if(coverKey&&old?.cover_key&&env.MEDIA)await env.MEDIA.delete(old.cover_key).catch(()=>{});
+   return json({ok:true,title,description});
   }
   return json({error:"Nezināma darbība."},400);
  }catch(e){console.error("groups API",e);return json({error:"Neizdevās apstrādāt grupu."},500)}
