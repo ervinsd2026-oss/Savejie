@@ -49,6 +49,7 @@ export async function onRequest({request,env}){
       const isVideo=!!videoTypes[file.type];
       if(!ext)return json({error:"Atļauti JPG, PNG, WEBP, GIF, MP4 un WEBM faili."},400);
       if(file.size>(isVideo?50:12)*1024*1024)return json({error:isVideo?"Video nedrīkst pārsniegt 50 MB.":"Attēls nedrīkst pārsniegt 12 MB."},400);
+      if(isVideo){const duration=Number(form.get("durationSeconds"));if(!Number.isFinite(duration)||duration<=0||duration>60)return json({error:"Reklāmas video nedrīkst būt garāks par 60 sekundēm."},400)}
       if(!env.MEDIA)return json({error:"Failu krātuve nav pieslēgta."},503);
       const allowance=await storageAllowance(me.id,env);
       if(file.size>allowance.available)return json({error:"Krātuves limits sasniegts. Tavs "+allowance.plan+" plāns ļauj izmantot vēl "+formatBytes(allowance.available)+". Apskati Premium plānus."},413);
