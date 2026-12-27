@@ -166,3 +166,5 @@ CREATE TABLE IF NOT EXISTS ads (
 );
 CREATE INDEX IF NOT EXISTS ads_status_expiry_idx ON ads(status,expires_at);
 CREATE INDEX IF NOT EXISTS ads_user_created_idx ON ads(user_id,created_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ads_payment_reference_unique ON ads(payment_reference) WHERE payment_reference IS NOT NULL AND payment_reference<>'';
