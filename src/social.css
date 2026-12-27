@@ -1220,3 +1220,10 @@
 .sj-group-delete-button{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;padding:9px 13px!important;border:1px solid rgba(202,104,75,.58)!important;border-radius:9px;background:rgba(112,43,37,.28)!important;color:#ffc0a9!important;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
 .sj-group-delete-button:hover{background:rgba(142,53,43,.42)!important;border-color:rgba(232,132,97,.8)!important}
 @media(max-width:520px){.sj-group-thread-head{flex-wrap:wrap}.sj-group-delete-button{margin-left:auto}}
+
+
+.sj-group-create-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.sj-group-create-heading>div{min-width:0}
+.sj-group-create-close{flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;padding:0!important;display:grid!important;place-items:center;border:1px solid rgba(220,91,81,.48)!important;border-radius:9px!important;background:rgba(132,43,42,.22)!important;color:#ff8f86!important;cursor:pointer}
+.sj-group-create-close:hover{background:rgba(165,52,48,.42)!important;border-color:rgba(255,117,105,.8)!important}
+.sj-group-create-close:disabled{opacity:.45;cursor:not-allowed}
