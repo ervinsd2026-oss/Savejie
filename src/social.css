@@ -2708,3 +2708,13 @@
 .sj-post-compose-input-row>.sj-post-compose-tools>.sj-emoji-toggle{width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid #5b4631;border-radius:10px;background:#302821;color:#f2bd70;cursor:pointer;font-size:0;}
 .sj-post-compose-input-row>.sj-post-compose-tools>.sj-reaction-library,.sj-post-compose-input-row>.sj-post-compose-tools>.sj-emoji-picker{left:auto;right:0;bottom:calc(100% + 9px);}
 @media(max-width:600px){.sj-post-compose-input-row{gap:6px}.sj-post-compose-input-row>.sj-post-compose-tools{padding:5px}.sj-post-compose-input-row>.sj-post-compose-tools>.sj-emoji-toggle{width:36px;height:36px}}
+
+
+/* Match the post composer emoji control to the compact inline comment composer. */
+.sj-post-composer-wrap{position:relative;display:flex;align-items:center;gap:7px;min-width:0;padding:9px 10px;border:1px solid #3b3b40;border-radius:13px;background:#252528;}
+.sj-post-composer-wrap:focus-within{border-color:#8a633c;box-shadow:0 0 0 2px #c88b3b18;}
+.sj-post-compose-editor{flex:1 1 0;width:0;min-width:0;min-height:75px;max-height:220px;overflow-y:auto;outline:none;color:#fff;font:13px/1.55 inherit;white-space:pre-wrap;overflow-wrap:anywhere;}
+.sj-post-compose-editor:empty:before{content:attr(data-placeholder);color:#929096;pointer-events:none;}
+.sj-post-composer-wrap>.sj-emoji-toggle{flex:none;width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid #5b4631;border-radius:10px;background:#302821;color:#f2bd70;cursor:pointer;}
+.sj-post-composer-wrap>.sj-reaction-library,.sj-post-composer-wrap>.sj-emoji-picker{position:absolute;z-index:25;right:0;left:auto;bottom:calc(100% + 9px);max-width:calc(100vw - 42px);}
+@media(max-width:600px){.sj-post-composer-wrap{gap:5px;padding:8px}.sj-post-compose-editor{min-height:68px}.sj-post-composer-wrap>.sj-emoji-toggle{width:34px;height:34px;}}
