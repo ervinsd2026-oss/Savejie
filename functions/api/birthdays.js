@@ -59,7 +59,7 @@ const GIFTS=[
 ,{id:"baby_doll",name:"Lellīte rozā tērpā",price:250,art:"https://mint.gg/free-3d-models/png/plastic-baby-doll.png?v=2026-12-18",category:"toys"}
 ,{id:"plush_cat",name:"Plīša kaķēns",price:250,art:"https://mint.gg/free-3d-models/png/plush-cat-toy-clip-art.png?v=1",category:"toys"}
 ,{id:"plush_penguin",name:"Plīša pingvīnēns",price:250,art:"https://mint.gg/free-3d-models/png/plush-penguin-toy-clip-art.png?v=1",category:"toys"}
-,{id:"plush_monkey_art",name:"Mīļais plīša mērkaķītis",price:250,art:"https://mint.gg/free-3d-models/png/plush-monkey-toy-clip-art.png?v=1",category:"toys"}
+,{id:"plush_monkey_art",name:"Mīļais plīša mērkaķītis",price:250,art:"https://mint.gg/free-3d-models/png/plush-monkey-toy-clip-art.png?v=1",category:"toys"},
 
 {id:"balloon_blue",name:"Zilais hēlija balons",price:250,art:"https://mint.gg/free-3d-models/png/blue-party-balloon.png?v=2026-12-27",artFilter:"none",category:"balloons"},
 {id:"balloon_sky",name:"Debeszilais hēlija balons",price:250,art:"https://mint.gg/free-3d-models/png/blue-party-balloon.png?v=2026-12-27",artFilter:"hue-rotate(18deg) saturate(1.1)",category:"balloons"},
