@@ -2700,3 +2700,11 @@
 /* Push opt-in is a phone-only control; desktop browsers keep the normal notification center. */
 .sj-birthday-push-row{display:none!important}
 @media(max-width:767px) and (hover:none) and (pointer:coarse){.sj-birthday-push-row{display:flex!important}}
+
+/* Keep the post emoji control in the same input row, like the comment composer. */
+.sj-post-compose-input-row{position:relative;display:flex;align-items:stretch;gap:8px;width:100%;}
+.sj-post-compose-input-row>textarea{flex:1 1 auto;min-width:0;width:0;}
+.sj-post-compose-input-row>.sj-post-compose-tools{position:relative;display:flex;align-items:flex-start;flex:none;margin:0;padding:7px;border:1px solid #3b3b40;border-radius:13px;background:#252528;}
+.sj-post-compose-input-row>.sj-post-compose-tools>.sj-emoji-toggle{width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid #5b4631;border-radius:10px;background:#302821;color:#f2bd70;cursor:pointer;font-size:0;}
+.sj-post-compose-input-row>.sj-post-compose-tools>.sj-reaction-library,.sj-post-compose-input-row>.sj-post-compose-tools>.sj-emoji-picker{left:auto;right:0;bottom:calc(100% + 9px);}
+@media(max-width:600px){.sj-post-compose-input-row{gap:6px}.sj-post-compose-input-row>.sj-post-compose-tools{padding:5px}.sj-post-compose-input-row>.sj-post-compose-tools>.sj-emoji-toggle{width:36px;height:36px}}
