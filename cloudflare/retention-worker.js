@@ -107,7 +107,7 @@ async function sendBirthdayPush(env){await env.DB.prepare("CREATE TABLE IF NOT E
 
 export default {
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(Promise.allSettled([cleanup(env),sendBirthdayPush(env)]));
+    ctx.waitUntil(Promise.allSettled([cleanup(env),sendBirthdayPush(env),sendQueuedNotificationPush(env)]));
   },
   async fetch() {
     return new Response("Savējie retention worker is active.");
