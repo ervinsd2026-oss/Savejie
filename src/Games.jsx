@@ -25,7 +25,7 @@ const GAMES=[
 
 
 function nativeGameDoc(id){
- const common = \`<!doctype html><html lang="lv"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>
+ const common = `<!doctype html><html lang="lv"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>
  *{box-sizing:border-box}body{margin:0;background:#101116;color:#f7eee2;font:15px system-ui,Arial;display:flex;justify-content:center;min-height:100vh;padding:18px}
  main{width:min(100%,680px);text-align:center}.sub{color:#c6b7a5;font-size:13px;margin:6px 0 15px}
  button{background:#33271f;border:1px solid #987044;color:#ffdda7;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer;margin:3px}
@@ -59,7 +59,7 @@ function nativeGameDoc(id){
  }else{
  document.getElementById('title').textContent='Tetris';document.getElementById('help').textContent='Bultiņas: kustība · ↑ pagriezt · Space: nomest · telefonā izmanto pogas.';let W=10,H=20,board=Array.from({length:H},()=>Array(W).fill(0)),shapes=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]],colors=['#e6b45e','#69c5d0','#9b83d5','#e17d70','#70b88c'],piece=null,score=0,over=false,cv=document.createElement('canvas');cv.width=250;cv.height=500;game.append(cv);let ctx=cv.getContext('2d');function next(){let m=shapes[Math.floor(Math.random()*shapes.length)].map(r=>r.slice());piece={m,x:3,y:0,c:colors[Math.floor(Math.random()*colors.length)]};if(hit(0,0))over=true}function hit(dx,dy,m=piece.m){return m.some((r,y)=>r.some((v,x)=>v&&(piece.y+y+dy>=H||piece.x+x+dx<0||piece.x+x+dx>=W||(board[piece.y+y+dy]||[])[piece.x+x+dx])))}function draw(){ctx.fillStyle='#15191b';ctx.fillRect(0,0,250,500);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=board[y][x];if(v){ctx.fillStyle=v;ctx.fillRect(x*25+1,y*25+1,23,23)}}piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v){ctx.fillStyle=piece.c;ctx.fillRect((piece.x+x)*25+1,(piece.y+y)*25+1,23,23)}}));say(over?'Spēle beigusies · Punkti: '+score:'Punkti: '+score)}function lock(){piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v)board[piece.y+y][piece.x+x]=piece.c}));let kept=board.filter(r=>!r.every(Boolean));score+=(H-kept.length)*100;while(kept.length<H)kept.unshift(Array(W).fill(0));board=kept;next()}function move(dx,dy){if(over)return;if(!hit(dx,dy)){piece.x+=dx;piece.y+=dy}else if(dy){lock()}draw()}function rotate(){let m=piece.m[0].map((_,i)=>piece.m.map(r=>r[i]).reverse());if(!hit(0,0,m))piece.m=m;draw()}document.onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')move(-1,0);if(e.key==='ArrowRight')move(1,0);if(e.key==='ArrowDown')move(0,1);if(e.key==='ArrowUp')rotate();if(e.key===' ')while(!hit(0,1))piece.y++;if(e.key===' ')lock();draw()};btn('◀',()=>move(-1,0));btn('Pagriezt',rotate);btn('▶',()=>move(1,0));btn('▼',()=>move(0,1));btn('Nomest',()=>{while(!hit(0,1))piece.y++;lock();draw()});btn('Restart',()=>{board=Array.from({length:H},()=>Array(W).fill(0));score=0;over=false;next();draw()});next();draw();setInterval(()=>{if(!over)move(0,1)},id==='tetrio'?420:id==='jstris'?620:800)
  }
- </script></main></html>\`;
+ </script></main></html>`;
  return common;
 }
 
