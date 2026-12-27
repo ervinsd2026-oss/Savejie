@@ -59,3 +59,21 @@
 .auth-mark{flex:none}
 .auth-mark svg{display:block;width:100%;height:100%;padding:5px;overflow:visible}
 .auth-loading .auth-mark svg{padding:6px}
+
+
+/* Make the official Savējie gold people emblem clearly visible on the dark auth screen. */
+.auth-mark{
+  width:54px;
+  height:54px;
+  padding:4px;
+  border:1px solid rgba(255,205,119,.62);
+  border-radius:16px;
+  background:linear-gradient(145deg,rgba(35,29,23,.96),rgba(17,17,20,.98));
+  box-shadow:0 0 0 3px rgba(255,190,83,.08),0 8px 26px rgba(0,0,0,.38),0 0 24px rgba(255,185,76,.18);
+}
+.auth-mark svg{padding:1px;filter:drop-shadow(0 1px 5px rgba(255,190,83,.48))}
+.auth-brand-large .auth-mark{width:62px;height:62px;border-radius:18px}
+.auth-loading .auth-mark{width:58px;height:58px}
+@media(max-width:700px){
+  .auth-brand-large .auth-mark{width:48px;height:48px;border-radius:14px}
+}
