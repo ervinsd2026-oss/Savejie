@@ -5,6 +5,14 @@ export function isAdminUser(user) {
 }
 const SESSION_DAYS = 30;
 const encoder = new TextEncoder();
+let userModerationSchemaPromise;
+async function ensureUserModerationSchema(db) {
+  if (!userModerationSchemaPromise) userModerationSchemaPromise = (async () => {
+    const columns = await db.prepare("PRAGMA table_info(users)").all();
+    if (!(columns.results || []).some(column => column.name === "blocked_until")) await db.prepare("ALTER TABLE users ADD COLUMN blocked_until TEXT").run();
+  })();
+  try { await userModerationSchemaPromise; } catch (error) { userModerationSchemaPromise = null; throw error; }
+}
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -59,12 +67,14 @@ export async function createSession(userId, env) {
   return `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`;
 }
 export async function currentUser(request, env) {
+  await ensureUserModerationSchema(env.DB);
   const token = cookieValue(request, COOKIE);
   if (!token) return null;
   const tokenHash = await sha256(token);
   const row = await env.DB.prepare(
-    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.blocked_until FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(tokenHash,new Date().toISOString()).first();
+  if (row?.blocked_until && row.blocked_until > new Date().toISOString()) return null;
   return row || null;
 }
 async function handleAuthInternal(request, env, action) {
@@ -129,8 +139,10 @@ async function handleAuthInternal(request, env, action) {
     return json({ user: { id,email,username,display_name:displayName } }, 201, { "set-cookie": await createSession(id,env) });
   }
   if (action === "login") {
-    const user = await env.DB.prepare("SELECT id,email,username,display_name,password_hash FROM users WHERE email=?").bind(email).first();
+    await ensureUserModerationSchema(env.DB);
+    const user = await env.DB.prepare("SELECT id,email,username,display_name,password_hash,blocked_until FROM users WHERE email=?").bind(email).first();
     if (!user || !(await verifyPassword(password,user.password_hash))) return json({ error: "E-pasts vai parole nav pareiza." }, 401);
+    if (user.blocked_until && user.blocked_until > new Date().toISOString()) return json({ error: "Tavs Savējie konts ir īslaicīgi bloķēts līdz " + new Date(user.blocked_until).toLocaleString("lv-LV", { timeZone: "Europe/Riga" }) + ". Ja uzskati, ka tā ir kļūda, sazinies ar atbalstu." , blocked_until: user.blocked_until }, 403);
     return json({ user: { id:user.id,email:user.email,username:user.username,display_name:user.display_name } }, 200, { "set-cookie": await createSession(user.id,env) });
   }
   return json({ error: "Neatrasta darbība." }, 404);
