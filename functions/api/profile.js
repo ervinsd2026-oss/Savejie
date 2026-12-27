@@ -1,4 +1,4 @@
-import { currentUser } from "./_auth.js";
+import { currentUser, isAdminUser } from "./_auth.js";
 import { getPlan } from "./_premium.js";
 
 function json(data, status = 200) {
@@ -26,7 +26,7 @@ export async function onRequest({ request, env }) {
     const outgoing = requestedId === sessionUser.id ? null : await env.DB.prepare("SELECT id FROM friend_requests WHERE sender_id=? AND recipient_id=? AND status='pending' LIMIT 1").bind(sessionUser.id,requestedId).first();
     const incoming = requestedId === sessionUser.id ? null : await env.DB.prepare("SELECT id FROM friend_requests WHERE sender_id=? AND recipient_id=? AND status='pending' LIMIT 1").bind(requestedId,sessionUser.id).first();
     const relationshipStatus = requestedId === sessionUser.id ? 'self' : friendship ? 'friends' : outgoing ? 'sent' : incoming ? 'received' : 'none';
-    return json({ user: { ...user, interests }, stats: stats || { posts: 0, friends: 0, groups: 0 }, isFriend: friendship, isSelf: requestedId === sessionUser.id, relationship_status: relationshipStatus, outgoing_request_id: outgoing?.id || null, incoming_request_id: incoming?.id || null });
+    return json({ user: { ...user, interests, is_admin: requestedId === sessionUser.id && isAdminUser(sessionUser) }, stats: stats || { posts: 0, friends: 0, groups: 0 }, isFriend: friendship, isSelf: requestedId === sessionUser.id, relationship_status: relationshipStatus, outgoing_request_id: outgoing?.id || null, incoming_request_id: incoming?.id || null });
   }
 
   if (request.method === "PUT") {
