@@ -13,7 +13,7 @@ export async function onRequest({request,env,params}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  await ensurePostViews(env);
- const post=await env.DB.prepare("SELECT id,user_id FROM posts WHERE id=? AND COALESCE(moderation_status,'approved')='approved'").bind(params.id).first();
+ const post=await env.DB.prepare("SELECT id,user_id FROM posts WHERE id=? AND COALESCE(moderation_status,'approved')='approved' AND (expires_at IS NULL OR expires_at>?)").bind(params.id,new Date().toISOString()).first();
  if(!post)return json({error:"Šis ieraksts vairs nav pieejams."},404);
  if(request.method==="POST"){
   if(post.user_id!==user.id){
@@ -28,7 +28,7 @@ export async function onRequest({request,env,params}){
   const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM post_views WHERE post_id=?").bind(params.id).first();
   const plan=await getPlan(user.id,env);
   if(plan==="free")return json({viewCount:count?.total||0,canViewList:false});
-  const rows=await env.DB.prepare("SELECT u.id AS user_id,u.username,u.display_name,u.avatar_url,v.viewed_at FROM post_views v JOIN users u ON u.id=v.user_id WHERE v.post_id=? ORDER BY v.viewed_at DESC LIMIT 200").bind(params.id).all();
+  const rows=await env.DB.prepare("SELECT u.id AS user_id,u.username,u.display_name,u.avatar_url,v.viewed_at FROM post_views v JOIN users u ON u.id=v.user_id WHERE v.post_id=? ORDER BY v.viewed_at DESC").bind(params.id).all();
   return json({viewCount:count?.total||0,canViewList:true,viewers:rows.results||[]});
  }
  return json({error:"Nepareiza pieprasījuma metode."},405);
