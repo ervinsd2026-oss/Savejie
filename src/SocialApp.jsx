@@ -490,7 +490,6 @@ export default function SocialApp({ user: initialUser }) {
         {audioRecording&&<div className="sj-voice-live" role="status" aria-live="polite"><span className="sj-voice-live-dot"/><b>IERAKSTA BALSS ZIŅU</b><div className="sj-voice-wave" aria-label="Balss ieraksts notiek">{Array.from({length:28},(_,i)=><i key={i} style={{'--bar':i,'--delay':(i%7)*0.09+'s'}}/>)}</div><time>{Math.floor(audioSeconds/60).toString().padStart(2,'0')}:{(audioSeconds%60).toString().padStart(2,'0')}</time><button type="button" onClick={stopVoiceRecording}><Square size={14}/> Pabeigt</button></div>}{messageFile&&<div className="sj-message-file-label">📎 {messageFile.name}<button type="button" onClick={()=>{setMessageFile(null);if(messageFileInput.current)messageFileInput.current.value=''}}>Noņemt</button></div>}{audioPreview&&<div className="sj-voice-preview"><audio src={audioPreview} controls/><button type="button" onClick={clearVoiceMessage} aria-label="Dzēst balss ierakstu"><X size={16}/> Noņemt</button></div>}
        </>}
       </div>
-      {openChatImage&&}
      </div>
     </section>}
     {active==='user-profile'&&<section className={"sj-profile-page sj-public-profile sj-profile-theme-"+(viewedProfile?.profile_theme||"default")}>
