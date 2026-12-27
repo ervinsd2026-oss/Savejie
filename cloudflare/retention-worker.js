@@ -9,7 +9,7 @@ async function ensureMessageExpiry(db) {
 async function ensureSpecialPostExpiry(db) {
   const columns = await db.prepare("PRAGMA table_info(posts)").all();
   const names = new Set((columns.results || []).map(column => column.name));
-  for (const [column,definition] of [["post_type","TEXT NOT NULL DEFAULT 'standard'"],["visibility","TEXT NOT NULL DEFAULT 'public'"],["recipient_id","TEXT"],["expires_at","TEXT"]]) {
+  for (const [column,definition] of [["post_type","TEXT NOT NULL DEFAULT 'standard'"],["visibility","TEXT NOT NULL DEFAULT 'public'"],["recipient_id","TEXT"],["expires_at","TEXT"],["marketplace_listing_id","TEXT"],["moderation_status","TEXT NOT NULL DEFAULT 'approved'"]]) {
     if (!names.has(column)) await db.prepare("ALTER TABLE posts ADD COLUMN "+column+" "+definition).run();
   }
   await db.prepare("CREATE INDEX IF NOT EXISTS posts_special_expiry_idx ON posts(expires_at)").run();
