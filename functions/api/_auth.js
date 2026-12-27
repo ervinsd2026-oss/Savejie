@@ -1,7 +1,25 @@
 const COOKIE = "savejie_session";
 const ADMIN_EMAIL = "daukstse2022@gmail.com";
-export function isAdminUser(user) {
+export function isPrimaryAdmin(user) {
   return String(user?.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+}
+export function isAdminUser(user) {
+  return isPrimaryAdmin(user) || user?.is_admin === true;
+}
+let adminSchemaPromise;
+async function ensureAdminSchema(db) {
+  if (!adminSchemaPromise) adminSchemaPromise = db.prepare(`CREATE TABLE IF NOT EXISTS admin_emails (
+    email TEXT PRIMARY KEY COLLATE NOCASE,
+    added_by TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  )`).run();
+  try { await adminSchemaPromise; } catch (error) { adminSchemaPromise = null; throw error; }
+}
+async function hasAdminEmail(email, db) {
+  const normalized = String(email || "").trim().toLowerCase();
+  if (normalized === ADMIN_EMAIL) return true;
+  const row = await db.prepare("SELECT 1 AS yes FROM admin_emails WHERE email=? COLLATE NOCASE").bind(normalized).first();
+  return !!row;
 }
 const SESSION_DAYS = 30;
 const encoder = new TextEncoder();
@@ -68,6 +86,7 @@ export async function createSession(userId, env) {
 }
 export async function currentUser(request, env) {
   await ensureUserModerationSchema(env.DB);
+  await ensureAdminSchema(env.DB);
   const token = cookieValue(request, COOKIE);
   if (!token) return null;
   const tokenHash = await sha256(token);
@@ -75,6 +94,7 @@ export async function currentUser(request, env) {
     "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.blocked_until FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(tokenHash,new Date().toISOString()).first();
   if (row?.blocked_until && row.blocked_until > new Date().toISOString()) return null;
+  if (row) row.is_admin = await hasAdminEmail(row.email, env.DB);
   return row || null;
 }
 async function handleAuthInternal(request, env, action) {
@@ -136,14 +156,14 @@ async function handleAuthInternal(request, env, action) {
       if (message.includes("UNIQUE")) return json({ error: "Šis e-pasts vai lietotājvārds jau ir reģistrēts." }, 409);
       throw error;
     }
-    return json({ user: { id,email,username,display_name:displayName } }, 201, { "set-cookie": await createSession(id,env) });
+    return json({ user: { id,email,username,display_name:displayName,is_admin:await hasAdminEmail(email,env.DB) } }, 201, { "set-cookie": await createSession(id,env) });
   }
   if (action === "login") {
     await ensureUserModerationSchema(env.DB);
     const user = await env.DB.prepare("SELECT id,email,username,display_name,password_hash,blocked_until FROM users WHERE email=?").bind(email).first();
     if (!user || !(await verifyPassword(password,user.password_hash))) return json({ error: "E-pasts vai parole nav pareiza." }, 401);
     if (user.blocked_until && user.blocked_until > new Date().toISOString()) return json({ error: "Tavs Savējie konts ir īslaicīgi bloķēts līdz " + new Date(user.blocked_until).toLocaleString("lv-LV", { timeZone: "Europe/Riga" }) + ". Ja uzskati, ka tā ir kļūda, sazinies ar atbalstu." , blocked_until: user.blocked_until }, 403);
-    return json({ user: { id:user.id,email:user.email,username:user.username,display_name:user.display_name } }, 200, { "set-cookie": await createSession(user.id,env) });
+    return json({ user: { id:user.id,email:user.email,username:user.username,display_name:user.display_name,is_admin:await hasAdminEmail(user.email,env.DB) } }, 200, { "set-cookie": await createSession(user.id,env) });
   }
   return json({ error: "Neatrasta darbība." }, 404);
 }
