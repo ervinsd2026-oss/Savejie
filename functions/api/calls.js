@@ -11,7 +11,7 @@ export async function onRequest({request,env}){
    JOIN conversation_members a ON a.user_id=s.sender_id
    JOIN conversation_members b ON b.user_id=s.recipient_id AND b.conversation_id=a.conversation_id
    JOIN conversations c ON c.id=a.conversation_id
-   WHERE s.recipient_id=? AND s.signal_type='offer' AND s.created_at>datetime('now','-2 minutes')
+   WHERE s.recipient_id=? AND s.signal_type='offer' AND julianday(s.created_at)>julianday('now','-2 minutes')
    AND NOT EXISTS(SELECT 1 FROM call_signals x WHERE x.call_id=s.call_id AND x.signal_type IN ('answer','reject','hangup'))
    ORDER BY s.created_at DESC LIMIT 5`).bind(me.id).all();
   return json({calls:(rows.results||[]).map(x=>({...x,payload:JSON.parse(x.payload)}))});
