@@ -26,7 +26,7 @@ export async function onRequest({request,env}){
   }
   if(request.method==="POST"){
    const type=request.headers.get("content-type")||"";if(!type.includes("multipart/form-data"))return json({error:"Pievieno sludinājumu ar attēliem un informāciju."},400);
-   const form=await request.formData(),title=String(form.get("title")||"").trim().slice(0,100),description=String(form.get("description")||"").trim().slice(0,3000),category=String(form.get("category")||""),condition=String(form.get("condition")||""),brand=String(form.get("brand")||"").trim().slice(0,60),location=String(form.get("location")||"").trim().slice(0,100),delivery=String(form.get("delivery")||"agreement"),priceType=String(form.get("price_type")||"fixed"),priceRaw=String(form.get("price")||"").trim();
+   const form=await request.formData(),title=String(form.get("title")||"").trim().slice(0,100),description=String(form.get("description")||"").trim().slice(0,3000),category=String(form.get("category")||""),condition=String(form.get("condition")||""),brand=String(form.get("brand")||"").trim().slice(0,60),location=String(form.get("location")||"").trim().slice(0,100),delivery=String(form.get("delivery")||"agreement"),phone=String(form.get("phone")||"").trim().slice(0,30),priceType=String(form.get("price_type")||"fixed"),priceRaw=String(form.get("price")||"").trim();
    if(title.length<3||description.length<10)return json({error:"Norādi nosaukumu un pilnāku aprakstu (vismaz 10 rakstzīmes)."},400);
    if(!categories.includes(category))return json({error:"Izvēlies sludinājuma kategoriju."},400);
    if(!["Jauns","Lietots — teicamā stāvoklī","Lietots — labā stāvoklī","Lietots — ar defektiem"].includes(condition))return json({error:"Norādi preces stāvokli."},400);
