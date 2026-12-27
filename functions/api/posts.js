@@ -11,6 +11,13 @@ async function ensureBirthdayGiftFields(db){
   try{await db.prepare("ALTER TABLE posts ADD COLUMN "+column+" "+definition).run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
  }
 }
+async function ensureSpecialPostFields(db){
+ for(const [column,definition] of [["post_type","TEXT NOT NULL DEFAULT 'standard'"],["visibility","TEXT NOT NULL DEFAULT 'public'"],["recipient_id","TEXT"],["expires_at","TEXT"]]){
+  try{await db.prepare("ALTER TABLE posts ADD COLUMN "+column+" "+definition).run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
+ }
+ await db.prepare("CREATE INDEX IF NOT EXISTS posts_special_expiry_idx ON posts(expires_at)").run();
+ await db.prepare("CREATE INDEX IF NOT EXISTS posts_recipient_idx ON posts(recipient_id,created_at DESC)").run();
+}
 async function ensurePostViews(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS post_views (post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, viewed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), PRIMARY KEY(post_id,user_id))").run();
  await db.prepare("CREATE INDEX IF NOT EXISTS post_views_post_idx ON post_views(post_id,viewed_at DESC)").run();
@@ -72,6 +79,7 @@ export async function onRequest({request,env}){
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  await ensureMarketplaceLink(env.DB);
  await ensureBirthdayGiftFields(env.DB);
+ await ensureSpecialPostFields(env.DB);
  await ensureModeration(env.DB);
  await ensurePostViews(env.DB);
  if(request.method==="GET"){
@@ -79,7 +87,7 @@ export async function onRequest({request,env}){
   const profileUserId=(url.searchParams.get("userId")||"").trim();
   if(profileUserId&&!await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(profileUserId).first())return json({error:"Lietotājs nav atrasts."},404);
   const targetId=profileUserId||null;
-  const result=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.gift_image_url,p.gift_name,p.gift_category,p.gift_recipient_name,p.gift_message,p.marketplace_listing_id,p.moderation_status,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,ml.title AS marketplace_title,ml.description AS marketplace_description,ml.category AS marketplace_category,ml.price AS marketplace_price,ml.price_type AS marketplace_price_type,ml.status AS marketplace_status,ml.media_keys AS marketplace_media_keys,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM post_comments c WHERE c.post_id=p.id) AS comments,(SELECT COUNT(*) FROM post_views v WHERE v.post_id=p.id) AS view_count FROM posts p JOIN users u ON u.id=p.user_id LEFT JOIN marketplace_listings ml ON ml.id=p.marketplace_listing_id AND ml.expires_at>? WHERE (? IS NULL OR p.user_id=?) AND COALESCE(p.moderation_status,'approved')='approved' AND (p.marketplace_listing_id IS NULL OR ml.id IS NOT NULL) ORDER BY p.created_at DESC LIMIT 50").bind(user.id,new Date().toISOString(),targetId,targetId).all();
+  const result=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.gift_image_url,p.gift_name,p.gift_category,p.gift_recipient_name,p.gift_message,p.post_type,p.visibility,p.recipient_id,p.expires_at,p.marketplace_listing_id,p.moderation_status,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,ml.title AS marketplace_title,ml.description AS marketplace_description,ml.category AS marketplace_category,ml.price AS marketplace_price,ml.price_type AS marketplace_price_type,ml.status AS marketplace_status,ml.media_keys AS marketplace_media_keys,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked,(SELECT COUNT(*) FROM post_comments c WHERE c.post_id=p.id) AS comments,(SELECT COUNT(*) FROM post_views v WHERE v.post_id=p.id) AS view_count FROM posts p JOIN users u ON u.id=p.user_id LEFT JOIN marketplace_listings ml ON ml.id=p.marketplace_listing_id AND ml.expires_at>? WHERE ((? IS NULL AND (COALESCE(p.visibility,'public')='public' OR p.user_id=? OR p.recipient_id=?)) OR (? IS NOT NULL AND p.user_id=?)) AND (p.expires_at IS NULL OR p.expires_at>?) AND COALESCE(p.moderation_status,'approved')='approved' AND (p.marketplace_listing_id IS NULL OR ml.id IS NOT NULL) ORDER BY p.created_at DESC LIMIT 50").bind(user.id,new Date().toISOString(),targetId,targetId,user.id,user.id,user.id,new Date().toISOString()).all();
   const reactionRows=await env.DB.prepare("SELECT r.post_id,r.reaction_key,COUNT(*) AS total,SUM(CASE WHEN r.user_id=? THEN 1 ELSE 0 END) AS mine FROM post_reactions r JOIN posts p ON p.id=r.post_id WHERE (? IS NULL OR p.user_id=?) AND p.id IN (SELECT id FROM posts WHERE (? IS NULL OR user_id=?) ORDER BY created_at DESC LIMIT 50) GROUP BY r.post_id,r.reaction_key").bind(user.id,targetId,targetId,targetId,targetId).all();
   const reactionMap={};for(const r of reactionRows.results||[]){(reactionMap[r.post_id]||=[]).push({key:r.reaction_key,count:r.total,mine:!!r.mine})}
   const posts=(result.results||[]).map(p=>{let keys=[];try{keys=JSON.parse(p.marketplace_media_keys||"[]")}catch{}return {...p,marketplace_image_url:p.marketplace_listing_id&&keys.length?"/api/marketplace-media/"+p.marketplace_listing_id+"?image=0":null,marketplace_media_keys:undefined,reactions:reactionMap[p.id]||[],media_url:p.media_key?"/api/post-media/"+p.id:null}});
@@ -87,15 +95,28 @@ export async function onRequest({request,env}){
   return json({posts,stats:stats||{posts:0,friends:0,groups:0}});
  }
  if(request.method==="POST"){
-  let body="",file=null,moderationFiles=[];
+  let body="",file=null,moderationFiles=[],postType='standard',visibility='public',recipientId=null;
   const type=request.headers.get("content-type")||"";
   if(type.includes("multipart/form-data")){
    let form;try{form=await request.formData()}catch{return json({error:"Neizdevās nolasīt ierakstu."},400)}
    body=String(form.get("body")||"").trim();file=form.get("media");
    if(file&&typeof file.arrayBuffer!=="function")file=null;
    moderationFiles=form.getAll("moderation_images").filter(item=>item&&typeof item.arrayBuffer==="function"&&item.size>0);
-  }else{let data;try{data=await request.json()}catch{return json({error:"Nepareizi ievadīti dati."},400)}body=String(data.body||"").trim()}
+   postType=String(form.get('post_type')||'standard');visibility=String(form.get('visibility')||'public');recipientId=String(form.get('recipient_id')||'').trim()||null;
+  }else{let data;try{data=await request.json()}catch{return json({error:"Nepareizi ievadīti dati."},400)}body=String(data.body||"").trim();postType=String(data.post_type||'standard');visibility=String(data.visibility||'public');recipientId=String(data.recipient_id||'').trim()||null}
   if(!body&&!file)return json({error:"Pievieno tekstu vai foto/video."},400);
+  if(!['standard','daily_answer','greeting'].includes(postType))return json({error:"Nepareizs ieraksta veids."},400);
+  if(postType==='standard'&&(visibility!=='public'||recipientId))return json({error:"Nepareizi ieraksta redzamības iestatījumi."},400);
+  if(postType!=='standard'){
+   if(visibility!=='public'&&visibility!=='friend')return json({error:"Izvēlies, kurš redzēs šo ierakstu."},400);
+   if(postType==='daily_answer'&&(visibility!=='public'||recipientId))return json({error:"Dienas jautājuma atbilde tiek publicēta kopējā plūsmā."},400);
+   if(postType==='greeting'&&visibility==='friend'){
+    if(!recipientId||recipientId===user.id)return json({error:"Izvēlies draugu, kuram nosūtīt sveicienu."},400);
+    const accepted=await env.DB.prepare("SELECT 1 AS yes FROM friend_requests WHERE status='accepted' AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) LIMIT 1").bind(user.id,recipientId,recipientId,user.id).first();
+    if(!accepted)return json({error:"Sveicienu privāti var nosūtīt tikai apstiprinātam draugam."},403);
+   }else recipientId=null;
+  }
+
   if(body.length>2000)return json({error:"Ieraksts nedrīkst pārsniegt 2000 rakstzīmes."},400);
   let commercialProbability=0;
   try{
@@ -123,13 +144,14 @@ export async function onRequest({request,env}){
   }
   const id=crypto.randomUUID();
   try{
-   await env.DB.prepare("INSERT INTO posts (id,user_id,body,media_key,media_type,moderation_status) VALUES (?,?,?,?,?,?)").bind(id,user.id,body,key,mediaType,needsAdminReview?"pending_review":"approved").run();
+   const specialExpiry=postType==='standard'?null:new Date(Date.now()+24*60*60*1000).toISOString();
+   await env.DB.prepare("INSERT INTO posts (id,user_id,body,media_key,media_type,moderation_status,post_type,visibility,recipient_id,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(id,user.id,body,key,mediaType,needsAdminReview?"pending_review":"approved",postType,visibility,recipientId,specialExpiry).run();
    if(needsAdminReview){
     await env.DB.prepare("INSERT INTO post_moderation_reviews (id,post_id,user_id,confidence,reason) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),id,user.id,commercialProbability,"AI konstatēja iespējamas komerciālas reklāmas pazīmes, bet pārliecība nav pietiekama automātiskam lēmumam.").run();
     return json({review_pending:true,confidence:commercialProbability,message:"Ieraksts nosūtīts administratoram papildu pārbaudei. Tas kļūs redzams plūsmā pēc izvērtēšanas."},202);
    }
   }catch(error){await env.DB.prepare("DELETE FROM posts WHERE id=?").bind(id).run().catch(()=>{});if(key)await env.MEDIA.delete(key);throw error}
-  const post=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url FROM posts p JOIN users u ON u.id=p.user_id WHERE p.id=?").bind(id).first();
+  const post=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.post_type,p.visibility,p.recipient_id,p.expires_at,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url FROM posts p JOIN users u ON u.id=p.user_id WHERE p.id=?").bind(id).first();
   return json({post:{...post,media_url:key?"/api/post-media/"+id:null}},201);
  }
  return json({error:"Nepareiza pieprasījuma metode."},405);
