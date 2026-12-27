@@ -9,16 +9,21 @@ export async function onRequest({request,env,params}){
   const people=members.results||[];
   if(people.length!==2||!people.some(p=>p.id===me.id))return json({error:"Šī saruna nav pieejama zvaniem."},404);
   const other=people.find(p=>p.id!==me.id);
-  const plans=await env.DB.prepare("SELECT id,subscription_plan,subscription_status FROM users WHERE id IN (?,?)").bind(me.id,other.id).all();
-  const eligible=new Set((plans.results||[]).filter(p=>p.subscription_status==="active"&&p.subscription_plan==="premium_plus").map(p=>p.id));
-  const bothPremiumPlus=eligible.has(me.id)&&eligible.has(other.id);
   if(request.method==="POST"){
    const body=await request.json().catch(()=>({}));
    const callId=String(body.callId||"");
    const signalType=String(body.signalType||"");
    const allowed=["offer","answer","ice","reject","hangup"];
    if(!/^[0-9a-f-]{36}$/i.test(callId)||!allowed.includes(signalType))return json({error:"Nederīgi zvana dati."},400);
-   if(["offer","answer","ice"].includes(signalType)&&!bothPremiumPlus)return json({error:"Balss zvani un videozvani pieejami tikai lietotājiem ar aktīvu Premium Plus abonementu."},403);
+   if(signalType==="offer"){
+    const callerPlan=await env.DB.prepare("SELECT subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(me.id).first();
+    if(callerPlan?.subscription_status!=="active"||callerPlan?.subscription_plan!=="premium_plus"||(callerPlan.subscription_ends_at&&callerPlan.subscription_ends_at<=new Date().toISOString()))return json({error:"Sākt balss vai videozvanu var tikai aktīvs Premium Plus abonents."},403);
+   }else{
+    const offer=await env.DB.prepare("SELECT sender_id,recipient_id FROM call_signals WHERE call_id=? AND signal_type='offer' ORDER BY created_at LIMIT 1").bind(callId).first();
+    if(!offer||!((offer.sender_id===me.id&&offer.recipient_id===other.id)||(offer.sender_id===other.id&&offer.recipient_id===me.id)))return json({error:"Zvana pieprasījums nav derīgs."},403);
+    const callerPlan=await env.DB.prepare("SELECT subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(offer.sender_id).first();
+    if(callerPlan?.subscription_status!=="active"||callerPlan?.subscription_plan!=="premium_plus"||(callerPlan.subscription_ends_at&&callerPlan.subscription_ends_at<=new Date().toISOString()))return json({error:"Zvans pieejams tikai tad, ja to sāk aktīvs Premium Plus abonents."},403);
+   }
    const payload=JSON.stringify(body.payload??{});
    if(payload.length>90000)return json({error:"Zvana signāls ir pārāk liels."},413);
    if(signalType==="offer"&&body.mode!=="audio"&&body.mode!=="video")return json({error:"Norādi zvana veidu."},400);
@@ -32,9 +37,12 @@ export async function onRequest({request,env,params}){
    return json({ok:true});
   }
   if(request.method==="GET"){
-   if(!bothPremiumPlus)return json({error:"Zvani pieejami tikai Premium Plus abonentiem."},403);
    const callId=String(new URL(request.url).searchParams.get("callId")||"");
    if(!/^[0-9a-f-]{36}$/i.test(callId))return json({error:"Nederīgs zvana ID."},400);
+   const offer=await env.DB.prepare("SELECT sender_id,recipient_id FROM call_signals WHERE call_id=? AND signal_type='offer' ORDER BY created_at LIMIT 1").bind(callId).first();
+   if(!offer||!((offer.sender_id===me.id&&offer.recipient_id===other.id)||(offer.sender_id===other.id&&offer.recipient_id===me.id)))return json({error:"Zvana pieprasījums nav derīgs."},404);
+   const callerPlan=await env.DB.prepare("SELECT subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(offer.sender_id).first();
+   if(callerPlan?.subscription_status!=="active"||callerPlan?.subscription_plan!=="premium_plus"||(callerPlan.subscription_ends_at&&callerPlan.subscription_ends_at<=new Date().toISOString()))return json({error:"Zvani pieejami tikai tad, ja zvanu sāk aktīvs Premium Plus abonents."},403);
    const rows=await env.DB.prepare("SELECT id,signal_type,payload,created_at FROM call_signals WHERE call_id=? AND recipient_id=? ORDER BY created_at,id LIMIT 100").bind(callId,me.id).all();
    const signals=(rows.results||[]).map(x=>({...x,payload:JSON.parse(x.payload)}));
    if(rows.results?.length)await env.DB.prepare("DELETE FROM call_signals WHERE call_id=? AND recipient_id=?").bind(callId,me.id).run();
