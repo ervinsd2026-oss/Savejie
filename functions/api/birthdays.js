@@ -74,7 +74,8 @@ const GIFTS=[
 ,{id:"birthday_card_14",name:"Vintage svētku kūka",price:250,art:"https://www.publicdomainpictures.net/pictures/690000/velka/image-1747208417csu.jpg",category:"cards"}
 ,{id:"birthday_card_15",name:"Anemonu ziedu apsveikums",price:250,art:"https://www.publicdomainpictures.net/pictures/420000/nahled/vintage-flower-birthday-card.jpg",category:"cards"}
 ,{id:"birthday_card_16",name:"Ziedu kartīte ar pasteļzilu fonu",price:250,art:"https://www.publicdomainpictures.net/pictures/770000/velka/floral-birthday-card-17739516339Tn.jpg",category:"cards"}
-,{id:"birthday_card_17",name:"Tumši zaļš ziedu sveiciens",price:250,art:"https://www.publicdomainpictures.net/pictures/770000/velka/happy-birthday-geburtstag-grusse.jpg",category:"cards"}];
+,{id:"birthday_card_17",name:"Tumši zaļš ziedu sveiciens",price:250,art:"https://www.publicdomainpictures.net/pictures/770000/velka/happy-birthday-geburtstag-grusse.jpg",category:"cards"}]; 
+for (const gift of GIFTS) gift.price = gift.category === "toys" ? 250 : gift.category === "flowers" ? 150 : gift.category === "sweets" ? 100 : 50;
 async function prepare(db){
  try{await db.prepare("ALTER TABLE users ADD COLUMN birthday TEXT").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
  await db.prepare(`CREATE TABLE IF NOT EXISTS birthday_gifts(id TEXT PRIMARY KEY,sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,gift_id TEXT NOT NULL,visibility TEXT NOT NULL DEFAULT 'public' CHECK(visibility IN ('public','private')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`).run();
