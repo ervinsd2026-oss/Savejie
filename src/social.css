@@ -852,3 +852,8 @@
 .sj-public-profile-identity small{color:var(--sj-muted,#a5a5b3)}
 .sj-public-posts-title{margin-top:32px}
 @media(max-width:700px){.sj-public-profile .sj-profile-body{padding:18px 14px 90px}.sj-public-profile .sj-profile-title{align-items:flex-start;gap:12px}.sj-public-profile-identity{gap:11px}.sj-public-profile-identity h1{font-size:22px}.sj-public-profile-back{margin-bottom:16px}}
+
+/* Header messaging and notification controls are the single entry points */
+.sj-top-icon.active{border-color:#d99a45;background:linear-gradient(145deg,#49301d,#30232a);color:#ffd078;box-shadow:0 0 0 2px #e8a43a20,0 0 18px #e8a43a22}
+.sj-top-icon:focus-visible{outline:2px solid #ffc66b;outline-offset:3px}
+.sj-top-count{font-variant-numeric:tabular-nums}
