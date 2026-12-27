@@ -2103,3 +2103,104 @@
 .sj-birthday-checkout-summary{display:flex;justify-content:space-between;padding:12px;border:1px solid #ffffff1a;border-radius:10px;color:#e8dff2}
 .sj-birthday-payment-note{margin:0;color:#ffcc87;font-size:12px}
 .sj-birthday-modal>button:disabled{opacity:.55;cursor:not-allowed}
+
+
+/* Birthday send dialog: bright blue action, circular recipient photos and emoji input. */
+.sj-birthday-send-modal .sj-birthday-primary,
+.sj-birthday-send-modal>button:last-child{
+  width:100%;
+  min-height:46px;
+  padding:12px 16px;
+  border:1px solid #65baff88;
+  border-radius:12px;
+  background:linear-gradient(115deg,#2589ed,#4265df);
+  color:#fff;
+  font-size:13px;
+  font-weight:850;
+  letter-spacing:.15px;
+  box-shadow:0 7px 20px #267be744;
+  cursor:pointer;
+  opacity:1;
+}
+.sj-birthday-send-modal>button:last-child:disabled{
+  background:linear-gradient(115deg,#287fc9,#435fc1);
+  border-color:#70baff66;
+  color:#eaf5ff;
+  opacity:.88;
+  cursor:not-allowed;
+  box-shadow:0 5px 16px #267be733;
+}
+.sj-birthday-recipient-list button{
+  min-height:58px;
+  border-radius:13px;
+}
+.sj-birthday-recipient-avatar{
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  overflow:hidden;
+  border:2px solid #69b8ff;
+  border-radius:50%;
+  background:#172a43;
+  box-shadow:0 0 0 3px #398de522;
+}
+.sj-birthday-recipient-avatar .sj-avatar,
+.sj-birthday-recipient-avatar .sj-avatar img{
+  display:block;
+  width:38px!important;
+  height:38px!important;
+  min-width:38px!important;
+  min-height:38px!important;
+  max-width:38px!important;
+  max-height:38px!important;
+  flex:0 0 38px!important;
+  aspect-ratio:1/1;
+  border-radius:50%!important;
+  object-fit:cover;
+}
+.sj-birthday-selected-note{
+  margin:-1px 0 2px;
+  color:#9fcfff;
+  font-size:11px;
+}
+.sj-birthday-selected-note b{color:#eaf5ff}
+.sj-birthday-message-wrap{position:relative}
+.sj-birthday-message-wrap textarea{display:block;padding-right:48px!important}
+.sj-birthday-emoji-toggle{
+  position:absolute;
+  right:8px;
+  bottom:8px;
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  border:1px solid #68b7ff66;
+  border-radius:50%;
+  background:#203d60;
+  color:#a9d8ff;
+  cursor:pointer;
+}
+.sj-birthday-emoji-toggle:hover{background:#285889;color:#fff}
+.sj-birthday-emoji-picker{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  padding:9px;
+  border:1px solid #68b7ff44;
+  border-radius:12px;
+  background:#121e2d;
+}
+.sj-birthday-emoji-picker button{
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border:0;
+  border-radius:9px;
+  background:#ffffff0b;
+  font-size:19px;
+  cursor:pointer;
+}
+.sj-birthday-emoji-picker button:hover{background:#357fc055}
