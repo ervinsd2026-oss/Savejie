@@ -27,6 +27,7 @@ export default function AuthGate({ children }) {
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [showPassword,setShowPassword]=useState(false)
+  const [showPasswordConfirm,setShowPasswordConfirm]=useState(false)
   const [form,setForm]=useState({firstName:'',lastName:'',username:'',email:'',emailConfirm:'',phoneNumber:'',password:'',passwordConfirm:'',gender:'',birthDay:'',birthMonth:'',birthYear:'',termsAccepted:false,privacyAccepted:false})
 
   useEffect(()=>{
@@ -39,6 +40,9 @@ export default function AuthGate({ children }) {
   const change=(key,value)=>setForm(v=>({...v,[key]:value}))
   const emailComparison = form.email.trim() && form.emailConfirm.trim()
     ? (form.email.trim().toLowerCase() === form.emailConfirm.trim().toLowerCase() ? 'match' : 'mismatch')
+    : 'incomplete'
+  const passwordComparison = form.password && form.passwordConfirm
+    ? (form.password === form.passwordConfirm ? 'match' : 'mismatch')
     : 'incomplete'
   const submit=async e=>{
     e.preventDefault(); setBusy(true); setError(''); setNotice('')
@@ -118,7 +122,12 @@ export default function AuthGate({ children }) {
                 </button>
               </span></label>
               {mode==='register'&&<>
-                <label>{t('Atkārto paroli')}<input type="password" value={form.passwordConfirm} onChange={e=>change('passwordConfirm',e.target.value)} placeholder="Ievadi paroli vēlreiz" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
+                <label>{t('Atkārto paroli')}<span className="auth-password-wrap">
+                  <input type={showPasswordConfirm?'text':'password'} value={form.passwordConfirm} onChange={e=>change('passwordConfirm',e.target.value)} placeholder="Ievadi paroli vēlreiz" autoComplete="new-password" required minLength={10} maxLength={128}/>
+                  <button className="auth-password-toggle" type="button" onClick={()=>setShowPasswordConfirm(v=>!v)} aria-label={showPasswordConfirm?'Paslēpt paroli':'Parādīt paroli'} aria-pressed={showPasswordConfirm} title={showPasswordConfirm?'Paslēpt paroli':'Parādīt paroli'}>
+                    {showPasswordConfirm?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.8 10.8 0 0112 5c5.2 0 9 5.5 9 7a10.7 10.7 0 01-3 4.2M6.2 6.2C3.9 7.7 2 10.4 2 12c0 1.5 3.8 7 10 7 1.2 0 2.3-.2 3.3-.6"/></svg>:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>}
+                  </button>
+                </span>{passwordComparison==='mismatch'&&<span className="auth-email-match auth-email-mismatch" role="alert">Paroles nesakrīt</span>}{passwordComparison==='match'&&<span className="auth-email-match auth-email-success" role="status">Paroles sakrīt</span>}</label>
                 <div className="auth-register-group"><span className="auth-register-label">{t('Dzimums')}</span><div className="auth-gender-options"><label><input type="radio" name="gender" value="male" checked={form.gender==='male'} onChange={e=>change('gender',e.target.value)}/><span>Vīrietis</span></label><label><input type="radio" name="gender" value="female" checked={form.gender==='female'} onChange={e=>change('gender',e.target.value)}/><span>Sieviete</span></label></div></div>
                 <div className="auth-register-group"><span className="auth-register-label">{t('Dzimšanas datums')}</span><div className="auth-birth-grid"><select aria-label="Diena" value={form.birthDay} onChange={e=>change('birthDay',e.target.value)} required><option value="">Diena</option>{Array.from({length:31},(_,i)=><option key={i+1} value={String(i+1).padStart(2,'0')}>{i+1}</option>)}</select><select aria-label="Mēnesis" value={form.birthMonth} onChange={e=>change('birthMonth',e.target.value)} required><option value="">Mēnesis</option>{['Janvāris','Februāris','Marts','Aprīlis','Maijs','Jūnijs','Jūlijs','Augusts','Septembris','Oktobris','Novembris','Decembris'].map((m,i)=><option key={m} value={String(i+1).padStart(2,'0')}>{m}</option>)}</select><select aria-label="Gads" value={form.birthYear} onChange={e=>change('birthYear',e.target.value)} required><option value="">Gads</option>{Array.from({length:100},(_,i)=>new Date().getFullYear()-10-i).map(y=><option key={y} value={y}>{y}</option>)}</select></div></div>
                 <div className="auth-consents"><label><input type="checkbox" checked={form.termsAccepted} onChange={e=>change('termsAccepted',e.target.checked)}/><span>Piekrītu Lietošanas noteikumiem.</span></label><label><input type="checkbox" checked={form.privacyAccepted} onChange={e=>change('privacyAccepted',e.target.checked)}/><span>Piekrītu Privātuma politikai.</span></label></div>
@@ -126,7 +135,7 @@ export default function AuthGate({ children }) {
             </>}
             {notice&&<div className="auth-notice" role="status">{notice}</div>}
             {error&&<div className="auth-error" role="alert">{error}</div>}
-            <button className="auth-submit" disabled={busy || (resetMode==='none' && mode==='register' && emailComparison!=='match')}>{busy?t('Lūdzu, uzgaidi…'):resetMode==='request'?'Nosūtīt atjaunošanas saiti':resetMode==='confirm'?'Saglabāt jauno paroli':t(mode==='register'?'Izveidot kontu':'Pieslēgties')}</button>
+            <button className="auth-submit" disabled={busy || (resetMode==='none' && mode==='register' && (emailComparison!=='match' || passwordComparison!=='match'))}>{busy?t('Lūdzu, uzgaidi…'):resetMode==='request'?'Nosūtīt atjaunošanas saiti':resetMode==='confirm'?'Saglabāt jauno paroli':t(mode==='register'?'Izveidot kontu':'Pieslēgties')}</button>
           </form>
           {resetMode==='none' ? <>
             <div className="auth-switch">{t(mode==='register'?'Jau esi reģistrējies?':'Vēl nav konta?')} <button onClick={()=>{setMode(mode==='register'?'login':'register');setError('');setNotice('')}}>{t(mode==='register'?'Pieslēgties':'Izveidot kontu')}</button></div>
