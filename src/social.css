@@ -1843,3 +1843,9 @@
  .sj-message-composer>button[type=submit]{order:6;margin-left:auto;width:42px;height:42px}
  .sj-message-composer .sj-message-emoji{order:4}
 }
+
+
+/* On phones use the native keyboard emoji; keep the in-app picker on desktop. */
+@media(max-width:700px){
+ .sj-message-composer .sj-message-emoji{display:none!important}
+}
