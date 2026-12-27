@@ -107,3 +107,9 @@
 @media(max-width:420px){.auth-name-grid{grid-template-columns:1fr}.auth-birth-grid{grid-template-columns:.75fr 1.3fr .85fr}.auth-card .auth-birth-grid select{font-size:10px;padding:0 5px}}
 
 .auth-email-match{display:block;font-size:11px;font-weight:800;line-height:1.35;margin-top:1px}.auth-email-mismatch{color:#ff9d92}.auth-email-success{color:#8ee0a4}
+
+.auth-advertise-link{display:flex;align-items:center;justify-content:center;gap:12px;margin:17px auto 0;padding:12px 14px;border:1px solid rgba(216,171,101,.35);border-radius:12px;background:linear-gradient(120deg,rgba(195,143,72,.12),rgba(53,47,58,.5));color:#c8b9a8;font-size:12px}
+.auth-advertise-link a{display:inline-flex;align-items:center;gap:7px;color:#f1c77e;font-weight:800;text-decoration:none}
+.auth-advertise-link a:hover{text-decoration:underline}
+.auth-advertise-link a:focus-visible{outline:2px solid #e8bd79;outline-offset:3px}
+@media(max-width:600px){.auth-advertise-link{justify-content:space-between;font-size:11px;padding:11px}}
