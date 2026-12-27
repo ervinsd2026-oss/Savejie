@@ -45,3 +45,12 @@
 .sj-ads-public-contact{max-width:1120px;margin:18px auto 0;padding:16px 3px;border-top:1px solid #3b3532;color:#aaa;font-size:11px}
 .sj-ads-public-contact a{color:#e8bd79;text-decoration:none}
 .sj-ads-public-contact a:hover{text-decoration:underline}
+
+.sj-ads-heading{position:relative;padding-right:48px}
+.sj-ads-close{position:absolute;right:0;top:0;width:40px;height:40px;display:grid;place-items:center;border:1px solid #625344;border-radius:12px;background:rgba(28,26,29,.92);color:#e8c995;text-decoration:none;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.sj-ads-close:hover{background:#3a3028;border-color:#d6a75d;transform:translateY(-1px)}
+.sj-ads-close:focus-visible,.auth-advertise-link a:focus-visible{outline:2px solid #e8bd79;outline-offset:3px}
+.auth-advertise-link{display:flex;align-items:center;justify-content:center;gap:12px;margin:17px auto 0;padding:12px 14px;border:1px solid rgba(216,171,101,.35);border-radius:12px;background:linear-gradient(120deg,rgba(195,143,72,.12),rgba(53,47,58,.5));color:#c8b9a8;font-size:12px}
+.auth-advertise-link a{display:inline-flex;align-items:center;gap:7px;color:#f1c77e;font-weight:800;text-decoration:none}
+.auth-advertise-link a:hover{text-decoration:underline}
+@media(max-width:600px){.auth-advertise-link{justify-content:space-between;font-size:11px;padding:11px}.sj-ads-close{width:36px;height:36px}}
