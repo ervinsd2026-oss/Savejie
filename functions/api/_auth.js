@@ -112,15 +112,15 @@ async function handleAuthInternal(request, env, action) {
     if (!termsAccepted || !privacyAccepted) return json({ error: "Lai izveidotu kontu, jāpiekrīt Lietošanas noteikumiem un Privātuma politikai." }, 400);
     const columns = await env.DB.prepare("PRAGMA table_info(users)").all();
     const existing = new Set((columns.results || []).map(column => column.name));
-    for (const [name,type] of [['phone_number','TEXT'],['gender','TEXT'],['date_of_birth','TEXT'],['terms_accepted_at','TEXT'],['privacy_accepted_at','TEXT']]) {
+    for (const [name,type] of [['phone_number','TEXT'],['gender','TEXT'],['date_of_birth','TEXT'],['birthday','TEXT'],['terms_accepted_at','TEXT'],['privacy_accepted_at','TEXT']]) {
       if (!existing.has(name)) await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${name} ${type}`).run();
     }
     const acceptedAt = new Date().toISOString();
     const passwordDigest = await passwordHash(password);
     const id = crypto.randomUUID();
     try {
-      await env.DB.prepare("INSERT INTO users (id,email,username,display_name,password_hash,phone_number,gender,date_of_birth,terms_accepted_at,privacy_accepted_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-        .bind(id,email,username,displayName,passwordDigest,phoneNumber,gender,dateOfBirth,acceptedAt,acceptedAt).run();
+      await env.DB.prepare("INSERT INTO users (id,email,username,display_name,password_hash,phone_number,gender,date_of_birth,birthday,terms_accepted_at,privacy_accepted_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(id,email,username,displayName,passwordDigest,phoneNumber,gender,dateOfBirth,dateOfBirth,acceptedAt,acceptedAt).run();
     } catch (error) {
       const message = String(error);
       if (message.includes("UNIQUE")) return json({ error: "Šis e-pasts vai lietotājvārds jau ir reģistrēts." }, 409);
