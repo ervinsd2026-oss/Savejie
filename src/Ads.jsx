@@ -14,6 +14,7 @@ export default function Ads({ user }) {
   const [planId,setPlanId] = useState('gold')
   const [form,setForm] = useState(initial)
   const [file,setFile] = useState(null)
+  const [fileDuration,setFileDuration] = useState(0)
   const [preview,setPreview] = useState('')
   const [showNotice,setShowNotice] = useState(false)
   const [errors,setErrors] = useState({})
@@ -32,6 +33,7 @@ export default function Ads({ user }) {
       data.append('planId',planId)
       Object.entries(form).forEach(([key,value])=>data.append(key,value))
       data.append('media',file)
+      if(fileDuration)data.append('durationSeconds',String(fileDuration))
       const response=await fetch('/api/ads',{method:'POST',credentials:'same-origin',body:data})
       const result=await response.json()
       if(!response.ok)throw new Error(result.error||'Neizdevās saglabāt reklāmas pasūtījumu.')
@@ -59,10 +61,18 @@ export default function Ads({ user }) {
     const image=f.type.startsWith('image/')
     if(!image&&!video){setErrors(v=>({...v,file:'Atļauts attēls vai video.'}));return}
     if(f.size>(video?50:12)*1024*1024){setErrors(v=>({...v,file:video?'Video nedrīkst pārsniegt 50 MB.':'Attēls nedrīkst pārsniegt 12 MB.'}));return}
-    setFile(f);setErrors(v=>({...v,file:''}))
+    if(video){
+      const url=URL.createObjectURL(f),probe=document.createElement('video')
+      probe.preload='metadata'
+      probe.onloadedmetadata=()=>{const seconds=probe.duration;URL.revokeObjectURL(url);if(!Number.isFinite(seconds)||seconds<=0||seconds>60){setFile(null);setFileDuration(0);setErrors(v=>({...v,file:'Reklāmas video nedrīkst būt garāks par 60 sekundēm.'}));return}setFile(f);setFileDuration(seconds);setErrors(v=>({...v,file:''}))}
+      probe.onerror=()=>{URL.revokeObjectURL(url);setFile(null);setFileDuration(0);setErrors(v=>({...v,file:'Neizdevās pārbaudīt video ilgumu.'}))}
+      probe.src=url
+      return
+    }
+    setFile(f);setFileDuration(0);setErrors(v=>({...v,file:''}))
   }
   const next=()=>{if(step===1){setStep(2);return}if(step===2&&validate())setStep(3)}
-  const reset=()=>{setStep(1);setForm(initial);setFile(null);setErrors({});setShowNotice(false)}
+  const reset=()=>{setStep(1);setForm(initial);setFile(null);setFileDuration(0);setErrors({});setShowNotice(false)}
   const fieldsReady=useMemo(()=>!!(form.business.trim()&&form.title.trim()&&form.description.trim()&&file),[form,file])
   return <section className="sj-ads-page">
     <div className="sj-ads-heading">
