@@ -6,6 +6,7 @@ async function ensureGroupTables(db){
   db.prepare(`CREATE TABLE IF NOT EXISTS group_invites(id TEXT PRIMARY KEY,group_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,inviter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,invitee_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','declined')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),responded_at TEXT,UNIQUE(group_id,invitee_id))`),
   db.prepare("CREATE INDEX IF NOT EXISTS group_invites_user_idx ON group_invites(invitee_id,status,created_at DESC)")
  ]);
+ try{await db.prepare("ALTER TABLE notifications ADD COLUMN group_invite_id TEXT").run()}catch{}
 }
 async function isFriend(db,a,b){return !!(await db.prepare("SELECT 1 FROM friend_requests WHERE status='accepted' AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) LIMIT 1").bind(a,b,b,a).first())}
 async function isMember(db,g,u){return !!(await db.prepare("SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(g,u).first())}
@@ -53,7 +54,7 @@ export async function onRequest({request,env}){
     const existing=await env.DB.prepare("SELECT id,status FROM group_invites WHERE group_id=? AND invitee_id=?").bind(id,uid).first();
     const inviteId=existing?.id||crypto.randomUUID();
     stmts.push(env.DB.prepare(`INSERT INTO group_invites(id,group_id,inviter_id,invitee_id,status,created_at,responded_at) VALUES(?,?,?,?,'pending',strftime('%Y-%m-%dT%H:%M:%fZ','now'),NULL) ON CONFLICT(group_id,invitee_id) DO UPDATE SET id=excluded.id,inviter_id=excluded.inviter_id,status='pending',created_at=excluded.created_at,responded_at=NULL`).bind(inviteId,id,me.id,uid));
-    stmts.push(env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,comment_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),uid,me.id,"group_invite",inviteId));
+    stmts.push(env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,group_invite_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),uid,me.id,"group_invite",inviteId));
     inviteCount++;
    }
    try{
@@ -71,12 +72,12 @@ export async function onRequest({request,env}){
     await env.DB.batch([
      env.DB.prepare("UPDATE group_invites SET status='accepted',responded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND invitee_id=? AND status='pending'").bind(inviteId,me.id),
      env.DB.prepare("INSERT OR IGNORE INTO conversation_members(conversation_id,user_id) VALUES(?,?)").bind(invite.group_id,me.id),
-     env.DB.prepare("UPDATE notifications SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE recipient_id=? AND type='group_invite' AND comment_id=?").bind(me.id,inviteId)
+     env.DB.prepare("UPDATE notifications SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE recipient_id=? AND type='group_invite' AND group_invite_id=?").bind(me.id,inviteId)
     ]);
    }else{
     await env.DB.batch([
      env.DB.prepare("UPDATE group_invites SET status='declined',responded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND invitee_id=? AND status='pending'").bind(inviteId,me.id),
-     env.DB.prepare("UPDATE notifications SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE recipient_id=? AND type='group_invite' AND comment_id=?").bind(me.id,inviteId)
+     env.DB.prepare("UPDATE notifications SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE recipient_id=? AND type='group_invite' AND group_invite_id=?").bind(me.id,inviteId)
     ]);
    }
    return json({ok:true,status:decision==="accept"?"accepted":"declined",groupId:invite.group_id});
@@ -93,7 +94,7 @@ export async function onRequest({request,env}){
    const inviteId=existing?.id||crypto.randomUUID();
    await env.DB.batch([
     env.DB.prepare(`INSERT INTO group_invites(id,group_id,inviter_id,invitee_id,status) VALUES(?,?,?,?,'pending') ON CONFLICT(group_id,invitee_id) DO UPDATE SET inviter_id=excluded.inviter_id,status='pending',created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),responded_at=NULL`).bind(inviteId,groupId,me.id,uid),
-    env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,comment_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),uid,me.id,"group_invite",inviteId)
+    env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,group_invite_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),uid,me.id,"group_invite",inviteId)
    ]);
    return json({ok:true,invited:true});
   }
