@@ -10,7 +10,7 @@ export default function CallSystem({user,selectedConversation,conversationDetail
  const [cameraOff,setCameraOff]=useState(false);
  const [speakerOn,setSpeakerOn]=useState(true);
  const [callError,setCallError]=useState('');
- const pcRef=useRef(null),localStreamRef=useRef(null),remoteVideoRef=useRef(null),remoteAudioRef=useRef(null),localVideoRef=useRef(null);
+ const pcRef=useRef(null),localStreamRef=useRef(null),remoteStreamRef=useRef(null),remoteVideoRef=useRef(null),remoteAudioRef=useRef(null),localVideoRef=useRef(null);
  const callRef=useRef(null),pendingIceRef=useRef([]),seenRef=useRef(new Set()),mountedRef=useRef(true);
  const setCurrent=value=>{callRef.current=value;setCall(value)};
  const send=async(target,type,payload={},mode)=>{
@@ -26,6 +26,7 @@ export default function CallSystem({user,selectedConversation,conversationDetail
   localStreamRef.current=null;
   pendingIceRef.current=[];
   seenRef.current.clear();
+  remoteStreamRef.current=null;
   setRemoteStream(null);setMuted(false);setCameraOff(false);
  };
  const finish=useCallback(async(notify=true,type='hangup')=>{
@@ -43,7 +44,12 @@ export default function CallSystem({user,selectedConversation,conversationDetail
   pcRef.current=pc;
   pc.onicecandidate=event=>{if(event.candidate)send(target,'ice',event.candidate.toJSON()).catch(()=>{})};
   pc.ontrack=event=>{
-   const stream=event.streams?.[0]||new MediaStream([event.track]);
+   let stream=event.streams?.[0];
+   if(!stream){
+    stream=remoteStreamRef.current||new MediaStream();
+    if(!stream.getTracks().some(track=>track.id===event.track.id))stream.addTrack(event.track);
+   }
+   remoteStreamRef.current=stream;
    setRemoteStream(stream);
   };
   pc.onconnectionstatechange=()=>{
@@ -130,14 +136,24 @@ export default function CallSystem({user,selectedConversation,conversationDetail
   return()=>{alive=false;clearInterval(timer);clearTimeout(timeout)};
  },[call?.callId,finish]);
  useEffect(()=>{if(localVideoRef.current&&localStreamRef.current)localVideoRef.current.srcObject=localStreamRef.current},[call,call?.status]);
- useEffect(()=>{if(remoteVideoRef.current&&remoteStream)remoteVideoRef.current.srcObject=remoteStream;if(remoteAudioRef.current&&remoteStream){remoteAudioRef.current.srcObject=remoteStream;remoteAudioRef.current.play().catch(()=>{})}},[remoteStream]);
+ useEffect(()=>{
+  if(!remoteStream)return;
+  if(remoteVideoRef.current){
+   remoteVideoRef.current.srcObject=remoteStream;
+   remoteVideoRef.current.muted=true;
+   const playVideo=()=>remoteVideoRef.current?.play().catch(()=>{});
+   playVideo();
+   remoteStream.getVideoTracks().forEach(track=>track.addEventListener('unmute',playVideo,{once:true}));
+  }
+  if(remoteAudioRef.current){remoteAudioRef.current.srcObject=remoteStream;remoteAudioRef.current.play().catch(()=>{})}
+ },[remoteStream,call?.mode]);
  const other=call?.other||{display_name:incoming?.display_name||'Savējais',avatar_url:incoming?.avatar_url};
  return <>
   {incoming&&!call&&<div className="sj-call-incoming-shade"><section className="sj-call-incoming"><div className="sj-call-avatar">{other.avatar_url?<img src={other.avatar_url} alt=""/>:<span>{(incoming.display_name||'S').slice(0,1)}</span>}</div><span className="sj-call-eyebrow">IENĀKOŠAIS {incoming.payload?.mode==='video'?'VIDEO':'BALSS'} ZVANS</span><h2>{incoming.display_name}</h2><p>@{incoming.username}</p><div className="sj-call-actions"><button className="sj-call-accept" onClick={acceptCall}><Phone size={18}/> Pieņemt</button><button className="sj-call-decline" onClick={rejectCall}><PhoneOff size={18}/> Noraidīt</button></div></section></div>}
   {call&&<div className="sj-call-shade"><section className={'sj-call-window '+(call.mode==='video'?'video':'audio')}>
    <header><div><span className="sj-call-live-dot"/>{call.status==='calling'?'Zvana…':call.status==='connecting'?'Savieno…':call.status==='connected'?'Savienots':'Saruna'}</div><button onClick={()=>finish(true)} aria-label="Beigt zvanu"><X size={19}/></button></header>
    <audio ref={remoteAudioRef} autoPlay playsInline className="sj-call-audio-output"/><div className="sj-call-stage">
-    {call.mode==='video'?<><video ref={remoteVideoRef} className="sj-call-remote-video" autoPlay playsInline/><video ref={localVideoRef} className="sj-call-local-video" autoPlay muted playsInline/><div className="sj-call-name">{other.display_name}</div></>:<div className="sj-call-audio-person"><div className="sj-call-avatar">{other.avatar_url?<img src={other.avatar_url} alt=""/>:<span>{(other.display_name||'S').slice(0,1)}</span>}</div><h2>{other.display_name}</h2><p>{call.status==='calling'?'Gaida atbildi…':call.status==='connecting'?'Veido savienojumu…':'Savienots'}</p><Volume2 size={26}/></div>}
+    {call.mode==='video'?<><video ref={remoteVideoRef} className="sj-call-remote-video" autoPlay muted playsInline/><video ref={localVideoRef} className="sj-call-local-video" autoPlay muted playsInline/><div className="sj-call-name">{other.display_name}</div></>:<div className="sj-call-audio-person"><div className="sj-call-avatar">{other.avatar_url?<img src={other.avatar_url} alt=""/>:<span>{(other.display_name||'S').slice(0,1)}</span>}</div><h2>{other.display_name}</h2><p>{call.status==='calling'?'Gaida atbildi…':call.status==='connecting'?'Veido savienojumu…':'Savienots'}</p><Volume2 size={26}/></div>}
    </div>
    {callError&&<div className="sj-call-error">{callError}</div>}
    <footer><button className={muted?'off':''} onClick={toggleMute} title={muted?'Ieslēgt mikrofonu':'Izslēgt mikrofonu'}>{muted?<MicOff/>:<Mic/>}</button>{call.mode==='video'&&<button className={cameraOff?'off':''} onClick={toggleCamera} title={cameraOff?'Ieslēgt kameru':'Izslēgt kameru'}>{cameraOff?<CameraOff/>:<Camera/>}</button>}<button className="hangup" onClick={()=>finish(true)} title="Beigt zvanu"><PhoneOff/></button></footer>
