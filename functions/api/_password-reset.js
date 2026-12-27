@@ -41,7 +41,7 @@ export async function requestPasswordReset(request,env){
   const textBody="Saņēmām pieprasījumu nomainīt tavu Savējie konta paroli. Atver šo saiti 30 minūšu laikā: "+link+"\n\nJa tu šo nepieprasīji, ignorē šo ziņojumu.";
   const htmlBody='<div style="font-family:Arial,sans-serif;background:#171719;color:#f8f3ea;padding:28px;border-radius:16px"><h2 style="color:#ffd17d">Savējie — paroles atjaunošana</h2><p>Saņēmām pieprasījumu nomainīt tava konta paroli.</p><p><a href="'+link+'" style="display:inline-block;padding:13px 20px;background:#f6b94f;color:#241506;text-decoration:none;border-radius:9px;font-weight:bold">Atjaunot paroli</a></p><p>Saite derīga 30 minūtes un izmantojama tikai vienu reizi.</p><p>Ja tu šo nepieprasīji, ignorē šo ziņojumu.</p></div>';
   try{
-    await env.EMAIL.send({from:{email:"noreply@savējie.id.lv",name:"Savējie"},to:user.email,subject:"Savējie — paroles atjaunošana",text:textBody,html:htmlBody});
+    await env.EMAIL.send({from:{email:"noreply@xn--savjie-r3a.id.lv",name:"Savējie"},to:user.email,subject:"Savējie — paroles atjaunošana",text:textBody,html:htmlBody});
   }catch(error){
     console.error("Password reset email send failed:",error);
     await env.DB.prepare("DELETE FROM password_reset_tokens WHERE token_hash=?").bind(hash).run();
