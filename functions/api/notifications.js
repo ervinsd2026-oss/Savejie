@@ -12,13 +12,18 @@ export async function onRequest({request,env}){
  if(request.method==="GET"){
   await env.DB.prepare("DELETE FROM notifications WHERE recipient_id=? AND created_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now','-12 hours') AND (type<>'group_invite' OR group_invite_id IN (SELECT id FROM group_invites WHERE status<>'pending'))").bind(user.id).run();
   const [rows,count]=await Promise.all([
-   env.DB.prepare("SELECT n.id,n.type,n.post_id,n.comment_id,n.reply_id,n.group_invite_id,n.read_at,n.created_at,u.id AS user_id,u.display_name AS actor_name,u.display_name,u.username,u.avatar_url,COALESCE(r.body,c.body) AS reply_body,gi.id AS invite_id,gi.status AS invite_status,gi.group_id,cg.title AS group_title FROM notifications n JOIN users u ON u.id=n.actor_id LEFT JOIN post_comment_replies r ON r.id=n.reply_id LEFT JOIN post_comments c ON c.id=n.comment_id LEFT JOIN group_invites gi ON n.type='group_invite' AND gi.id=n.group_invite_id LEFT JOIN conversations cg ON cg.id=gi.group_id WHERE n.recipient_id=? ORDER BY n.created_at DESC LIMIT 50").bind(user.id).all(),
+   env.DB.prepare("SELECT n.id,n.type,n.post_id,n.comment_id,n.reply_id,n.group_invite_id,n.read_at,n.created_at,u.id AS user_id,u.display_name AS actor_name,u.display_name,u.username,u.avatar_url,COALESCE(r.body,c.body) AS reply_body,gi.id AS invite_id,gi.status AS invite_status,gi.group_id,cg.title AS group_title FROM notifications n JOIN users u ON u.id=n.actor_id LEFT JOIN post_comment_replies r ON r.id=n.reply_id LEFT JOIN post_comments c ON c.id=n.comment_id LEFT JOIN group_invites gi ON n.type='group_invite' AND gi.id=n.group_invite_id LEFT JOIN conversations cg ON cg.id=gi.group_id WHERE n.recipient_id=? AND n.read_at IS NULL ORDER BY n.created_at DESC LIMIT 50").bind(user.id).all(),
    env.DB.prepare("SELECT COUNT(*) AS unread FROM notifications WHERE recipient_id=? AND read_at IS NULL").bind(user.id).first()
   ]);
   return json({notifications:rows.results||[],unread:count?.unread||0});
  }
  if(request.method==="POST"){
   let data;try{data=await request.json()}catch{return json({error:"Nepareizs pieprasījums."},400)}
+  if(data.action==="dismiss"){
+   if(!data.id)return json({error:"Paziņojuma ID nav norādīts."},400);
+   await env.DB.prepare("DELETE FROM notifications WHERE id=? AND recipient_id=?").bind(data.id,user.id).run();
+   return json({ok:true});
+  }
   if(data.action==="read"){
    if(data.id)await env.DB.prepare("UPDATE notifications SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND recipient_id=?").bind(data.id,user.id).run();
    else await env.DB.prepare("UPDATE notifications SET read_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE recipient_id=? AND read_at IS NULL AND type<>'group_invite'").bind(user.id).run();
