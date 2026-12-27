@@ -93,8 +93,9 @@
 .auth-name-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}
 .auth-phone-wrap{display:flex;align-items:center;gap:9px;min-width:0;height:47px;padding:0 12px;border:1px solid #494147;border-radius:12px;background:rgba(255,255,255,.055)}
 .auth-phone-wrap:focus-within{border-color:#e5ad5c;box-shadow:0 0 0 3px rgba(255,174,53,.15)}
-.auth-phone-wrap>span{white-space:nowrap;color:#f6c779;font-size:12px;font-weight:800}
-.auth-card .auth-phone-wrap input{height:42px;padding:0;border:0;background:transparent;box-shadow:none}
+.auth-phone-wrap .auth-phone-country{flex:0 0 170px;max-width:52%;height:38px;padding:0 22px 0 0;border:0;outline:0;background:transparent;color:#f6c779;font-size:12px;font-weight:800;min-width:0;cursor:pointer}
+.auth-phone-wrap .auth-phone-country option{background:#17171b;color:#f5eee5}
+.auth-card .auth-phone-wrap input{height:42px;min-width:0;flex:1;padding:0;border:0;background:transparent;box-shadow:none}
 .auth-register-group{display:grid;gap:8px}
 .auth-register-label{font-size:11px;color:#eee7df;font-weight:700}
 .auth-gender-options{display:flex;gap:12px}
