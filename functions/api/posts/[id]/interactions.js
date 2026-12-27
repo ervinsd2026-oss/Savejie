@@ -3,8 +3,9 @@ function json(data,status=200){return new Response(JSON.stringify(data),{status,
 export async function onRequest({request,env,params}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
- const post=await env.DB.prepare("SELECT id,user_id,visibility,recipient_id,expires_at FROM posts WHERE id=?").bind(params.id).first();
- if(!post|| (post.expires_at&&post.expires_at<=new Date().toISOString()) || (post.visibility==="friend"&&post.user_id!==user.id&&post.recipient_id!==user.id))return json({error:"Šis ieraksts vairs nav pieejams."},404);
+ await env.DB.prepare("UPDATE posts SET expires_at=strftime('%Y-%m-%dT%H:%M:%fZ',created_at,'+24 hours') WHERE id=? AND expires_at IS NULL AND marketplace_listing_id IS NULL AND COALESCE(moderation_status,'approved')='approved'").bind(params.id).run();
+ const post=await env.DB.prepare("SELECT id,user_id,visibility,recipient_id,expires_at,moderation_status FROM posts WHERE id=?").bind(params.id).first();
+ if(!post||post.moderation_status!=="approved"||(post.expires_at&&post.expires_at<=new Date().toISOString())||(post.visibility==="friend"&&post.user_id!==user.id&&post.recipient_id!==user.id))return json({error:"Šis ieraksts vairs nav pieejams."},404);
  if(request.method==="GET"){
   const [comments,replies,counts,reactions]=await Promise.all([
    env.DB.prepare("SELECT c.id,c.body,c.created_at,u.id AS user_id,u.display_name,u.username,u.avatar_url FROM post_comments c JOIN users u ON u.id=c.user_id WHERE c.post_id=? ORDER BY c.created_at ASC").bind(params.id).all(),
