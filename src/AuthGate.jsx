@@ -45,14 +45,14 @@ export default function AuthGate({ children }) {
     finally{setBusy(false)}
   }
 
-  if(loading) return <div className="auth-loading"><span className="auth-mark">S</span><p>Savējie ielādējas…</p></div>
+  if(loading) return <div className="auth-loading"><span className="auth-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="savGoldAuth" x1="8" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop stopColor="#FFE6A0"/><stop offset=".48" stopColor="#F6B94F"/><stop offset="1" stopColor="#C87925"/></linearGradient></defs><g fill="url(#savGoldAuth)"><circle cx="32" cy="16.5" r="7.2"/><circle cx="13.8" cy="24" r="5.6"/><circle cx="50.2" cy="24" r="5.6"/></g><path d="M17.8 49.5c.7-10.1 5.8-16 14.2-16s13.5 5.9 14.2 16c.1 1.8-1.3 3.2-3.1 3.2H20.9c-1.8 0-3.2-1.4-3.1-3.2Z" fill="url(#savGoldAuth)"/><path d="M5.2 47.7c.5-7.3 4-11.2 9.2-11.2 2.6 0 4.8 1.1 6.4 3.1M58.8 47.7c-.5-7.3-4-11.2-9.2-11.2-2.6 0-4.8 1.1-6.4 3.1" fill="none" stroke="url(#savGoldAuth)" strokeWidth="4.4" strokeLinecap="round"/><path d="M7.5 54.5c.1-2.2.3-4.2.7-5.9M56.5 54.5c-.1-2.2-.3-4.2-.7-5.9" fill="none" stroke="#E8A842" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/></svg></span><p>Savējie ielādējas…</p></div>
   if(user) return <><div className="auth-session-bar"><span>Pieslēdzies kā <b>{user.display_name || user.username}</b></span><button onClick={async()=>{try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});setUser(null);setForm({displayName:'',username:'',email:'',password:''})}catch{setError('Neizdevās iziet no konta.')}}}>Iziet</button></div>{React.cloneElement(children, { user })}</>
 
   return <main className="auth-screen">
     <div className="auth-backdrop" aria-hidden="true"/>
     <div className="auth-layout">
       <section className="auth-welcome">
-        <div className="auth-brand auth-brand-large"><span className="auth-mark">S</span><span>Savējie</span></div>
+        <div className="auth-brand auth-brand-large"><span className="auth-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="savGoldAuth" x1="8" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop stopColor="#FFE6A0"/><stop offset=".48" stopColor="#F6B94F"/><stop offset="1" stopColor="#C87925"/></linearGradient></defs><g fill="url(#savGoldAuth)"><circle cx="32" cy="16.5" r="7.2"/><circle cx="13.8" cy="24" r="5.6"/><circle cx="50.2" cy="24" r="5.6"/></g><path d="M17.8 49.5c.7-10.1 5.8-16 14.2-16s13.5 5.9 14.2 16c.1 1.8-1.3 3.2-3.1 3.2H20.9c-1.8 0-3.2-1.4-3.1-3.2Z" fill="url(#savGoldAuth)"/><path d="M5.2 47.7c.5-7.3 4-11.2 9.2-11.2 2.6 0 4.8 1.1 6.4 3.1M58.8 47.7c-.5-7.3-4-11.2-9.2-11.2-2.6 0-4.8 1.1-6.4 3.1" fill="none" stroke="url(#savGoldAuth)" strokeWidth="4.4" strokeLinecap="round"/><path d="M7.5 54.5c.1-2.2.3-4.2.7-5.9M56.5 54.5c-.1-2.2-.3-4.2-.7-5.9" fill="none" stroke="#E8A842" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/></svg></span><span>Savējie</span></div>
         <div className="auth-welcome-copy">
           <span className="auth-eyebrow">TAVA PRIVĀTĀ KOPIENA</span>
           <h1>Tavi cilvēki.<br/><em>Tavi mirkļi.</em></h1>
@@ -63,7 +63,7 @@ export default function AuthGate({ children }) {
           <div className="auth-photo auth-photo-top"><img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=700&auto=format&fit=crop" alt="Draugi pie viena galda"/></div>
           <div className="auth-photo auth-photo-side"><img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=700&auto=format&fit=crop" alt="Draugi kopā smejas"/></div>
           <div className="auth-photo auth-photo-bottom"><img src="https://images.unsplash.com/photo-1473116763249-2ffaa01cf1c8?w=700&auto=format&fit=crop" alt="Kopīgs ceļojuma mirklis"/></div>
-          <div className="auth-photo auth-photo-small"><img src="https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=500&auto=format&fit=crop" alt=""/></div>
+          <div className="auth-photo auth-photo-small"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=500&auto=format&fit=crop" alt=""/></div>
           <div className="auth-collage-note"><span>✦</span> Īsti cilvēki. Īsti mirkļi.</div>
         </div>
         <div className="auth-welcome-foot">SAVI CILVĒKI. TAVA VIETA. <span>© 2026 SAVĒJIE</span></div>
