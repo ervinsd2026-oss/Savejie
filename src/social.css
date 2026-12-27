@@ -2719,14 +2719,24 @@
 .sj-post-composer-wrap>.sj-reaction-library,.sj-post-composer-wrap>.sj-emoji-picker{position:absolute;z-index:25;right:0;left:auto;bottom:calc(100% + 9px);max-width:calc(100vw - 42px);}
 @media(max-width:600px){.sj-post-composer-wrap{gap:5px;padding:8px}.sj-post-compose-editor{min-height:68px}.sj-post-composer-wrap>.sj-emoji-toggle{width:34px;height:34px;}}
 
-/* One-month demo welcome greeting for newly registered Savējie members */
-.sj-demo-greeting{position:relative;display:flex;align-items:flex-start;gap:18px;margin:-4px 0 22px;padding:22px 25px;overflow:hidden;border:1px solid #80603b;border-radius:18px;background:radial-gradient(circle at 92% 8%,#f3a83b25,transparent 30%),linear-gradient(112deg,#30251f,#211d25 66%,#30221d);box-shadow:0 12px 30px #0003}
-.sj-demo-greeting:after{content:"";position:absolute;right:-28px;bottom:-76px;width:180px;height:180px;border:1px solid #f4bd6240;border-radius:50%;box-shadow:0 0 0 18px #f4bd6209,0 0 0 38px #f4bd6207;pointer-events:none}
-.sj-demo-greeting-mark{width:43px;height:43px;flex:none;display:grid;place-items:center;border:1px solid #e8b65b88;border-radius:14px;background:linear-gradient(145deg,#60421f,#38291f);color:#ffd27b;font-size:23px;box-shadow:0 5px 18px #d98b2a25}
-.sj-demo-greeting-copy{position:relative;z-index:1;max-width:760px}
-.sj-demo-greeting-copy>span{font-size:9px;font-weight:850;letter-spacing:1.55px;color:#e8b65b}
-.sj-demo-greeting h2{margin:7px 0 8px;color:#fff0d9;font-size:21px;line-height:1.25}
-.sj-demo-greeting p{margin:0;color:#d0c3b6;font-size:12px;line-height:1.75}
-.sj-demo-greeting p.sj-demo-greeting-sign{margin-top:7px;color:#f2d5a5}
-.sj-demo-greeting small{display:block;margin-top:12px;color:#a99b8c;font-size:9px}
-@media(max-width:700px){.sj-demo-greeting{gap:12px;padding:17px 15px;margin:-2px 0 18px}.sj-demo-greeting-mark{width:36px;height:36px;border-radius:11px;font-size:19px}.sj-demo-greeting h2{font-size:18px}.sj-demo-greeting p{font-size:11px}}
+/* Premium welcome postcard: dismissible by each member */
+.sj-demo-greeting{position:relative;display:block;margin:-4px 0 22px;padding:22px 26px 25px;overflow:hidden;border:1px solid #9a7548;border-radius:20px;background:radial-gradient(ellipse at 50% -20%,#b77a3535,transparent 58%),linear-gradient(135deg,#292126 0%,#171923 52%,#28201d 100%);box-shadow:0 15px 38px #0005,inset 0 0 0 5px #d6ad6410}
+.sj-demo-greeting:before,.sj-demo-greeting:after{content:"✧";position:absolute;color:#d9ad6b55;font-size:58px;pointer-events:none}
+.sj-demo-greeting:before{left:18px;bottom:15px}.sj-demo-greeting:after{right:20px;top:44px;font-size:42px}
+.sj-demo-greeting-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sj-demo-greeting-kicker{color:#e8c58d;font-size:9px;font-weight:850;letter-spacing:2px}
+.sj-demo-greeting-dismiss{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #ffffff20;border-radius:20px;background:#ffffff09;color:#c5b9b0;font-size:9px;cursor:pointer;transition:all .2s}
+.sj-demo-greeting-dismiss:hover{border-color:#d9ad6b88;background:#d9ad6b15;color:#f7dcae}
+.sj-demo-greeting-dismiss:disabled{opacity:.55;cursor:wait}
+.sj-demo-greeting-center{position:relative;z-index:1;max-width:680px;margin:9px auto 0;text-align:center}
+.sj-demo-greeting-emblem{position:relative;display:grid;place-items:center;width:57px;height:57px;margin:0 auto 13px;border:1px solid #d6ae6c99;border-radius:50%;background:radial-gradient(circle,#73532e 0%,#382b25 72%);box-shadow:0 0 0 5px #d6ae6c12,0 7px 22px #0005;color:#f5d69c}
+.sj-demo-greeting-emblem>span{font-size:27px}.sj-demo-greeting-emblem i{position:absolute;right:-3px;bottom:-2px;display:grid;place-items:center;width:20px;height:20px;border:1px solid #d7ad6c;border-radius:50%;background:#34251f;color:#f0c77f;font-size:10px;font-style:normal}
+.sj-demo-greeting-eyebrow{margin:0 0 7px;color:#cba56d;font-size:8px;font-weight:850;letter-spacing:2px}
+.sj-demo-greeting h2{margin:0;color:#fff0d9;font-family:Georgia,serif;font-size:clamp(21px,3vw,27px);font-weight:500;line-height:1.3}
+.sj-demo-greeting-rule{display:flex;align-items:center;gap:10px;width:min(180px,55%);margin:12px auto;color:#d8b274;font-size:13px}
+.sj-demo-greeting-rule:before,.sj-demo-greeting-rule:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#b68b53)}.sj-demo-greeting-rule:after{transform:scaleX(-1)}
+.sj-demo-greeting-message{max-width:620px;margin:0 auto;color:#ded2c6;font-size:12px;line-height:1.8}
+.sj-demo-greeting-sign{margin:10px 0 0;color:#f1d4a3;font-family:Georgia,serif;font-size:13px;font-style:italic;line-height:1.7}
+.sj-demo-greeting-sign span{font-style:normal}
+.sj-demo-greeting-center small{display:block;margin-top:15px;color:#a99b8c;font-size:9px}
+@media(max-width:700px){.sj-demo-greeting{padding:17px 14px 20px;margin:-2px 0 18px;border-radius:16px}.sj-demo-greeting-kicker{font-size:8px;letter-spacing:1.3px}.sj-demo-greeting-emblem{width:49px;height:49px;margin-bottom:11px}.sj-demo-greeting-emblem>span{font-size:23px}.sj-demo-greeting-message{font-size:11px}.sj-demo-greeting-sign{font-size:12px}.sj-demo-greeting-center small{font-size:8px}}
