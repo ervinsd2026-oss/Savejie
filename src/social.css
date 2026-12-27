@@ -1814,3 +1814,21 @@
 @media(max-width:420px){
   .sj-group-inline-members{grid-template-columns:1fr}
 }
+
+
+/* Group owner controls and native emoji picker for group titles. */
+.sj-group-owner-actions{display:flex;align-items:center;gap:8px;flex:none}
+.sj-group-owner-actions>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 11px;border:1px solid #80613f;border-radius:10px;background:#28232a;color:#f1d0a1;font-size:10px;font-weight:850;cursor:pointer}
+.sj-group-owner-actions>.sj-group-delete-button{border-color:#79504b;background:#352322;color:#efb6aa}
+.sj-group-owner-actions>button:hover{filter:brightness(1.15)}
+.sj-group-title-edit-wrap{position:relative;display:flex;align-items:center;gap:7px}
+.sj-group-title-edit-wrap>input{flex:1;min-width:0}
+.sj-group-title-emoji{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid #80613f;border-radius:11px;background:#28232a;color:#f1d0a1;cursor:pointer}
+.sj-group-title-emoji-picker{position:absolute;z-index:30;right:0;top:calc(100% + 7px);width:min(330px,90vw);max-height:300px;overflow:auto;border:1px solid #80613f;border-radius:13px;background:#191a20;box-shadow:0 14px 36px #000b}
+.sj-group-title-emoji-picker .sj-emoji-picker{position:static;width:100%;max-height:290px;box-shadow:none}
+.sj-group-title-emoji-picker .sj-emoji-grid{max-height:210px}
+.sj-group-edit-card{margin-bottom:16px}
+@media(max-width:700px){
+ .sj-group-owner-actions{gap:6px}
+ .sj-group-owner-actions>button{min-height:34px;padding:0 8px;font-size:9px}
+}
