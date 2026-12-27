@@ -1,4 +1,5 @@
 import { currentUser } from "./_auth.js";
+import { sendPushToUser } from "./_push.js";
 import { storageAllowance, formatBytes } from "./_premium.js";
 async function ensureMarketplaceLink(db){
  await db.prepare(`CREATE TABLE IF NOT EXISTS marketplace_listings(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,description TEXT NOT NULL,category TEXT NOT NULL,price REAL,price_type TEXT NOT NULL DEFAULT 'fixed',condition TEXT NOT NULL,brand TEXT NOT NULL DEFAULT '',location TEXT NOT NULL DEFAULT '',delivery TEXT NOT NULL DEFAULT 'agreement',phone TEXT NOT NULL DEFAULT '',media_keys TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),expires_at TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','sold','removed')))`).run();
@@ -154,6 +155,14 @@ export async function onRequest({request,env}){
    }
   }catch(error){await env.DB.prepare("DELETE FROM posts WHERE id=?").bind(id).run().catch(()=>{});if(key)await env.MEDIA.delete(key);throw error}
   const post=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.post_type,p.visibility,p.recipient_id,p.expires_at,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url FROM posts p JOIN users u ON u.id=p.user_id WHERE p.id=?").bind(id).first();
+  if(post?.post_type==="standard"&&post.visibility==="public"){
+   const friends=await env.DB.prepare("SELECT CASE WHEN sender_id=? THEN recipient_id ELSE sender_id END AS user_id FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)").bind(user.id,user.id,user.id).all();
+   if(friends.results?.length){
+    await env.DB.batch(friends.results.map(friend=>env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,post_id) VALUES(?,?,?,'friend_post',?)").bind(crypto.randomUUID(),friend.user_id,user.id,id)));
+    const preview=body?body.slice(0,110):(mediaType==="video"?"Publicēts jauns video.":"Publicēts jauns fotoattēls.");
+    await Promise.all(friends.results.map(friend=>sendPushToUser(env,friend.user_id,{title:(user.display_name||"Tavs draugs")+" publicēja jaunu ierakstu",body:preview,url:"/?push=feed&post="+encodeURIComponent(id),tag:"savejie-friend-post-"+id})));
+   }
+  }
   return json({post:{...post,media_url:key?"/api/post-media/"+id:null}},201);
  }
  return json({error:"Nepareiza pieprasījuma metode."},405);
