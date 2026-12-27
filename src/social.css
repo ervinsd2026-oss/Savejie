@@ -1910,3 +1910,24 @@
 .sj-story-card{flex-basis:104px;height:142px}
 .sj-story-card .sj-story-card-views{left:7px;right:auto}
 @media(max-width:700px){.sj-story-card{flex-basis:92px;height:126px}}
+
+
+/* Compact global people search */
+.sj-top-people-search{position:relative;flex:0 1 270px;width:270px;min-width:170px;margin-left:clamp(8px,2vw,28px);z-index:35}
+.sj-top-people-field{height:39px;display:flex;align-items:center;gap:9px;padding:0 11px;border:1px solid #393538;border-radius:12px;background:#201f20;color:#d7ad75;transition:border-color .18s,background .18s}
+.sj-top-people-field:focus-within{border-color:#9c6a37;background:#252222;box-shadow:0 0 0 3px #d58c3020}
+.sj-top-people-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f5eee5;font:12px inherit}
+.sj-top-people-field input::placeholder{color:#8f8985}
+.sj-top-people-field>button{display:grid;place-items:center;flex:none;border:0;background:none;color:#aaa;cursor:pointer}
+.sj-top-people-results{position:absolute;top:calc(100% + 9px);left:0;right:0;min-width:250px;max-height:360px;overflow:auto;padding:6px;border:1px solid #49403a;border-radius:14px;background:#1b1a1b;box-shadow:0 18px 45px #0009}
+.sj-top-people-results>button{width:100%;display:flex;align-items:center;gap:10px;padding:9px;border:0;border-radius:9px;background:transparent;color:#f3eee8;text-align:left;cursor:pointer}
+.sj-top-people-results>button:hover{background:#30261f}
+.sj-top-people-results>button>span{display:grid;gap:3px;flex:1;min-width:0}
+.sj-top-people-results>button b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sj-top-people-results>button small{font-size:10px;color:#a9a09a}
+.sj-top-people-results>button>svg{color:#c99a5e}
+.sj-top-people-empty{padding:14px 10px;color:#aaa;font-size:11px;text-align:center}
+.sj-public-profile .sj-profile-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sj-public-profile .sj-profile-actions button{white-space:nowrap}
+@media(max-width:900px){.sj-top-people-search{flex-basis:220px;width:220px;min-width:140px;margin-left:8px}}
+@media(max-width:700px){.sj-top{gap:8px}.sj-top-people-search{flex:1 1 110px;width:auto;min-width:90px;margin:0 2px}.sj-top-people-field{height:36px;padding:0 8px;gap:6px}.sj-top-people-field input{font-size:11px}.sj-top-people-results{left:auto;right:-74px;width:min(290px,calc(100vw - 24px));min-width:0}.sj-top-actions{margin-left:0}.sj-public-profile .sj-profile-actions{justify-content:flex-start}.sj-public-profile .sj-profile-title{flex-wrap:wrap}.sj-public-profile .sj-profile-actions button{font-size:11px;padding:8px 10px}}
