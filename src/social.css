@@ -711,3 +711,11 @@
   flex-flow:row nowrap;
   max-width:64px;
 }
+
+/* Inline rich-text composers: sticker images and typed text share one caret-aware line. */
+.sj-rich-draft{display:block;flex:1 1 0;min-width:0;max-width:100%;min-height:20px;max-height:120px;overflow:auto;padding:8px 3px;outline:0;border:0;background:transparent;color:#f6eee6;font:inherit;font-size:11px;line-height:1.5;text-align:left;direction:ltr;unicode-bidi:normal;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.sj-rich-draft:empty:before{content:attr(data-placeholder);color:#948780;pointer-events:none}
+.sj-rich-draft .sj-inline-sticker{display:inline-block;width:30px;height:30px;max-width:30px;max-height:30px;object-fit:contain;vertical-align:middle;margin:0 2px}
+.sj-rich-draft .sj-inline-flag{display:inline-block;width:24px;height:17px;object-fit:cover;vertical-align:middle;margin:0 3px}
+.sj-message-composer .sj-rich-draft{flex:1 1 0;width:0;min-width:0;max-width:100%;max-height:100px;padding:9px 3px}
+.sj-composer-wrap .sj-rich-draft{flex:1 1 0;width:0}
