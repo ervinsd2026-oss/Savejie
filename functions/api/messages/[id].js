@@ -7,7 +7,7 @@ export async function onRequest({request,env,params}){
  const id=String(params.id||"");
  try{
   if(!await member(env.DB,id,me.id))return json({error:"Šī saruna nav pieejama."},404);
-  const conversation=await env.DB.prepare("SELECT id,title,is_group,created_by FROM conversations WHERE id=?").bind(id).first();
+  const conversation=await env.DB.prepare("SELECT c.id,c.title,c.is_group,c.created_by,gd.description,CASE WHEN gd.cover_key IS NOT NULL THEN '/api/group-media/'||c.id ELSE NULL END AS cover_url FROM conversations c LEFT JOIN group_details gd ON gd.group_id=c.id WHERE c.id=?").bind(id).first();
   if(!conversation)return json({error:"Saruna nav atrasta."},404);
   const isGroup=!!conversation.is_group;
   const other=isGroup?null:await env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url FROM conversation_members cm JOIN users u ON u.id=cm.user_id WHERE cm.conversation_id=? AND cm.user_id<>? LIMIT 1").bind(id,me.id).first();
