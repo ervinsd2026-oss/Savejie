@@ -90,7 +90,7 @@ export async function onRequest({request,env}){
    const own=await env.DB.prepare("SELECT birthday FROM users WHERE id=?").bind(me.id).first();
    const friends=await env.DB.prepare(`SELECT u.id,u.username,u.display_name,u.avatar_url,u.birthday FROM friend_requests fr JOIN users u ON u.id=CASE WHEN fr.sender_id=? THEN fr.recipient_id ELSE fr.sender_id END WHERE fr.status='accepted' AND (fr.sender_id=? OR fr.recipient_id=?) ORDER BY u.display_name COLLATE NOCASE LIMIT 500`).bind(me.id,me.id,me.id).all();
    const gifts=await env.DB.prepare(`SELECT g.id,g.gift_id,g.visibility,g.created_at,g.sender_id,g.recipient_id,s.display_name AS sender_name,r.display_name AS recipient_name FROM birthday_gifts g JOIN users s ON s.id=g.sender_id JOIN users r ON r.id=g.recipient_id WHERE g.sender_id=? OR (g.recipient_id=? AND g.visibility='private') ORDER BY g.created_at DESC LIMIT 50`).bind(me.id,me.id).all();
-   return json({birthday:own?.birthday||"",friends:friends.results||[],gifts:gifts.results||[],catalog:GIFTS,plan:await getPlan(me.id,env)});
+   return json({birthday:own?.birthday||"",friends:friends.results||[],gifts:gifts.results||[],catalog:GIFTS,plan:await getPlan(me.id,env),is_admin:isAdminUser(me)});
   }
   if(request.method==="POST"){
    const body=await request.json().catch(()=>({}));
