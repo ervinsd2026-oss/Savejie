@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Home, UserRound, Users, UsersRound, MessageCircle, Bell, Search, Plus, Heart, Compass, MessageSquare, Send, Image, Mic, Square, Settings, LogOut, X, Camera, Pencil, Menu, Video, Phone, ChevronLeft, ChevronRight, Share2, Clock, Smile, MoreHorizontal, Trash2, Sparkles, Check } from 'lucide-react'
+import { Home, UserRound, Users, UsersRound, MessageCircle, Bell, Search, Plus, Heart, Compass, MessageSquare, Send, Image, Mic, Square, Settings, LogOut, X, Camera, Pencil, Menu, Video, Phone, ChevronLeft, ChevronRight, Share2, Clock, Smile, MoreHorizontal, Trash2, Sparkles, Check, ShoppingBag } from 'lucide-react'
 import CallSystem from './CallSystem.jsx'
 import Marketplace from './Marketplace.jsx'
 import './social.css'
