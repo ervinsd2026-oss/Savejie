@@ -79,6 +79,9 @@ async function prepare(db){
  try{await db.prepare("ALTER TABLE users ADD COLUMN birthday TEXT").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
  await db.prepare(`CREATE TABLE IF NOT EXISTS birthday_gifts(id TEXT PRIMARY KEY,sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,gift_id TEXT NOT NULL,visibility TEXT NOT NULL DEFAULT 'public' CHECK(visibility IN ('public','private')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`).run();
  try{await db.prepare("ALTER TABLE birthday_gifts ADD COLUMN message TEXT NOT NULL DEFAULT ''").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
+ for(const [column,definition] of [["gift_image_url","TEXT"],["gift_name","TEXT"],["gift_category","TEXT"],["gift_recipient_name","TEXT"],["gift_message","TEXT"]]){
+  try{await db.prepare("ALTER TABLE posts ADD COLUMN "+column+" "+definition).run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
+ }
  await db.prepare("CREATE INDEX IF NOT EXISTS birthday_gifts_recipient_idx ON birthday_gifts(recipient_id,created_at DESC)").run();
  for(const gift of GIFTS){
   await db.prepare("UPDATE posts SET gift_image_url=?,gift_name=?,gift_category=? WHERE gift_image_url IS NULL AND body LIKE ? AND body LIKE '🎁 %'").bind(gift.art,gift.name,gift.category,"%nosūtīja "+(gift.category==="cards"?"apsveikuma kartīti":"dāvanu")+": "+gift.name+".%").run().catch(()=>{});
