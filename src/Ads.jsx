@@ -25,6 +25,7 @@ export default function Ads({ user }) {
   const plan = plans.find(p=>p.id===planId) || plans[1]
   const loadAds = async()=>{try{const r=await fetch('/api/ads',{credentials:'same-origin',headers:{accept:'application/json'}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt reklāmas.');setOrders(d.my_ads||[]);setActiveAds(d.ads||[]);setLoadError('')}catch(e){setLoadError(e.message)}}
   useEffect(()=>{loadAds()},[])
+  const cancelOrder = async(id)=>{try{const r=await fetch('/api/ads',{method:'DELETE',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās atcelt pasūtījumu.');await loadAds()}catch(e){setLoadError(e.message)}}
   const submitOrder = async()=>{
     if(submitting||!validate())return
     setSubmitting(true)
@@ -114,7 +115,7 @@ export default function Ads({ user }) {
     <section className="sj-ads-dashboard">
       <div className="sj-ads-section-title"><div><span>REKLĀMU PĀRVALDĪBA</span><h2>Mani reklāmas pasūtījumi</h2><p>Šeit redzēsi pasūtījumu statusu un aktīvās reklāmas.</p></div></div>
       {loadError&&<p className="sj-ads-error">{loadError}</p>}
-      {orders.length===0?<p className="sj-ads-dashboard-empty">Te vēl nav neviena reklāmas pasūtījuma.</p>:<div className="sj-ads-order-list">{orders.map(order=><article className="sj-ads-order-row" key={order.id}><div><b>{order.business} · {order.title}</b><small>{order.plan_name} · {order.duration_days} dienas · {order.price} €</small></div><span className={'sj-ads-status '+order.status}>{order.status==='pending_payment'?'Gaida apmaksu':order.status==='active'?'Aktīva':order.status==='expired'?'Beigusies':order.status==='cancelled'?'Atcelta':order.status}</span></article>)}</div>}
+      {orders.length===0?<p className="sj-ads-dashboard-empty">Te vēl nav neviena reklāmas pasūtījuma.</p>:<div className="sj-ads-order-list">{orders.map(order=><article className="sj-ads-order-row" key={order.id}><div><b>{order.business} · {order.title}</b><small>{order.plan_name} · {order.duration_days} dienas · {order.price} €</small></div><div className="sj-ads-order-actions"><span className={'sj-ads-status '+order.status}>{order.status==='pending_payment'?'Gaida apmaksu':order.status==='active'?'Aktīva':order.status==='expired'?'Beigusies':order.status==='cancelled'?'Atcelta':order.status}</span>{order.status==='pending_payment'&&<button type="button" onClick={()=>cancelOrder(order.id)}>Atcelt</button>}</div></article>)}</div>}
       {activeAds.length>0&&<><h3 className="sj-ads-live-heading">Pašlaik aktīvās reklāmas</h3><div className="sj-ads-live-grid">{activeAds.map(ad=><article className="sj-ads-live-card" key={ad.id}>{ad.media_type==='video'?<video src={ad.media_url} controls/>:<img src={ad.media_url} alt={ad.title}/>}<div><small>{ad.category} · {ad.business}</small><b>{ad.title}</b><p>{ad.description}</p><small>Aktīva līdz {new Date(ad.expires_at).toLocaleString('lv-LV')}</small></div></article>)}</div></>}
     </section>
   </section>
