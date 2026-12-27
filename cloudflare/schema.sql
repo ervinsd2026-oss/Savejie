@@ -102,3 +102,22 @@ CREATE TABLE IF NOT EXISTS message_deletions (
 );
 CREATE INDEX IF NOT EXISTS messages_created_idx ON messages(conversation_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS message_typing_expiry_idx ON message_typing(expires_at);
+
+
+CREATE TABLE IF NOT EXISTS group_details (
+  group_id TEXT PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+  description TEXT NOT NULL DEFAULT '',
+  cover_key TEXT,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS group_invites (
+  id TEXT PRIMARY KEY,
+  group_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  inviter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  invitee_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','declined')),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  responded_at TEXT,
+  UNIQUE(group_id,invitee_id)
+);
+CREATE INDEX IF NOT EXISTS group_invites_user_idx ON group_invites(invitee_id,status,created_at DESC);
