@@ -2071,3 +2071,15 @@
 .sj-birthday-modal-close{position:absolute;top:10px;right:12px;border:0;background:none;color:#b8a9c8;font-size:25px;cursor:pointer}
 @media(max-width:850px){.sj-birthday-hero{flex-wrap:wrap}.sj-birthday-hero>button{margin-left:auto}.sj-birthday-columns{grid-template-columns:1fr}.sj-birthday-shop-head{align-items:flex-start;flex-direction:column}}
 @media(max-width:600px){.sj-birthdays-page{gap:13px}.sj-birthday-hero{gap:12px;padding:16px}.sj-birthday-cake{width:75px;height:75px;font-size:55px}.sj-birthday-hero>button{width:100%;margin:0}.sj-birthday-panel,.sj-birthday-shop{padding:14px}.sj-birthday-gifts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sj-birthday-gift{padding:8px}.sj-birthday-gift-art{height:125px}.sj-birthday-gift h3{font-size:12px}.sj-birthday-gift>button{font-size:10px}.sj-birthday-filters{width:100%}.sj-birthday-filters span{font-size:9px;padding:8px}.sj-birthday-settings{align-items:stretch;flex-direction:column}.sj-birthday-settings form>*{flex:1;min-width:0}}
+
+/* Expanded birthday gift collections */
+.sj-birthday-filters button{padding:9px 11px;border:1px solid #ffffff18;border-radius:999px;background:#17141f;color:#b9adc8;font-size:10px;cursor:pointer}
+.sj-birthday-filters button.active{border-color:#9c54ed88;background:#722acb33;color:#ead6ff}
+.sj-birthday-gift-tag{display:inline-block;margin-top:7px;color:#c5a5ef;font-size:8px;font-weight:900;letter-spacing:1px}
+.sj-birthday-gift.is-luxury{position:relative;overflow:hidden;border-color:#c49a4d66;background:radial-gradient(circle at 50% 20%,#b78b3c2b,transparent 58%),linear-gradient(145deg,#302619,#1c1820 70%)}
+.sj-birthday-gift.is-luxury:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 26px #e6b95b12}
+.sj-birthday-gift.is-luxury .sj-birthday-gift-art{background:radial-gradient(circle,#e5b34a3b,transparent 70%)}
+.sj-birthday-gift.is-luxury .sj-birthday-gift-tag{color:#f0c66f}
+.sj-birthday-gift.is-luxury>b{color:#ffd47d}
+.sj-birthday-gift.is-luxury>button{background:linear-gradient(110deg,#b88935,#79521d);color:#fff9e9}
+.sj-birthday-gift.is-luxury:hover{border-color:#e4bd70}
