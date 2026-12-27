@@ -81,8 +81,8 @@ export async function onRequest({request,env}){
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  await ensureMarketplaceLink(env.DB);
  await ensureBirthdayGiftFields(env.DB);
- await ensureSpecialPostFields(env.DB);
  await ensureModeration(env.DB);
+ await ensureSpecialPostFields(env.DB);
  await ensurePostViews(env.DB);
  if(request.method==="GET"){
   const url=new URL(request.url);
