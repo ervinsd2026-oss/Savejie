@@ -19,7 +19,10 @@ export async function onRequest({ request, env }) {
     try { interests = JSON.parse(user.interests || "[]"); } catch {}
     const stats = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM posts WHERE user_id=?) AS posts,(SELECT COUNT(*) FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)) AS friends,(SELECT COUNT(*) FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.user_id=? AND c.is_group=1) AS groups").bind(user.id,user.id,user.id,user.id).first();
     const friendship = requestedId === sessionUser.id ? true : !!(await env.DB.prepare("SELECT 1 FROM friend_requests WHERE status='accepted' AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) LIMIT 1").bind(sessionUser.id,requestedId,requestedId,sessionUser.id).first());
-    return json({ user: { ...user, interests }, stats: stats || { posts: 0, friends: 0, groups: 0 }, isFriend: friendship, isSelf: requestedId === sessionUser.id });
+    const outgoing = requestedId === sessionUser.id ? null : await env.DB.prepare("SELECT id FROM friend_requests WHERE sender_id=? AND recipient_id=? AND status='pending' LIMIT 1").bind(sessionUser.id,requestedId).first();
+    const incoming = requestedId === sessionUser.id ? null : await env.DB.prepare("SELECT id FROM friend_requests WHERE sender_id=? AND recipient_id=? AND status='pending' LIMIT 1").bind(requestedId,sessionUser.id).first();
+    const relationshipStatus = requestedId === sessionUser.id ? 'self' : friendship ? 'friends' : outgoing ? 'sent' : incoming ? 'received' : 'none';
+    return json({ user: { ...user, interests }, stats: stats || { posts: 0, friends: 0, groups: 0 }, isFriend: friendship, isSelf: requestedId === sessionUser.id, relationship_status: relationshipStatus, outgoing_request_id: outgoing?.id || null, incoming_request_id: incoming?.id || null });
   }
 
   if (request.method === "PUT") {
