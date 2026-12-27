@@ -1856,3 +1856,17 @@
   .sj-message-composer .sj-message-emoji,
   .sj-group-composer .sj-message-emoji{display:none!important}
 }
+
+
+/* Mobile policy: no in-app emoji or sticker insertion controls anywhere. Native phone keyboard remains available. */
+@media(max-width:760px){
+  .sj-emoji-toggle,
+  .sj-story-emoji-toggle,
+  .sj-group-title-emoji,
+  .sj-message-emoji,
+  .sj-emoji-picker,
+  .sj-reaction-library,
+  .sj-group-title-emoji-picker,
+  .sj-story-comment-compose .sj-emoji-picker,
+  .sj-story-comment-compose .sj-reaction-library{display:none!important}
+}
