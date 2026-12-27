@@ -16,7 +16,7 @@ export async function onRequest({request,env,params}){
     env.DB.prepare("SELECT u.id,u.display_name FROM message_typing t JOIN users u ON u.id=t.user_id WHERE t.conversation_id=? AND t.user_id<>? AND t.expires_at>?").bind(id,me.id,new Date().toISOString()).all(),
     env.DB.prepare("SELECT 1 FROM message_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(me.id,other.id,other.id,me.id).first()
    ]);
-   return json({conversation:{id,other,blocked:!!blocked},messages:(list.results||[]).reverse().map(m=>({...m,media_url:m.media_key?"/api/messages/media/"+m.id:null,media_type:m.media_key&&/\\.(webm|ogg|m4a|mp3|wav|aac)$/i.test(m.media_key)?"audio":"image"})),typing:typing.results||[]});
+   return json({conversation:{id,other,blocked:!!blocked},messages:(list.results||[]).reverse().map(m=>({...m,media_url:m.media_key?"/api/messages/media/"+m.id:null,media_type:m.media_key&&/\.(webm|ogg|m4a|mp3|wav|aac)$/i.test(m.media_key)?"audio":"image"})),typing:typing.results||[]});
   }
   if(request.method==="POST"){
    const type=request.headers.get("content-type")||"";
@@ -59,7 +59,7 @@ export async function onRequest({request,env,params}){
    catch(e){if(key)await env.MEDIA.delete(key);throw e}
    await env.DB.prepare("DELETE FROM message_typing WHERE conversation_id=? AND user_id=?").bind(id,me.id).run();
    const message=await env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.sender_id,u.display_name,u.username,u.avatar_url,0 AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?").bind(messageId).first();
-   return json({message:{...message,media_url:key?"/api/messages/media/"+messageId:null,media_type:key&&/\\.(webm|ogg|m4a|mp3|wav|aac)$/i.test(key)?"audio":"image"}},201);
+   return json({message:{...message,media_url:key?"/api/messages/media/"+messageId:null,media_type:key&&/\.(webm|ogg|m4a|mp3|wav|aac)$/i.test(key)?"audio":"image"}},201);
   }
   return json({error:"Nepareiza pieprasījuma metode."},405);
  }catch(e){console.error("conversation API",e);return json({error:"Neizdevās apstrādāt sarunu."},500)}
