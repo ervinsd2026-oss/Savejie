@@ -7,7 +7,7 @@ export async function getPlan(userId, env) {
 export async function getStorageUsage(userId, env) {
   if (!env.MEDIA) return 0;
   let total = 0;
-  for (const prefix of [`posts/${userId}/`,`stories/${userId}/`,`marketplace/${userId}/`,`ads/${userId}/`,`profile-avatars/${userId}.`]) {
+  for (const prefix of [`posts/${userId}/`,`stories/${userId}/`,`marketplace/${userId}/`,`profile-avatars/${userId}.`,`profile-banners/${userId}`]) {
     let cursor;
     for (let page=0; page<20; page++) {
       const result = await env.MEDIA.list({ prefix, limit: 1000, cursor });
