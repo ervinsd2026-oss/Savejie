@@ -6,6 +6,7 @@ import InfoPage from './InfoPage'
 import './style.css'
 
 const infoRoutes={'/noteikumi':'noteikumi','/palidziba':'palidziba','/izstradatajiem':'izstradatajiem','/par-mums':'par'}
-const infoPage=infoRoutes[window.location.pathname.replace(/\\/$/,'')]
+const infoPath=window.location.pathname.split('/').filter(Boolean).join('/')
+const infoPage=infoRoutes['/'+infoPath]
 
 createRoot(document.getElementById('root')).render(<React.StrictMode>{infoPage?<InfoPage page={infoPage}/>:<AuthGate><SocialApp /></AuthGate>}</React.StrictMode>)
