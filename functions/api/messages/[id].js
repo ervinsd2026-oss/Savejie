@@ -1,7 +1,7 @@
 import { currentUser } from "../_auth.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 async function member(db,id,userId){return db.prepare("SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,userId).first()}
-function mediaType(key){if(!key)return null;if(/\.(webm|mp4)$/i.test(key))return "video";if(/\.(ogg|m4a|mp3|wav|aac|flac|3gp|3g2)$/i.test(key))return "audio";return "image"}
+function mediaType(key){if(!key)return null;if(/\/voice-[^/]+\.(webm|mp4)$/i.test(key))return "audio";if(/\.(webm|mp4)$/i.test(key))return "video";if(/\.(ogg|m4a|mp3|wav|aac|flac|3gp|3g2)$/i.test(key))return "audio";return "image"}
 export async function onRequest({request,env,params}){
  if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
  const me=await currentUser(request,env);if(!me)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
@@ -56,13 +56,13 @@ export async function onRequest({request,env,params}){
    if(file){
     if(!env.MEDIA)return json({error:"Failu krātuve nav pieslēgta."},503);
     const mime=(file.type||"").split(";")[0].trim().toLowerCase();
-    const isAudio=mime.startsWith("audio/")&&["audio/webm","audio/ogg","audio/mp4","audio/mpeg","audio/wav","audio/x-m4a","audio/aac","audio/3gpp","audio/3gpp2","audio/flac"].includes(mime);
+    const isAudio=mime.startsWith("audio/")&&["audio/webm","audio/ogg","audio/mp4","audio/mpeg","audio/mp3","audio/wav","audio/x-m4a","audio/aac","audio/3gpp","audio/3gpp2","audio/flac"].includes(mime);
     const isImage=["image/jpeg","image/png","image/webp","image/gif"].includes(mime);
     const isVideo=["video/mp4","video/webm"].includes(mime);
     const maxSize=isVideo?50*1024*1024:isAudio?10*1024*1024:12*1024*1024;
     if((!isAudio&&!isImage&&!isVideo)||file.size<1||file.size>maxSize)return json({error:"Pievieno JPG, PNG, WEBP, GIF, MP4 vai WEBM failu atļautajā izmērā."},400);
     const ext=isVideo?(mime==="video/mp4"?"mp4":"webm"):isAudio?(mime.includes("ogg")?"ogg":mime.includes("mp4")||mime.includes("m4a")?"m4a":mime.includes("mpeg")?"mp3":mime.includes("wav")?"wav":mime.includes("aac")?"aac":mime.includes("flac")?"flac":mime.includes("3gpp2")?"3g2":mime.includes("3gpp")?"3gp":"webm"):"";
-    key="messages/"+id+"/"+crypto.randomUUID()+(ext?"."+ext:"");
+    key="messages/"+id+"/"+(isAudio?"voice-":"")+crypto.randomUUID()+(ext?"."+ext:"");
     await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:isAudio?mime:file.type,cacheControl:"private, max-age=60"}});
    }
    const messageId=crypto.randomUUID();
