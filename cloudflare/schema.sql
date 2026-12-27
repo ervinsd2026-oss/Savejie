@@ -123,6 +123,17 @@ CREATE TABLE IF NOT EXISTS group_invites (
   UNIQUE(group_id,invitee_id)
 );
 CREATE INDEX IF NOT EXISTS group_invites_user_idx ON group_invites(invitee_id,status,created_at DESC);
+CREATE TABLE IF NOT EXISTS group_join_requests (
+  id TEXT PRIMARY KEY,
+  group_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','declined')),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  responded_at TEXT,
+  UNIQUE(group_id,user_id)
+);
+CREATE INDEX IF NOT EXISTS group_join_requests_group_idx ON group_join_requests(group_id,status,created_at DESC);
+
 
 CREATE TABLE IF NOT EXISTS story_views (
   story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
