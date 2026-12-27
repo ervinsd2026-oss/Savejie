@@ -1905,3 +1905,8 @@
 .sj-post-actions .sj-post-views{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;padding:4px 7px;border:1px solid #c79a5b44;border-radius:16px;color:#e3c18f;white-space:nowrap}
 .sj-post-actions .sj-post-views:disabled{opacity:1;cursor:default}
 .sj-story-card .sj-story-card-views{position:absolute;z-index:2;top:8px;right:7px;left:auto;bottom:auto;display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid #e8c58a55;border-radius:12px;background:#100e10c9;color:#ffe0aa;font-size:10px;font-weight:800}
+
+/* Slightly larger Moment tiles; put the view count at upper-left. */
+.sj-story-card{flex-basis:104px;height:142px}
+.sj-story-card .sj-story-card-views{left:7px;right:auto}
+@media(max-width:700px){.sj-story-card{flex-basis:92px;height:126px}}
