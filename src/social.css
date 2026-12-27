@@ -2019,3 +2019,55 @@
 .sj-profile-statistics-locked>p{max-width:380px;margin:0;color:#aaa099;font-size:12px;line-height:1.6}
 .sj-profile-statistics-locked>button{margin-top:4px;padding:10px 16px;border:1px solid #c99a5e88;border-radius:9px;background:#c99a5e20;color:#f3d4a3;font-weight:700}
 @media(max-width:700px){.sj-profile-statistics-panel{padding:13px}.sj-profile-statistics-tabs{grid-template-columns:1fr}.sj-profile-statistics-tabs button{min-height:39px}.sj-profile-stat-row{align-items:flex-start;flex-direction:column;gap:7px}}
+
+/* Birthday page and virtual gift shop */
+.sj-birthdays-page{display:grid;gap:20px;padding:4px 0 34px}
+.sj-birthday-hero{display:flex;align-items:center;gap:22px;padding:22px 24px;border:1px solid #6840a066;border-radius:20px;background:radial-gradient(circle at 18% 50%,#6829a955,transparent 32%),linear-gradient(115deg,#171326,#211338 62%,#171326);box-shadow:0 16px 38px #0005}
+.sj-birthday-cake{display:grid;place-items:center;flex:none;width:150px;height:124px;border-radius:18px;background:radial-gradient(circle,#9b42db44,transparent 70%);font-size:82px;filter:drop-shadow(0 8px 18px #a53aff55)}
+.sj-birthday-hero>div:nth-child(2){flex:1;min-width:0}
+.sj-birthday-hero>div>span,.sj-birthday-shop-head>div>span{color:#c28aff;font-size:9px;font-weight:850;letter-spacing:1.6px}
+.sj-birthday-hero h1{margin:5px 0 7px;color:#f8f2ff;font-size:clamp(23px,3vw,34px)}
+.sj-birthday-hero p,.sj-birthday-shop-head p{margin:0;color:#c1b4d2;font-size:13px;line-height:1.55}
+.sj-birthday-hero>button{padding:13px 16px;border:1px solid #8e55d477;border-radius:13px;background:linear-gradient(120deg,#492078,#2b1c48);color:#f4eaff;font-weight:750;cursor:pointer}
+.sj-birthday-columns{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.sj-birthday-panel{min-width:0;padding:19px;border:1px solid #ffffff16;border-radius:17px;background:linear-gradient(145deg,#1d1b25,#15151c);box-shadow:0 10px 26px #0003}
+.sj-birthday-panel h2{margin:0 0 14px;color:#f1eaff;font-size:17px}
+.sj-birthday-muted{margin:0;color:#a79daf;font-size:12px;line-height:1.6}
+.sj-birthday-person{display:flex;align-items:center;gap:12px;padding:10px 0}
+.sj-birthday-person>div{display:grid;gap:4px;flex:1}
+.sj-birthday-person b,.sj-birthday-upcoming b{color:#f1eafa;font-size:13px}
+.sj-birthday-person small{color:#c7a6fa;font-size:11px}
+.sj-birthday-person>button,.sj-birthday-upcoming>button{padding:9px 13px;border:0;border-radius:10px;background:linear-gradient(110deg,#8c35ee,#5422b6);color:#fff;font-size:11px;font-weight:750;cursor:pointer}
+.sj-birthday-upcoming{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff0d}
+.sj-birthday-upcoming:last-child{border:0}
+.sj-birthday-upcoming time{width:53px;color:#d4b5ff;font-size:11px;font-weight:750}
+.sj-birthday-upcoming b{flex:1}
+.sj-birthday-upcoming>button{padding:7px 10px}
+.sj-birthday-shop{padding:19px;border:1px solid #7245a455;border-radius:19px;background:linear-gradient(145deg,#171421,#111119);box-shadow:0 15px 34px #0004}
+.sj-birthday-shop-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.sj-birthday-shop-head h2{margin:5px 0;color:#f7efff;font-size:22px}
+.sj-birthday-filters{display:flex;flex-wrap:wrap;gap:6px}
+.sj-birthday-filters span{padding:9px 11px;border:1px solid #ffffff18;border-radius:999px;color:#b9adc8;font-size:10px}
+.sj-birthday-filters span.active{border-color:#9c54ed88;background:#722acb33;color:#ead6ff}
+.sj-birthday-gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.sj-birthday-gift{min-width:0;padding:12px;border:1px solid #7652a344;border-radius:16px;background:linear-gradient(150deg,#242039,#191725);transition:transform .18s,border-color .18s}
+.sj-birthday-gift:hover{transform:translateY(-3px);border-color:#a66ae5aa}
+.sj-birthday-gift-art{display:grid;place-items:center;height:170px;border-radius:12px;background:radial-gradient(circle,#9d55dd30,transparent 72%)}
+.sj-birthday-gift-art img{width:100%;height:100%;max-width:180px;object-fit:contain;filter:drop-shadow(0 9px 12px #0008)}
+.sj-birthday-gift h3{margin:9px 0 4px;color:#f6efff;font-size:13px}
+.sj-birthday-gift>b{display:block;margin-bottom:10px;color:#ffd27c;font-size:14px}
+.sj-birthday-gift>button{width:100%;padding:10px 8px;border:0;border-radius:10px;background:linear-gradient(110deg,#8d35ef,#541fb4);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.sj-birthday-settings{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.sj-birthday-settings>div{flex:1}
+.sj-birthday-settings form{display:flex;gap:8px;flex-wrap:wrap}
+.sj-birthday-settings input,.sj-birthday-modal select{padding:11px;border:1px solid #ffffff25;border-radius:9px;background:#17151e;color:#f4eaff;color-scheme:dark}
+.sj-birthday-settings form button,.sj-birthday-modal>button:last-child{padding:11px 15px;border:0;border-radius:9px;background:linear-gradient(110deg,#8d35ef,#541fb4);color:white;font-weight:750;cursor:pointer}
+.sj-birthday-modal-backdrop{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:#05040bd9;backdrop-filter:blur(8px)}
+.sj-birthday-modal{position:relative;display:grid;gap:10px;width:min(420px,100%);padding:24px;border:1px solid #8052b766;border-radius:18px;background:#1a1724;box-shadow:0 25px 80px #000b}
+.sj-birthday-modal h2{margin:0 0 5px;color:#f5eaff}
+.sj-birthday-modal label{color:#c2b5d1;font-size:11px}
+.sj-birthday-modal select{width:100%}
+.sj-birthday-modal>button:last-child{margin-top:8px}
+.sj-birthday-modal-close{position:absolute;top:10px;right:12px;border:0;background:none;color:#b8a9c8;font-size:25px;cursor:pointer}
+@media(max-width:850px){.sj-birthday-hero{flex-wrap:wrap}.sj-birthday-hero>button{margin-left:auto}.sj-birthday-columns{grid-template-columns:1fr}.sj-birthday-shop-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.sj-birthdays-page{gap:13px}.sj-birthday-hero{gap:12px;padding:16px}.sj-birthday-cake{width:75px;height:75px;font-size:55px}.sj-birthday-hero>button{width:100%;margin:0}.sj-birthday-panel,.sj-birthday-shop{padding:14px}.sj-birthday-gifts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sj-birthday-gift{padding:8px}.sj-birthday-gift-art{height:125px}.sj-birthday-gift h3{font-size:12px}.sj-birthday-gift>button{font-size:10px}.sj-birthday-filters{width:100%}.sj-birthday-filters span{font-size:9px;padding:8px}.sj-birthday-settings{align-items:stretch;flex-direction:column}.sj-birthday-settings form>*{flex:1;min-width:0}}
