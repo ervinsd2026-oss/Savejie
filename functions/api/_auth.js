@@ -1,4 +1,8 @@
 const COOKIE = "savejie_session";
+const ADMIN_EMAIL = "daukstse2022@gmail.com";
+export function isAdminUser(user) {
+  return String(user?.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+}
 const SESSION_DAYS = 30;
 const encoder = new TextEncoder();
 
