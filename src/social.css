@@ -1361,3 +1361,5 @@
   .sj-profile-banner-button{min-height:38px;flex:1}
 }
 
+
+@media(max-width:700px){.sj-sidebar-backdrop{display:block;position:fixed;z-index:39;top:62px;right:0;bottom:0;left:0;width:100%;height:auto;padding:0;border:0;border-radius:0;background:rgba(0,0,0,.58);cursor:pointer;touch-action:manipulation}.sj-sidebar{z-index:40}}
