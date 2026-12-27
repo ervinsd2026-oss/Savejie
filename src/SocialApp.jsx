@@ -111,9 +111,23 @@ const PREMIUM_3D_GROUPS = [
 ];
 const PREMIUM_REACTION_MAP = Object.fromEntries(PREMIUM_3D_GROUPS.flatMap(g=>g.items.map(([key,slug,set,hash])=>[key,{src:'https://img.mistjar.com/a/'+set+'/'+slug+'-1024.webp?v='+hash,slug} ])));
 const PLUS_ONLY_REACTIONS = new Set(PREMIUM_3D_GROUPS.filter(g=>g.id==='premium_plus'||g.id.startsWith('plus_')).flatMap(g=>g.items.map(([key])=>key)));
+const REACTION_FALLBACK_EMOJI = {
+ grin:'😀',golden_laugh:'😂',love_eyes:'😍',silly:'😜',cool:'😎',thinking:'🤔',crying:'😢',angry:'😠',surprised:'😮',kiss:'😘',sleepy:'😴',party_face:'🥳',
+ plus_angel:'😇',plus_injured:'🤕',plus_cold:'🥶',plus_drooling:'🤤',plus_grimacing:'😬',plus_hot:'🥵',plus_mind_blown:'🤯',plus_nervous:'😰',plus_devil:'😈',plus_saluting:'🫡',plus_fever:'🤒',plus_zipper:'🤐',
+ hand_finger_heart:'🫰',hand_index_up:'☝️',hand_love_you:'🤟',hand_ok:'👌',hand_raised_fist:'✊',hand_thumbs_up:'👍',hand_victory:'✌️',hand_waving:'👋',hands_clapping:'👏',hands_folded:'🙏',
+ clay_cat:'🐱',clay_dinosaur:'🦖',clay_elephant:'🐘',clay_fox:'🦊',clay_frog:'🐸',clay_koala:'🐨',clay_lion:'🦁',clay_panda:'🐼',clay_penguin:'🐧',clay_whale:'🐳',
+ wood_badger:'🦡',wood_bear:'🐻',wood_beaver:'🦫',wood_bunny:'🐰',wood_fox:'🦊',wood_hedgehog:'🦔',wood_mole:'🐾',wood_owlet:'🦉',wood_raccoon:'🦝',wood_squirrel:'🐿️',
+ food_avocado:'🥑',food_bubble_tea:'🧋',food_burger:'🍔',food_coffee:'☕',food_donut:'🍩',food_egg:'🍳',food_icecream:'🍦',food_pizza:'🍕',food_ramen:'🍜',food_strawberry:'🍓',food_sushi:'🍣',food_watermelon:'🍉',
+ jelly_heart:'💗',jelly_crown:'👑',jelly_flower:'🌸',jelly_butterfly:'🦋',jelly_rainbow:'🌈',jelly_star:'⭐',jelly_sun:'☀️',jelly_moon:'🌙'
+};
 function ReactionArtwork({reactionKey,className=''}) {
  const art=PREMIUM_REACTION_MAP[reactionKey];
- return art?<img className={'sj-reaction-art '+className} src={art.src} alt={reactionKey.replaceAll('_',' ')} loading="lazy"/>:<span className={className}>{'✨'}</span>;
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>setFailed(false),[reactionKey]);
+ const fallback=REACTION_FALLBACK_EMOJI[reactionKey]||'✨';
+ return art&&!failed
+  ? <img className={'sj-reaction-art '+className} src={art.src} alt="" loading="lazy" onError={()=>setFailed(true)}/>
+  : <span className={className} role="img" aria-label="Emoji">{fallback}</span>;
 }
 function PremiumReactionPicker({plan,onPick,onConfirm,multiSelect=false}) {
  const [category,setCategory]=useState('premium_faces');
@@ -181,7 +195,7 @@ function RichText({text=''}) {
    const cp=chars[i].codePointAt(0),next=chars[i+1]?.codePointAt(0);
    if(cp>=0x1F1E6&&cp<=0x1F1FF&&next>=0x1F1E6&&next<=0x1F1FF){
     const code=String.fromCharCode(cp-0x1F1E6+65)+String.fromCharCode(next-0x1F1E6+65);
-    if(FLAG_CODES.includes(code)){parts.push(<img key={i} className="sj-inline-flag" src={'https://flagcdn.com/w40/'+code.toLowerCase()+'.png'} alt={code+' karogs'} title={code}/>);i++;continue;}
+    if(FLAG_CODES.includes(code)){parts.push(<span key={i} role="img" aria-label={code+' karogs'} title={code}>{flagEmoji(code)}</span>);i++;continue;}
    }
    parts.push(<span key={i}>{chars[i]}</span>);
   }
