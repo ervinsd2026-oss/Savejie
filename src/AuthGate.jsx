@@ -53,7 +53,7 @@ export default function AuthGate({ children }) {
           if(!form.gender || !form.birthDay || !form.birthMonth || !form.birthYear) throw new Error('Aizpildi dzimumu un dzimšanas datumu.')
           if(!form.termsAccepted || !form.privacyAccepted) throw new Error('Lai turpinātu, jāpiekrīt Noteikumiem un Privātuma politikai.')
         }
-        const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(form)})
+        const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(mode==='register'?{...form,phoneNumber:'+371'+form.phoneNumber}:form)})
         const data=await readApiResponse(response)
         if(!data.user) throw new Error('Serveris neapstiprināja konta izveidi. Mēģini vēlreiz.')
         setUser(data.user)
