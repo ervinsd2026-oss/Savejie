@@ -2672,3 +2672,22 @@
 .sj-discover-group-copy>button{justify-self:start;min-height:31px;padding:7px 12px;border:1px solid #9a6d3e;border-radius:9px;background:linear-gradient(115deg,#ffe17a,#f28a25);color:#241506;font-size:10px;font-weight:800;cursor:pointer}
 .sj-discover-group-copy>button:disabled{border-color:#5a514c;background:#343033;color:#c0b5ac;cursor:default}
 @media(max-width:760px){.sj-discover-groups-section{margin-top:14px;padding-top:12px}.sj-discover-groups-section>.sj-discover-group-card{display:flex;width:min(86vw,340px);margin-right:8px;flex:0 0 auto}.sj-discover-group-card{padding:11px}.sj-discover-group-copy>button{min-height:36px}}
+
+/* Desktop scrolling: center feed is independent; side rails follow page scroll together. */
+@media (min-width:1101px){
+  .sj-sidebar{
+    position:relative;
+    top:auto;
+    align-self:start;
+  }
+  .sj-main{
+    position:sticky;
+    top:90px;
+    align-self:start;
+    max-height:calc(100vh - 108px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#8b6038 #242326;
+  }
+}
