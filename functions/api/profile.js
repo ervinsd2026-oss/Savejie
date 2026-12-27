@@ -11,10 +11,15 @@ export async function onRequest({ request, env }) {
   if (!sessionUser) return json({ error: "Lai turpinātu, pieslēdzies savam kontam." }, 401);
 
   if (request.method === "GET") {
-    const user = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests,subscription_plan,subscription_status,subscription_ends_at,profile_theme FROM users WHERE id=?").bind(sessionUser.id).first();
+    const url = new URL(request.url);
+    const requestedId = (url.searchParams.get("userId") || sessionUser.id).trim();
+    const user = await env.DB.prepare("SELECT id,username,display_name,avatar_url,bio,interests,subscription_plan,subscription_status,subscription_ends_at,profile_theme FROM users WHERE id=?").bind(requestedId).first();
+    if (!user) return json({ error: "Lietotājs nav atrasts." }, 404);
     let interests = [];
     try { interests = JSON.parse(user.interests || "[]"); } catch {}
-    return json({ user: { ...user, interests } });
+    const stats = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM posts WHERE user_id=?) AS posts,(SELECT COUNT(*) FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)) AS friends,(SELECT COUNT(*) FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.user_id=? AND c.is_group=1) AS groups").bind(user.id,user.id,user.id,user.id).first();
+    const friendship = requestedId === sessionUser.id ? true : !!(await env.DB.prepare("SELECT 1 FROM friend_requests WHERE status='accepted' AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) LIMIT 1").bind(sessionUser.id,requestedId,requestedId,sessionUser.id).first());
+    return json({ user: { ...user, interests }, stats: stats || { posts: 0, friends: 0, groups: 0 }, isFriend: friendship, isSelf: requestedId === sessionUser.id });
   }
 
   if (request.method === "PUT") {
