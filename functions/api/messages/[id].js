@@ -7,16 +7,20 @@ export async function onRequest({request,env,params}){
  const id=String(params.id||"");
  try{
   if(!await member(env.DB,id,me.id))return json({error:"Šī saruna nav pieejama."},404);
-  const other=await env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url FROM conversation_members cm JOIN users u ON u.id=cm.user_id WHERE cm.conversation_id=? AND cm.user_id<>? LIMIT 1").bind(id,me.id).first();
-  if(!other)return json({error:"Sarunas dalībnieks nav atrasts."},404);
+  const conversation=await env.DB.prepare("SELECT id,title,is_group,created_by FROM conversations WHERE id=?").bind(id).first();
+  if(!conversation)return json({error:"Saruna nav atrasta."},404);
+  const isGroup=!!conversation.is_group;
+  const other=isGroup?null:await env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url FROM conversation_members cm JOIN users u ON u.id=cm.user_id WHERE cm.conversation_id=? AND cm.user_id<>? LIMIT 1").bind(id,me.id).first();
+  if(!isGroup&&!other)return json({error:"Sarunas dalībnieks nav atrasts."},404);
   if(request.method==="GET"){
    await env.DB.prepare("INSERT OR IGNORE INTO message_reads(message_id,user_id) SELECT m.id,? FROM messages m WHERE m.conversation_id=? AND m.sender_id<>? AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?)").bind(me.id,id,me.id,me.id).run();
-   const [list,typing,blocked]=await Promise.all([
+   const [list,typing,blocked,members]=await Promise.all([
     env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.sender_id,u.display_name,u.username,u.avatar_url,EXISTS(SELECT 1 FROM message_reads r WHERE r.message_id=m.id AND r.user_id<>m.sender_id) AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.conversation_id=? AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 100").bind(id,me.id).all(),
     env.DB.prepare("SELECT u.id,u.display_name FROM message_typing t JOIN users u ON u.id=t.user_id WHERE t.conversation_id=? AND t.user_id<>? AND t.expires_at>?").bind(id,me.id,new Date().toISOString()).all(),
-    env.DB.prepare("SELECT 1 FROM message_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(me.id,other.id,other.id,me.id).first()
+    isGroup?Promise.resolve(null):env.DB.prepare("SELECT 1 FROM message_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(me.id,other.id,other.id,me.id).first(),
+    isGroup?env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url FROM conversation_members cm JOIN users u ON u.id=cm.user_id WHERE cm.conversation_id=? ORDER BY cm.joined_at").bind(id).all():Promise.resolve({results:[]})
    ]);
-   return json({conversation:{id,other,blocked:!!blocked},messages:(list.results||[]).reverse().map(m=>({...m,media_url:m.media_key?"/api/messages/media/"+m.id:null,media_type:m.media_key&&/\.(webm|ogg|m4a|mp3|wav|aac)$/i.test(m.media_key)?"audio":"image"})),typing:typing.results||[]});
+   return json({conversation:{id,other,group:isGroup,title:conversation.title,created_by:conversation.created_by,members:members.results||[],blocked:!!blocked},messages:(list.results||[]).reverse().map(m=>({...m,media_url:m.media_key?"/api/messages/media/"+m.id:null,media_type:m.media_key&&/\.(webm|ogg|m4a|mp3|wav|aac)$/i.test(m.media_key)?"audio":"image"})),typing:typing.results||[]});
   }
   if(request.method==="POST"){
    const type=request.headers.get("content-type")||"";
@@ -28,6 +32,7 @@ export async function onRequest({request,env,params}){
     return json({ok:true});
    }
    if(body.action==="block"||body.action==="unblock"){
+    if(isGroup)return json({error:"Grupas saraksti netiek bloķēti kā individuālas sarunas."},400);
     if(body.action==="block")await env.DB.prepare("INSERT OR IGNORE INTO message_blocks(blocker_id,blocked_id) VALUES(?,?)").bind(me.id,other.id).run();
     else await env.DB.prepare("DELETE FROM message_blocks WHERE blocker_id=? AND blocked_id=?").bind(me.id,other.id).run();
     return json({ok:true,blocked:body.action==="block"});
@@ -42,8 +47,10 @@ export async function onRequest({request,env,params}){
    const text=String(body.body||"").trim();
    if(!text&&!file)return json({error:"Ieraksti ziņu vai pievieno attēlu."},400);
    if(text.length>2000)return json({error:"Ziņa nedrīkst pārsniegt 2000 rakstzīmes."},400);
-   const blocked=await env.DB.prepare("SELECT 1 FROM message_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(me.id,other.id,other.id,me.id).first();
-   if(blocked)return json({error:"Ziņu nosūtīšana šajā sarunā ir bloķēta."},403);
+   if(!isGroup){
+    const blocked=await env.DB.prepare("SELECT 1 FROM message_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1").bind(me.id,other.id,other.id,me.id).first();
+    if(blocked)return json({error:"Ziņu nosūtīšana šajā sarunā ir bloķēta."},403);
+   }
    let key=null;
    if(file){
     if(!env.MEDIA)return json({error:"Failu krātuve nav pieslēgta."},503);
