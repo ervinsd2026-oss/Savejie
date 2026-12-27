@@ -32,7 +32,8 @@ export async function onRequest({request,env}){
     FROM user_reports r
     JOIN users reporter ON reporter.id=r.reporter_id
     LEFT JOIN users target ON target.id=r.target_user_id
-    ORDER BY CASE r.status WHEN 'pending' THEN 0 WHEN 'reviewed' THEN 1 ELSE 2 END,r.created_at DESC LIMIT 200`).all();
+    WHERE r.status='pending'
+    ORDER BY r.created_at DESC LIMIT 200`).all();
    return json({reports:result.results||[]});
   }
   if(request.method!=="POST")return json({error:"Nepareiza pieprasījuma metode."},405);
