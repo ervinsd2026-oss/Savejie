@@ -11,8 +11,12 @@ async function ensure(db) {
     id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, target_user_id TEXT NOT NULL,
     target_email TEXT NOT NULL DEFAULT '', target_username TEXT NOT NULL DEFAULT '',
     action TEXT NOT NULL, reason TEXT NOT NULL, blocked_until TEXT,
+    email_status TEXT NOT NULL DEFAULT 'not_applicable', email_message_id TEXT,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
   )`).run();
+  const actionColumns = await db.prepare("PRAGMA table_info(user_admin_actions)").all();
+  if (!(actionColumns.results || []).some(column => column.name === "email_status")) await db.prepare("ALTER TABLE user_admin_actions ADD COLUMN email_status TEXT NOT NULL DEFAULT 'not_applicable'").run();
+  if (!(actionColumns.results || []).some(column => column.name === "email_message_id")) await db.prepare("ALTER TABLE user_admin_actions ADD COLUMN email_message_id TEXT").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS user_admin_actions_created_idx ON user_admin_actions(created_at DESC)").run();
 }
 
@@ -54,7 +58,7 @@ export async function onRequest({ request, env }) {
       if (q.length < 2) return json({ users: [], actions: [] });
       const like = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
       const result = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,created_at,subscription_plan,subscription_status,blocked_until FROM users WHERE email LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\' OR display_name LIKE ? ESCAPE '\\' ORDER BY display_name LIMIT 30").bind(like, like, like).all();
-      const actions = await env.DB.prepare("SELECT target_email,target_username,action,reason,blocked_until,created_at FROM user_admin_actions ORDER BY created_at DESC LIMIT 12").all();
+      const actions = await env.DB.prepare("SELECT target_email,target_username,action,reason,blocked_until,email_status,created_at FROM user_admin_actions ORDER BY created_at DESC LIMIT 12").all();
       return json({ users: result.results || [], actions: actions.results || [] });
     }
     if (request.method !== "POST") return json({ error: "Nepareiza pieprasījuma metode." }, 405);
@@ -62,21 +66,60 @@ export async function onRequest({ request, env }) {
     const targetId = String(data?.userId || "");
     const action = String(data?.action || "");
     const reason = String(data?.reason || "").trim().slice(0, 500);
-    if (!targetId || !["block_30", "unblock", "delete"].includes(action)) return json({ error: "Izvēlies lietotāju un derīgu darbību." }, 400);
+    if (!targetId || !["block", "block_30", "unblock", "delete"].includes(action)) return json({ error: "Izvēlies lietotāju un derīgu darbību." }, 400);
+    const durationDays = action === "block" ? Number(data?.durationDays) : 30;
+    if ((action === "block" || action === "block_30") && (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365)) return json({ error: "Bloķēšanas ilgumam jābūt no 1 līdz 365 dienām." }, 400);
     if (reason.length < 5) return json({ error: "Norādi darbības iemeslu (vismaz 5 rakstzīmes)." }, 400);
     if (targetId === admin.id) return json({ error: "Administratora kontu šeit mainīt vai dzēst nevar." }, 403);
     const target = await env.DB.prepare("SELECT id,email,username,display_name FROM users WHERE id=?").bind(targetId).first();
     if (!target) return json({ error: "Lietotājs vairs nav atrasts." }, 404);
     if (isAdminUser(target)) return json({ error: "Šo administratora kontu nevar bloķēt vai dzēst." }, 403);
 
-    if (action === "block_30") {
-      const until = new Date(Date.now() + 30 * 86400000).toISOString();
+    if (action === "block" || action === "block_30") {
+      const until = new Date(Date.now() + durationDays * 86400000).toISOString();
+      const actionId = crypto.randomUUID();
       await env.DB.batch([
         env.DB.prepare("UPDATE users SET blocked_until=? WHERE id=?").bind(until, targetId),
         env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(targetId),
-        env.DB.prepare("INSERT INTO user_admin_actions (id,actor_id,target_user_id,target_email,target_username,action,reason,blocked_until) VALUES (?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(), admin.id, target.id, target.email, target.username, action, reason, until)
+        env.DB.prepare("INSERT INTO user_admin_actions (id,actor_id,target_user_id,target_email,target_username,action,reason,blocked_until,email_status) VALUES (?,?,?,?,?,?,?,?,?)").bind(actionId, admin.id, target.id, target.email, target.username, "block", reason, until, "pending")
       ]);
-      return json({ success: true, action, blocked_until: until, message: "Lietotājs bloķēts uz 30 dienām. Aktīvās sesijas ir pārtrauktas." });
+
+      let emailSent = false;
+      let emailStatus = "not_configured";
+      if (env.EMAIL && env.SAVIEJIE_FROM_EMAIL && target.email) {
+        const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+        const untilLabel = new Date(until).toLocaleString("lv-LV", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Riga" });
+        const durationLabel = durationDays === 1 ? "1 dienu" : durationDays === 30 ? "30 dienas" : durationDays + " dienas";
+        const safeReason = escapeHtml(reason);
+        const safeName = escapeHtml(target.display_name || target.username);
+        const html = "<div style='font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#202633;line-height:1.6'><div style='background:#111c2c;padding:22px 26px;color:#f4c778;font-size:22px;font-weight:bold'>Savējie</div><div style='padding:26px'><h2 style='margin-top:0'>Paziņojums par konta bloķēšanu</h2><p>Sveiki, " + safeName + "!</p><p>Pēc Savējie platformas noteikumu pārkāpuma izvērtēšanas jūsu kontam ir piemērota bloķēšana uz <b>" + durationLabel + "</b>.</p><p><b>Bloķēšana spēkā līdz:</b> " + escapeHtml(untilLabel) + "</p><p><b>Darbības iemesls:</b></p><div style='padding:14px 16px;background:#f3f0ea;border-left:3px solid #c59a54;border-radius:6px;white-space:pre-wrap'>" + safeReason + "</div><p>Bloķēšanas laikā nevarēsiet pieslēgties savam Savējie kontam. Ja uzskatāt, ka lēmums pieņemts kļūdaini, sazinieties ar Savējie administrāciju, izmantojot lietotnes palīdzības sadaļu.</p><p>Ar cieņu,<br><b>Savējie administrācija</b></p></div></div>";
+        const plain = "Sveiki, " + (target.display_name || target.username) + "!\n\nPēc Savējie platformas noteikumu pārkāpuma izvērtēšanas jūsu kontam ir piemērota bloķēšana uz " + durationLabel + ".\n\nBloķēšana spēkā līdz: " + untilLabel + "\n\nDarbības iemesls:\n" + reason + "\n\nBloķēšanas laikā nevarēsiet pieslēgties savam Savējie kontam. Ja uzskatāt, ka lēmums pieņemts kļūdaini, sazinieties ar Savējie administrāciju, izmantojot lietotnes palīdzības sadaļu.\n\nAr cieņu,\nSavējie administrācija";
+        try {
+          const sent = await env.EMAIL.send({
+            from: { email: env.SAVIEJIE_FROM_EMAIL, name: "Savējie" },
+            to: { email: target.email, name: target.display_name || target.username },
+            subject: "Savējie konta bloķēšanas paziņojums",
+            text: plain,
+            html
+          });
+          emailSent = true;
+          emailStatus = "sent";
+          await env.DB.prepare("UPDATE user_admin_actions SET email_status=?,email_message_id=? WHERE id=?").bind(emailStatus, sent?.messageId || null, actionId).run();
+        } catch (mailError) {
+          emailStatus = "failed";
+          console.error("Savējie moderation email failed:", String(mailError));
+          await env.DB.prepare("UPDATE user_admin_actions SET email_status=? WHERE id=?").bind(emailStatus, actionId).run();
+        }
+      } else {
+        await env.DB.prepare("UPDATE user_admin_actions SET email_status=? WHERE id=?").bind(emailStatus, actionId).run();
+      }
+
+      const message = emailSent
+        ? "Lietotājs bloķēts uz " + durationDays + " dienām. Paziņojuma e-pasts pieņemts nosūtīšanai uz " + target.email + "."
+        : emailStatus === "failed"
+          ? "Lietotājs bloķēts uz " + durationDays + " dienām, taču e-pastu neizdevās nosūtīt. Pārbaudi Savējie e-pasta sūtīšanas iestatījumus."
+          : "Lietotājs bloķēts uz " + durationDays + " dienām. E-pasts nav nosūtīts, jo Savējie e-pasta sūtīšana vēl nav pieslēgta.";
+      return json({ success: true, action: "block", blocked_until: until, email_sent: emailSent, email_status: emailStatus, message });
     }
     if (action === "unblock") {
       await env.DB.batch([
