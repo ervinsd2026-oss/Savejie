@@ -1312,3 +1312,51 @@
  .sj-feed-marketplace-card .sj-feed-marketplace-image{height:210px!important;max-height:210px!important}
  .sj-feed-marketplace-content{padding:12px}
 }
+
+
+/* User profile banner: visible above the avatar and sized responsively. */
+.sj-profile-page .sj-cover{
+  position:relative;
+  min-height:170px;
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+}
+.sj-cover-caption{
+  position:absolute;
+  right:18px;
+  bottom:14px;
+  padding:6px 10px;
+  border:1px solid #e8c18a55;
+  border-radius:20px;
+  background:#171416aa;
+  color:#f0d2a4;
+  font-size:9px;
+  letter-spacing:.04em;
+}
+.sj-profile-banner-tools{
+  display:flex;
+  align-items:center;
+  margin:8px 0 4px;
+}
+.sj-profile-banner-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:36px;
+  padding:8px 13px;
+  border:1px solid #8e653b;
+  border-radius:9px;
+  background:linear-gradient(115deg,#49331f,#30272b);
+  color:#ffdc9d;
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+}
+.sj-profile-banner-button:disabled{opacity:.55;cursor:wait}
+@media(max-width:700px){
+  .sj-profile-page .sj-cover{min-height:130px}
+  .sj-profile-banner-tools{margin:8px 0 6px}
+  .sj-profile-banner-button{min-height:38px;flex:1}
+}
