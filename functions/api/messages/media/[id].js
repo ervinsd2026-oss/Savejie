@@ -1,9 +1,12 @@
 import { currentUser } from "../../_auth.js";
+import { ensureMessageExpiry, removeExpiredMessage } from "../../_retention.js";
 export async function onRequest({request,env,params}){
  if(request.method!=="GET")return new Response("Method not allowed",{status:405});
  const me=await currentUser(request,env);if(!me)return new Response("Unauthorized",{status:401});
- const row=await env.DB.prepare("SELECT m.media_key FROM messages m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id WHERE m.id=? AND cm.user_id=?").bind(params.id,me.id).first();
+ await ensureMessageExpiry(env.DB);
+ const row=await env.DB.prepare("SELECT m.media_key,m.expires_at FROM messages m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id WHERE m.id=? AND cm.user_id=?").bind(params.id,me.id).first();
  if(!row?.media_key||!env.MEDIA)return new Response("Not found",{status:404});
+ if(!row.expires_at||new Date(row.expires_at).getTime()<=Date.now()){await removeExpiredMessage(env,params.id);return new Response("Not found",{status:404});}
  const key=String(row.media_key||"");
  const download=new URL(request.url).searchParams.get("download")==="1";
  if(download){
