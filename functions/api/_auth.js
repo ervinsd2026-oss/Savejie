@@ -102,8 +102,8 @@ async function handleAuthInternal(request, env, action) {
     if (!/^[a-z0-9_.]{3,24}$/.test(username) || firstName.length < 1 || firstName.length > 24 || lastName.length < 1 || lastName.length > 24 || displayName.length > 48) {
       return json({ error: "Pārbaudi vārdu, uzvārdu un lietotājvārdu. Lietotājvārdam jābūt 3–24 rakstzīmes." }, 400);
     }
-    if (!/^\+3712\d{7}$/.test(phoneNumber) || !['male','female'].includes(gender) || !validDate || age < 10) {
-      return json({ error: "Ievadi derīgu Latvijas mobilā tālruņa numuru, dzimumu un dzimšanas datumu. Minimālais reģistrācijas vecums ir 10 gadi." }, 400);
+    if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber) || !['male','female'].includes(gender) || !validDate || age < 10) {
+      return json({ error: "Ievadi derīgu starptautisko tālruņa numuru, dzimumu un dzimšanas datumu. Minimālais reģistrācijas vecums ir 10 gadi." }, 400);
     }
     if (!termsAccepted || !privacyAccepted) return json({ error: "Lai izveidotu kontu, jāpiekrīt Lietošanas noteikumiem un Privātuma politikai." }, 400);
     const columns = await env.DB.prepare("PRAGMA table_info(users)").all();
