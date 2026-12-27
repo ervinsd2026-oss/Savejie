@@ -32,3 +32,5 @@
 .sj-thread-call-actions button:hover{background:rgba(207,151,82,.2);border-color:#d6a45e}
 .sj-thread-head>.sj-thread-call-actions+button{margin-left:2px}
 @media(max-width:520px){.sj-thread-call-actions{gap:4px}.sj-thread-call-actions button{width:33px;height:33px}.sj-thread-head{gap:7px}.sj-thread-head>div:nth-child(2){min-width:0;flex:1}.sj-thread-head>div:nth-child(2) b,.sj-thread-head>div:nth-child(2) small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sj-thread-head>button:last-child{font-size:10px;padding:7px}}
+
+.sj-call-audio-output{display:none}
