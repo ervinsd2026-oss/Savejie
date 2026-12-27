@@ -81,6 +81,7 @@ export async function onRequest({ request, env }) {
         const reverse = await env.DB.prepare("SELECT id FROM friend_requests WHERE sender_id=? AND recipient_id=? AND status='pending'").bind(recipientId,me.id).first();
         if (reverse) {
           await env.DB.prepare("UPDATE friend_requests SET status='accepted' WHERE id=? AND status='pending'").bind(reverse.id).run();
+          await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type) VALUES (?,?,?,?)").bind(crypto.randomUUID(),recipientId,me.id,"friend_accepted").run();
           return json({ ok: true, status: "accepted", message: "Jūs tagad esat draugi!" });
         }
 
