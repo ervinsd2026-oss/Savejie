@@ -78,7 +78,7 @@ async function handleAccountDeletion({ request, env }, setStage) {
     return json({ error: "Ievadītā parole nav pareiza. Konts nav dzēsts." }, 401);
   }
 
-  // Never leave an act  try {
+    try {
     setStage("profila failu saraksta sagatavošanā");
     const mediaKeys = await collectMediaKeys(env.DB, sessionUser.id);
     if (env.MEDIA && mediaKeys.length) {
