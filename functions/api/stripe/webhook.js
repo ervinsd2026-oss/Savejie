@@ -53,7 +53,7 @@ async function handleEvent(env,event){
  }
  if(event.type==="invoice.payment_failed"&&object.subscription){
   const row=await env.DB.prepare("SELECT id FROM users WHERE stripe_subscription_id=?").bind(String(object.subscription)).first();
-  if(row)await env.DB.prepare("UPDATE users SET subscription_status='inactive',subscription_plan='free' WHERE id=?").bind(row.id).run();
+  if(row)await env.DB.prepare("UPDATE users SET subscription_status='inactive' WHERE id=?").bind(row.id).run();
  }
  if(event.type==="charge.refunded"||event.type==="charge.dispute.created"){
   const pi=String(object.payment_intent||"");
@@ -61,6 +61,13 @@ async function handleEvent(env,event){
    await env.DB.prepare("UPDATE ads SET status='expired',payment_status='refunded',checkout_session_id=NULL,checkout_url=NULL WHERE payment_reference=?").bind(pi).run();
    await env.DB.prepare("UPDATE guest_ads SET status='expired',payment_status='refunded',checkout_session_id=NULL,checkout_url=NULL WHERE payment_reference=?").bind(pi).run();
   }
+  if(object.customer&&(event.type==="charge.dispute.created"||object.refunded===true)){
+   await env.DB.prepare("UPDATE users SET subscription_plan='free',subscription_status='inactive',subscription_ends_at=NULL WHERE stripe_customer_id=?").bind(String(object.customer)).run();
+  }
+ }
+ if(event.type==="radar.early_fraud_warning.created"){
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS stripe_risk_events (event_id TEXT PRIMARY KEY,event_type TEXT NOT NULL,object_id TEXT,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+  await env.DB.prepare("INSERT OR IGNORE INTO stripe_risk_events(event_id,event_type,object_id) VALUES(?,?,?)").bind(event.id,event.type,String(object.charge||object.id||"")).run();
  }
 }
 export async function onRequest({request,env}){
@@ -72,10 +79,12 @@ export async function onRequest({request,env}){
  if(!event.id||!event.type)return json({error:"Invalid event"},400);
  try{
   await ensureAds(env.DB);await ensureGuestAds(env.DB);await ensureEvents(env.DB);
-  const prior=await env.DB.prepare("SELECT event_id FROM stripe_webhook_events WHERE event_id=?").bind(event.id).first();
-  if(prior)return json({received:true,duplicate:true});
-  await handleEvent(env,event);
-  await env.DB.prepare("INSERT OR IGNORE INTO stripe_webhook_events(event_id,event_type) VALUES(?,?)").bind(event.id,event.type).run();
+  const inserted=await env.DB.prepare("INSERT OR IGNORE INTO stripe_webhook_events(event_id,event_type) VALUES(?,?)").bind(event.id,event.type).run();
+  if(!inserted.meta?.changes)return json({received:true,duplicate:true});
+  try{await handleEvent(env,event)}catch(error){
+   await env.DB.prepare("DELETE FROM stripe_webhook_events WHERE event_id=?").bind(event.id).run();
+   throw error;
+  }
   return json({received:true});
  }catch(error){console.error("Savējie Stripe webhook processing error:",event.type,error.message);return json({error:"Webhook processing failed"},500)}
 }
