@@ -26,7 +26,7 @@ async function collectMediaKeys(db, userId) {
     if (typeof value !== "string" || !value) return;
     if (value.startsWith("[") && value.endsWith("]")) {
       try { for (const item of JSON.parse(value)) if (typeof item === "string" && item) keys.add(item); } catch {}
-    } else if (!/^https?:\\/\\//i.test(value) && !value.startsWith("/api/")) keys.add(value);
+    } else if (!/^https?:\/\//i.test(value) && !value.startsWith("/api/")) keys.add(value);
   };
   const tables = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
   for (const {name: table} of tables.results || []) {
@@ -49,7 +49,7 @@ async function collectMediaKeys(db, userId) {
     keys.add("avatars/" + userId + "." + ext);
   }
   keys.add("profile-banners/" + userId);
-  return [...keys].filter(key => !key.startsWith("/") && !/^https?:\\/\\//i.test(key));
+  return [...keys].filter(key => !key.startsWith("/") && !/^https?:\/\//i.test(key));
 }
 
 async function deleteUserMedia(env, userId, keys) {
