@@ -40,7 +40,7 @@ export async function sendVerificationEmail(DB, env, user) {
       body:JSON.stringify({from,to:[user.email],subject:"Savējie — apstiprini savu e-pastu",text:textBody,html:htmlBody})
     });
     const result = await response.json().catch(()=>({}));
-    if (!response.ok) throw new Error(result.message || "Resend e-pasta nosūtīšana neizdevās.");
+    if (!response.ok) throw new Error("Resend HTTP " + response.status + ": " + (result.message || result.name || "E-pasta piegādātājs atteica pieprasījumu."));
     return {id:result.id || null};
   } catch (error) {
     await DB.prepare("DELETE FROM email_verification_tokens WHERE token_hash=?").bind(tokenHash).run();
