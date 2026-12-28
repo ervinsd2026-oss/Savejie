@@ -171,6 +171,7 @@ export async function onRequest({request,env}){
  const payload=await request.text(),signature=request.headers.get("Stripe-Signature")||"";
  if(!(await verify(payload,signature,env.STRIPE_WEBHOOK_SECRET)))return json({error:"Invalid signature"},400);
  let event;try{event=JSON.parse(payload)}catch{return json({error:"Invalid event"},400)}
+  if(event.livemode!==true)return json({received:true,ignored:"test_mode"},200);
  if(!event.id||!event.type)return json({error:"Invalid event"},400);
  try{
   await ensureAds(env.DB);await ensureGuestAds(env.DB);await ensureEvents(env.DB);
