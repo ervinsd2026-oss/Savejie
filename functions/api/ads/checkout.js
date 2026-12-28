@@ -2,7 +2,6 @@ import { currentUser } from "../_auth.js";
 import { ensureAds, ensureGuestAds } from "../_ads.js";
 
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
-function integrationId(prefix){const alphabet="abcdefghijklmnopqrstuvwxyz";const bytes=crypto.getRandomValues(new Uint8Array(8));return prefix+"_"+Array.from(bytes,b=>alphabet[b%alphabet.length]).join("")}
 function hasLiveStripeKey(env){return typeof env.STRIPE_SECRET_KEY==="string"&&/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY.trim())}
 async function stripeRequest(path,secret,body){
  const response=await fetch("https://api.stripe.com"+path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+secret.trim(),...(body?{"content-type":"application/x-www-form-urlencoded"}:{})},body:body?.toString()});
@@ -50,9 +49,8 @@ export async function onRequest({request,env}){
   form.set("line_items[0][price_data][product_data][description]",Number(ad.duration_days)+" dienu reklāmas izvietošana");
   form.set("metadata[order_id]",id);
   form.set("metadata[order_type]",guest?"guest_ad":"user_ad");
-  form.set("integration_identifier",integrationId("savejie_ads"));
   if(guest){form.set("customer_email",ad.guest_email);form.set("metadata[customer_type]","guest")}
-  else{form.set("metadata[user_id]",me.id);if(me.stripe_customer_id)form.set("customer",me.stripe_customer_id);else form.set("customer_email",me.email)}
+  else{form.set("customer_email",me.email);form.set("metadata[user_id]",me.id)}
   const session=await stripeRequest("/v1/checkout/sessions",env.STRIPE_SECRET_KEY.trim(),form);
   if(!session.id||!session.url)throw new Error("Stripe neatgrieza Checkout saiti.");
   const table=guest?"guest_ads":"ads";
