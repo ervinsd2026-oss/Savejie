@@ -1,3 +1,4 @@
+import { ensureEmailVerificationSchema, sendVerificationEmail, confirmEmailVerification } from "./_email-verification.js";
 const COOKIE = "savejie_session";
 const ADMIN_EMAIL = "daukstse2022@gmail.com";
 export function isPrimaryAdmin(user) {
@@ -102,6 +103,7 @@ export async function currentUser(request, env, options = {}) {
 async function handleAuthInternal(request, env, action) {
   if (!env.DB) return json({ error: "Datubāze nav pieslēgta." }, 503);
   await ensureAdminSchema(env.DB);
+  await ensureEmailVerificationSchema(env.DB);
   if (request.method !== "POST" && action !== "me") return json({ error: "Nepareiza metode." }, 405);
   if (action === "me") {
     const user = await currentUser(request, env);
@@ -116,6 +118,21 @@ async function handleAuthInternal(request, env, action) {
   try { body = await request.json(); } catch { return json({ error: "Pārbaudi ievadītos datus." }, 400); }
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
+  if (action === "verify-email") {
+    const result = await confirmEmailVerification(env.DB, String(body.token || ""));
+    return result.ok ? json({ ok:true,message:"E-pasta adrese veiksmīgi apstiprināta. Tagad vari pieslēgties." }) : json({ error:result.error },400);
+  }
+  if (action === "resend-verification") {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10 || password.length > 128) return json({ error:"Ievadi derīgu e-pastu un paroli." },400);
+    const user = await env.DB.prepare("SELECT id,email,password_hash,email_verified_at FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
+    if (!user || user.email_verified_at || !(await verifyPassword(password,user.password_hash))) return json({ ok:true,message:"Ja kontam nepieciešams apstiprinājums, uz norādīto e-pastu tiks nosūtīta jauna saite." });
+    try { await sendVerificationEmail(env.DB,env,user); }
+    catch (error) {
+      console.error("Savējie verification resend failed:",error);
+      return json({ error:String(error.message||"Neizdevās nosūtīt apstiprinājuma e-pastu.") },502);
+    }
+    return json({ ok:true,message:"Nosūtījām jaunu apstiprinājuma saiti. Pārbaudi savu e-pastu." });
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10 || password.length > 128) {
     return json({ error: "Ievadi derīgu e-pastu un paroli ar vismaz 10 rakstzīmēm." }, 400);
   }
@@ -162,13 +179,20 @@ async function handleAuthInternal(request, env, action) {
       if (message.includes("UNIQUE")) return json({ error: "Šis e-pasts vai lietotājvārds jau ir reģistrēts." }, 409);
       throw error;
     }
-    return json({ user: { id,email,username,display_name:displayName,country_code:countryCode,created_at:acceptedAt,is_admin:await hasAdminEmail(email,env.DB) } }, 201, { "set-cookie": await createSession(id,env) });
+    try {
+      await sendVerificationEmail(env.DB,env,{id,email});
+    } catch (error) {
+      console.error("Savējie verification email failed:",error);
+      return json({ error:"Konts ir izveidots, bet apstiprinājuma e-pastu neizdevās nosūtīt. Pieslēgšanās logā izvēlies “Nosūtīt apstiprinājuma e-pastu vēlreiz”." },502);
+    }
+    return json({ verificationRequired:true,email,message:"Konts izveidots. Pārbaudi savu e-pastu un apstiprini adresi, lai pieslēgtos." },201);
   }
   if (action === "login") {
     await ensureUserModerationSchema(env.DB);
-    const user = await env.DB.prepare("SELECT id,email,username,display_name,password_hash,blocked_until,created_at,country_code FROM users WHERE email=?").bind(email).first();
+    const user = await env.DB.prepare("SELECT id,email,username,display_name,password_hash,blocked_until,created_at,country_code,email_verified_at FROM users WHERE email=?").bind(email).first();
     if (!user || !(await verifyPassword(password,user.password_hash))) return json({ error: "E-pasts vai parole nav pareiza." }, 401);
     if (user.blocked_until && user.blocked_until > new Date().toISOString()) return json({ error: "Tavs Savējie konts ir īslaicīgi bloķēts līdz " + new Date(user.blocked_until).toLocaleString("lv-LV", { timeZone: "Europe/Riga" }) + ". Ja uzskati, ka tā ir kļūda, sazinies ar atbalstu." , blocked_until: user.blocked_until }, 403);
+    if (!user.email_verified_at) return json({ error:"Pirms pieslēgšanās apstiprini savu e-pasta adresi. Ja vēstule nav saņemta, vari pieprasīt jaunu.", code:"EMAIL_NOT_VERIFIED" },403);
     return json({ user: { id:user.id,email:user.email,username:user.username,display_name:user.display_name,country_code:user.country_code||null,created_at:user.created_at,is_admin:await hasAdminEmail(user.email,env.DB) } }, 200, { "set-cookie": await createSession(user.id,env) });
   }
   return json({ error: "Neatrasta darbība." }, 404);
