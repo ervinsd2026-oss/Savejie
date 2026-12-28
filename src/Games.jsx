@@ -3,13 +3,13 @@ import {ArrowLeft,ExternalLink,Gamepad2,Maximize2,Search,Smartphone,Monitor,Aler
 import './games.css';
 
 const GAMES=[
-{id:'ohhi',name:'0hh1',genre:'Loģikas puzle',type:'2D',emoji:'🔴',url:'https://0hh1.com/',device:'Dators / telefons',desc:'Aizpildi režģi pēc krāsu un rindu loģikas noteikumiem.',tested:'Viegls pārlūka loģikas projekts.'},
-{id:'hexgl-lite',name:'Little Alchemy 2',genre:'Eksperimentu puzle',type:'2D',emoji:'⚗️',url:'https://littlealchemy2.com/',device:'Dators / telefons',desc:'Apvieno elementus, lai atklātu jaunus priekšmetus un pasaules lietas.',tested:'Viegls 2D pārlūka eksperiments; iespējami iegulšanas ierobežojumi.'},
-{id:'hexgl',name:'HexGL',genre:'3D sacīkstes',type:'3D',emoji:'🏎️',url:'https://hexgl.bkcore.com/play/',device:'Dators',desc:'Futūristiskas ātruma sacīkstes ar WebGL grafiku.',tested:'Spēles sākuma ekrāns atveras; spēles lapa norāda Desktop platformu.'},
-{id:'ancient',name:'Ancient Beast',genre:'Stratēģija',type:'2D',emoji:'🧙',url:'https://play.ancientbeast.com/',device:'Dators / horizontāls telefons',desc:'Turn-based taktiskā cīņa ar fantastiskām būtnēm.',tested:'Spēles saskarne un spēles režīmi ielādējas; agrīna alfa.'},
-{id:'3dcity',name:'3D City',genre:'Pilsētas simulators',type:'3D',emoji:'🏙️',url:'https://lo-th.github.io/3d.city/index.html',device:'Dators',desc:'3D pilsētas veidošanas un simulācijas projekts.',tested:'Spēles adrese sasniedzama; interaktīvo darbību šeit nevarēju pārbaudīt.'},
-{id:'diablo',name:'Diablo JS',genre:'Piedzīvojumi',type:'2D',emoji:'⚔️',url:'https://mitallast.github.io/diablo-js/',device:'Dators / telefons',desc:'Izometriska piedzīvojumu spēle HTML5 Canvas vidē.',tested:'Spēles lapa un tās apraksts ielādējas.'},
-{id:'cube',name:'Cube Engine',genre:'3D smilškaste',type:'3D',emoji:'🧱',url:'https://nurgak.github.io/Cube-engine/',device:'Dators',desc:'Veido un izpēti 3D kubu pasauli.',tested:'Spēles saskarne un vadības apraksts ielādējas.'},
+{id:'ohhi',name:'0hh1',genre:'Loģikas puzle',type:'2D',emoji:'🔴',url:'https://0hh1.com/',device:'Dators / telefons',desc:'Aizpildi režģi pēc krāsu un rindu loģikas noteikumiem.'},
+{id:'hexgl-lite',name:'Little Alchemy 2',genre:'Eksperimentu puzle',type:'2D',emoji:'⚗️',url:'https://littlealchemy2.com/',device:'Dators / telefons',desc:'Apvieno elementus, lai atklātu jaunus priekšmetus un pasaules lietas.'},
+{id:'hexgl',name:'HexGL',genre:'3D sacīkstes',type:'3D',emoji:'🏎️',url:'https://hexgl.bkcore.com/play/',device:'Dators',desc:'Futūristiskas ātruma sacīkstes ar WebGL grafiku.'},
+{id:'ancient',name:'Ancient Beast',genre:'Stratēģija',type:'2D',emoji:'🧙',url:'https://play.ancientbeast.com/',device:'Dators / horizontāls telefons',desc:'Turn-based taktiskā cīņa ar fantastiskām būtnēm.'},
+{id:'3dcity',name:'3D City',genre:'Pilsētas simulators',type:'3D',emoji:'🏙️',url:'https://lo-th.github.io/3d.city/index.html',device:'Dators',desc:'3D pilsētas veidošanas un simulācijas projekts.'},
+{id:'diablo',name:'Diablo JS',genre:'Piedzīvojumi',type:'2D',emoji:'⚔️',url:'https://mitallast.github.io/diablo-js/',device:'Dators / telefons',desc:'Izometriska piedzīvojumu spēle HTML5 Canvas vidē.'},
+{id:'cube',name:'Cube Engine',genre:'3D smilškaste',type:'3D',emoji:'🧱',url:'https://nurgak.github.io/Cube-engine/',device:'Dators',desc:'Veido un izpēti 3D kubu pasauli.'},
 {id:'tetris',name:'Tetris',genre:'Arkādes puzle',type:'2D',emoji:'🧩',native:true,device:'Dators / telefons',desc:'Klasiskais Tetris ar krītošiem blokiem, punktiem un vadību ar taustiņiem vai pogām.'},
 {id:'checkers',name:'Dambrete',genre:'Galda spēles',type:'2D',emoji:'⚫',native:true,device:'Dators / telefons',desc:'Spēlē dambreti divatā uz viena ekrāna. Ēd pretinieka kauliņus un sasniedz pretējo malu.'},
 {id:'chess',name:'Šahs',genre:'Galda spēles',type:'2D',emoji:'♟️',native:true,device:'Dators / telefons',desc:'Šaha galds diviem spēlētājiem uz viena ekrāna. Izvēlies figūru un tās gājiena lauciņu.'},
