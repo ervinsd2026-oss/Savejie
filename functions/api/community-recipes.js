@@ -22,7 +22,7 @@ export async function onRequest({request,env}){
  if(request.method==="GET"){
   await env.DB.prepare("DELETE FROM community_recipes WHERE expires_at<=?").bind(new Date().toISOString()).run();
   const rows=await env.DB.prepare("SELECT r.id,r.user_id,r.title,r.description,r.category,r.prep_minutes,r.servings,r.kcal,r.cost_cents,r.ingredients_json,r.steps_json,r.expires_at,r.created_at,u.display_name,u.username,u.avatar_url FROM community_recipes r JOIN users u ON u.id=r.user_id WHERE r.expires_at>? ORDER BY r.created_at DESC LIMIT 100").bind(new Date().toISOString()).all();
-  return json({recipes:(rows.results||[]).map(r=>({...r,ingredients:JSON.parse(r.ingredients_json||"[]"),steps:JSON.parse(r.steps_json||"[]"),image_url:"/api/community-recipe-media/"+r.id, cost:(r.cost_cents/100).toFixed(2),community:true}))});
+  return json({recipes:(rows.results||[]).map(r=>({...r,time:r.prep_minutes,ingredients:JSON.parse(r.ingredients_json||"[]").map(x=>[x.name,x.amount,""]),steps:JSON.parse(r.steps_json||"[]"),image:r.image_url||("/api/community-recipe-media/"+r.id),intro:r.description,protein:0,difficulty:"Kopienas recepte",tag:"Lietotāja recepte",cost:"~"+(r.cost_cents/100).toFixed(2).replace(".",",")+" €",image_url:"/api/community-recipe-media/"+r.id,community:true}))});
  }
  if(request.method!=="POST")return json({error:"Nepareiza pieprasījuma metode."},405);
  if(!env.MEDIA)return json({error:"Fotoattēlu krātuve nav pieslēgta."},503);
