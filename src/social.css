@@ -3418,3 +3418,9 @@ html,body,.sj-app{
 
 /* Administrator panel is desktop-only; keep it out of the phone navigation. */
 @media(max-width:700px){.sj-sidebar nav button.sj-admin-desktop-only{display:none!important}.sj-admin-page{display:none!important}}
+
+
+/* Allow the daily admin report to be browsed horizontally on narrow screens. */
+.sj-admin-daily-list{overflow-x:auto;overflow-y:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin}
+.sj-admin-daily-row{min-width:560px;grid-template-columns:100px repeat(4,minmax(100px,1fr))}
+@media(max-width:600px){.sj-admin-daily-row{min-width:560px;grid-template-columns:100px repeat(4,minmax(100px,1fr));gap:10px}.sj-admin-daily-row>div{flex-direction:row;align-items:center;justify-content:space-between}.sj-admin-daily-row>div span{font-size:10px}.sj-admin-daily-row>div b{font-size:12px}.sj-admin-daily-row time{font-size:11px}}
