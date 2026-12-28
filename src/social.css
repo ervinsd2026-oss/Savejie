@@ -2751,3 +2751,36 @@
   .sj-demo-greeting h2{font-size:clamp(20px,5.6vw,25px);}
   .sj-demo-greeting-message,.sj-demo-greeting-sign{overflow-wrap:anywhere;}
 }
+
+
+/* Compact ornamental accent replaces the redundant profile shortcut in the top bar. */
+.sj-top-ornament{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-evenly;
+  flex:0 0 94px;
+  width:94px;
+  height:42px;
+  margin-left:0;
+  overflow:hidden;
+  border:1px solid rgba(205,163,99,.38);
+  border-radius:12px;
+  color:#e7c58c;
+  background:
+    linear-gradient(90deg,rgba(13,20,34,.88),rgba(17,25,42,.58),rgba(13,20,34,.88)),
+    url("https://www.publicdomainpictures.net/pictures/570000/velka/luxurious-floral-pattern-17053992082aF.jpg") center 48%/cover,
+    linear-gradient(135deg,#18243a,#11131d);
+  box-shadow:inset 0 0 18px rgba(0,0,0,.42),0 3px 14px rgba(0,0,0,.2);
+  pointer-events:none;
+}
+.sj-top-ornament span{font-size:11px;color:#f2d69b;text-shadow:0 0 9px rgba(234,184,105,.65)}
+.sj-top-ornament i{font-family:Georgia,serif;font-size:25px;font-style:normal;line-height:1;color:#d9b477;text-shadow:0 0 10px rgba(90,139,185,.38);transform:rotate(-18deg)}
+.sj-top-ornament b{font-size:16px;font-weight:400;color:#8fb4d3;text-shadow:0 0 10px rgba(107,157,204,.55)}
+@media(max-width:700px){
+  .sj-top-ornament{flex-basis:48px;width:48px;height:36px;border-radius:10px}
+  .sj-top-ornament i{font-size:19px}
+  .sj-top-ornament span{font-size:9px}
+  .sj-top-ornament b{font-size:13px}
+}
+@media(max-width:420px){.sj-top-ornament{flex-basis:38px;width:38px}.sj-top-ornament i:nth-of-type(2){display:none}}
