@@ -2782,3 +2782,8 @@
  .sj-clock-time{font-size:12px;letter-spacing:.4px}
  .sj-clock-date{font-size:7px}
 }
+
+/* Center the global people search in the desktop header. */
+@media(min-width:1101px){.sj-top{position:sticky}.sj-top-people-search{position:absolute;left:50%;transform:translateX(-50%);margin-left:0;flex:none;width:270px;}}
+@media(min-width:701px) and (max-width:1100px){.sj-top-people-search{position:relative;left:auto;transform:none;flex:1 1 220px;width:220px;min-width:160px;margin:0 auto;}}
+@media(max-width:700px){.sj-top-people-search{position:relative;left:auto;transform:none;margin:0 2px;}}
