@@ -56,12 +56,13 @@ async function collectMediaKeys(db, userId) {
   return [...keys].filter(key => !key.startsWith("/api/"));
 }
 
-export async function onRequest({ request, env }) {
+async function handleAccountDeletion({ request, env }, setStage) {
   if (request.method !== "POST") return json({ error: "Nepareiza pieprasījuma metode." }, 405);
   if (!env.DB) return json({ error: "Datubāze nav pieslēgta." }, 503);
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) return json({ error: "Pieprasījums nav atļauts." }, 403);
 
+  setStage("sesijas un autentifikācijas pārbaudē");
   const sessionUser = await currentUser(request, env, { allowBlocked: true });
   if (!sessionUser) return json({ error: "Tava sesija ir beigusies. Pieslēdzies vēlreiz." }, 401);
 
@@ -71,6 +72,7 @@ export async function onRequest({ request, env }) {
     return json({ error: "Lai dzēstu profilu, apstiprini darbību un ievadi pašreizējo paroli." }, 400);
   }
 
+  setStage("konta un paroles pārbaudē");
   const account = await env.DB.prepare("SELECT id,email,password_hash,stripe_subscription_id FROM users WHERE id=?").bind(sessionUser.id).first();
   if (!account || !(await verifyPassword(password, account.password_hash))) {
     return json({ error: "Ievadītā parole nav pareiza. Konts nav dzēsts." }, 401);
@@ -78,6 +80,7 @@ export async function onRequest({ request, env }) {
 
   // Never leave an active recurring Stripe subscription behind an erased account.
   if (account.stripe_subscription_id) {
+    setStage("Stripe abonementa atcelšanā");
     if (!env.STRIPE_SECRET_KEY) {
       return json({ error: "Kontam ir piesaistīts maksājumu abonements, bet Stripe atslēga nav konfigurēta. Konts nav dzēsts, lai neatstātu aktīvu maksājumu." }, 503);
     }
@@ -93,8 +96,10 @@ export async function onRequest({ request, env }) {
   }
 
   try {
+    setStage("profila failu saraksta sagatavošanā");
     const mediaKeys = await collectMediaKeys(env.DB, sessionUser.id);
     if (env.MEDIA && mediaKeys.length) {
+      setStage("profila failu dzēšanā");
       for (let i = 0; i < mediaKeys.length; i += 100) {
         const batch = mediaKeys.slice(i, i + 100);
         const results = await Promise.allSettled(batch.map(key => env.MEDIA.delete(key)));
@@ -105,6 +110,7 @@ export async function onRequest({ request, env }) {
       }
     }
 
+    setStage("datubāzes dzēšanas darbību sagatavošanā");
     const tableResult = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
     const tables = (tableResult.results || []).map(row => row.name)
       .filter(name => /^[A-Za-z0-9_]+$/.test(name) && name !== "users");
@@ -131,13 +137,26 @@ export async function onRequest({ request, env }) {
       }
     }
     statements.push(env.DB.prepare("DELETE FROM users WHERE id=?").bind(sessionUser.id));
+    setStage("konta datu dzēšanā no datubāzes");
     await env.DB.batch(statements);
 
     return json({ ok: true, message: "Konts un ar to saistītie dati ir izdzēsti." }, 200, {
       "set-cookie": "savejie_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
     });
   } catch (error) {
-    console.error("Savējie account deletion failed:", error);
-    return json({ error: "Neizdevās pabeigt konta dzēšanu. Lūdzu, mēģini vēlreiz vai sazinies ar atbalstu." }, 500);
+    const errorId = crypto.randomUUID();
+    console.error("Savējie account deletion failed:", { errorId, error: String(error), stack: error?.stack });
+    return json({ error: "Konta dzēšana neizdevās datu apstrādes laikā. Kļūdas kods: " + errorId + ". Konts nav dzēsts." }, 500);
+  }
+}
+
+export async function onRequest(context) {
+  let stage = "sākotnējā pārbaudē";
+  try {
+    return await handleAccountDeletion(context, value => { stage = value; });
+  } catch (error) {
+    const errorId = crypto.randomUUID();
+    console.error("Savējie account deletion request failed:", { errorId, stage, error: String(error), stack: error?.stack });
+    return json({ error: "Konta dzēšana apstājās posmā: " + stage + ". Kļūdas kods: " + errorId + ". Konts nav dzēsts." }, 500);
   }
 }
