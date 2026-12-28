@@ -129,58 +129,48 @@
 
 
 
-/* 24-hour secret tagline integrated into the welcome hero. */
+
+
+/* A quiet editorial text treatment woven into the welcome copy — no card or banner. */
 .auth-secret-intro{
-  position:relative;
-  isolation:isolate;
   max-width:590px;
-  margin:2px 0 0;
-  padding:15px 19px 13px;
-  overflow:hidden;
-  border:1px solid rgba(232,190,130,.42);
-  border-radius:17px;
-  background:linear-gradient(112deg,rgba(66,45,25,.82),rgba(30,27,27,.82) 62%,rgba(24,23,27,.88));
-  box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,230,190,.09);
+  margin:17px 0 0;
+  padding:0;
 }
-.auth-secret-intro:before{
-  content:"";
-  position:absolute;
-  z-index:-1;
-  width:190px;
-  height:130px;
-  right:-42px;
-  top:-76px;
-  border-radius:50%;
-  background:rgba(238,177,82,.18);
-  filter:blur(34px);
-}
-.auth-secret-intro h2{
+.auth-secret-line{
   margin:0;
-  color:#fff8ed;
-  font-size:clamp(20px,2.1vw,28px);
-  font-weight:900;
-  line-height:1.14;
-  letter-spacing:-.7px;
-  text-shadow:0 2px 16px rgba(0,0,0,.28);
+  color:#e9e1d7;
+  font-size:clamp(15px,1.45vw,19px);
+  font-weight:750;
+  line-height:1.45;
+  letter-spacing:-.25px;
 }
-.auth-secret-intro h2 em{
-  color:#f5c778;
-  font-style:normal;
+.auth-secret-line span{
+  display:inline-block;
+  margin-right:4px;
+  font-size:1.04em;
+  vertical-align:-1px;
 }
-.auth-secret-intro p{
-  margin:8px 0 0;
-  color:#e7cda5;
-  font-size:11px;
+.auth-secret-line em{
+  color:#edc27d;
+  font-style:italic;
   font-weight:800;
-  letter-spacing:1.15px;
-  line-height:1.4;
+}
+.auth-secret-words{
+  margin:6px 0 0;
+  color:#c6b8a7;
+  font-size:10px;
+  font-weight:800;
+  line-height:1.5;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
 }
 @media(max-width:900px){
-  .auth-secret-intro{padding:13px 15px 12px}
-  .auth-secret-intro h2{font-size:clamp(19px,2.8vw,25px)}
+  .auth-secret-intro{margin-top:14px}
+  .auth-secret-line{font-size:clamp(15px,1.8vw,18px)}
 }
 @media(max-width:700px){
-  .auth-secret-intro{margin:8px 0 1px;padding:12px 14px 11px;border-radius:14px}
-  .auth-secret-intro h2{font-size:clamp(19px,5vw,23px);letter-spacing:-.45px}
-  .auth-secret-intro p{margin-top:7px;font-size:10px;letter-spacing:.9px}
+  .auth-secret-intro{margin-top:12px}
+  .auth-secret-line{font-size:clamp(14px,3.8vw,17px);line-height:1.5}
+  .auth-secret-words{margin-top:5px;font-size:9px;letter-spacing:1.35px}
 }
