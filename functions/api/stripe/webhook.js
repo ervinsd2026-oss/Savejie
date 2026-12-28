@@ -146,8 +146,12 @@ async function handleEvent(env,event){
  if(event.type==="customer.subscription.updated")await updateSubscription(env,object,false);
  if(event.type==="customer.subscription.deleted")await updateSubscription(env,object,true);
  if(event.type==="invoice.paid"&&object.subscription){
-  const row=await env.DB.prepare("SELECT id FROM users WHERE stripe_subscription_id=?").bind(String(object.subscription)).first();
-  if(row){const end=object.lines?.data?.[0]?.period?.end;await env.DB.prepare("UPDATE users SET subscription_status='active',subscription_ends_at=? WHERE id=?").bind(end?new Date(end*1000).toISOString():null,row.id).run()}
+  const subscriptionId=String(typeof object.subscription==="string"?object.subscription:object.subscription.id||"");
+  if(subscriptionId){
+   const response=await fetch("https://api.stripe.com/v1/subscriptions/"+encodeURIComponent(subscriptionId),{headers:{authorization:"Bearer "+String(env.STRIPE_SECRET_KEY||"").trim()},signal:AbortSignal.timeout(12000)});
+   const subscription=response.ok?await response.json().catch(()=>null):null;
+   if(subscription?.id)await updateSubscription(env,subscription,false);
+  }
  }
  if(event.type==="invoice.payment_failed"&&object.subscription){
   const row=await env.DB.prepare("SELECT id FROM users WHERE stripe_subscription_id=?").bind(String(object.subscription)).first();
