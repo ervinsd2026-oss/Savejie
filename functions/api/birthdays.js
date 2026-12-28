@@ -110,6 +110,34 @@ export async function onRequest({request,env}){
     await env.DB.prepare("UPDATE users SET birthday=? WHERE id=?").bind(value||null,me.id).run();
     return json({ok:true,birthday:value});
    }
+   if(body.action==="checkout"){
+    const gift=GIFTS.find(g=>g.id===String(body.giftId||""));
+    const recipientId=String(body.recipientId||"");
+    const visibility=body.visibility==="private"?"private":"public";
+    const message=String(body.message||"").trim().slice(0,500);
+    if(!gift)return json({error:"Šāda dāvana nav atrasta."},404);
+    if(!recipientId||recipientId===me.id)return json({error:"Izvēlies draugu, kuram nosūtīt dāvanu."},400);
+    const friend=await env.DB.prepare("SELECT 1 FROM friend_requests WHERE status='accepted' AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) LIMIT 1").bind(me.id,recipientId,recipientId,me.id).first();
+    if(!friend)return json({error:"Dāvanu var nosūtīt tikai apstiprinātam draugam."},403);
+    const plan=await getPlan(me.id,env);
+    if(isAdminUser(me)||plan==="premium_plus")return json({error:"Šī dāvana šim kontam ir bez maksas; izmanto bezmaksas nosūtīšanu."},409);
+    const amount=gift.price-(plan==="premium"?Math.round(gift.price*0.4):0);
+    if(!Number.isInteger(amount)||amount<=0)return json({error:"Dāvanas cena nav derīga."},400);
+    const orderId=crypto.randomUUID();
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS birthday_gift_orders(id TEXT PRIMARY KEY,sender_id TEXT NOT NULL,recipient_id TEXT NOT NULL,gift_id TEXT NOT NULL,visibility TEXT NOT NULL,message TEXT NOT NULL DEFAULT '',amount_cents INTEGER NOT NULL,currency TEXT NOT NULL DEFAULT 'eur',status TEXT NOT NULL DEFAULT 'pending_payment',payment_reference TEXT,checkout_session_id TEXT,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),paid_at TEXT)").run();
+    await env.DB.prepare("INSERT INTO birthday_gift_orders(id,sender_id,recipient_id,gift_id,visibility,message,amount_cents) VALUES(?,?,?,?,?,?,?)").bind(orderId,me.id,recipientId,gift.id,visibility,message,amount).run();
+    if(!env.STRIPE_SECRET_KEY)return json({error:"Maksājumu sistēma vēl nav konfigurēta. Dāvana nav nosūtīta."},503);
+    const origin=new URL(request.url).origin,form=new URLSearchParams();
+    form.set("mode","payment");form.set("success_url",origin+"/?gift_payment=success&session_id={CHECKOUT_SESSION_ID}");form.set("cancel_url",origin+"/?gift_payment=cancelled");
+    form.set("client_reference_id",orderId);form.set("line_items[0][quantity]","1");form.set("line_items[0][price_data][currency]","eur");
+    form.set("line_items[0][price_data][unit_amount]",String(amount));form.set("line_items[0][price_data][product_data][name]","Savējie virtuālā dāvana — "+gift.name);
+    form.set("metadata[order_id]",orderId);form.set("metadata[order_type]","birthday_gift");form.set("metadata[sender_id]",me.id);form.set("metadata[recipient_id]",recipientId);
+    const customer=await env.DB.prepare("SELECT email FROM users WHERE id=?").bind(me.id).first();if(customer?.email)form.set("customer_email",customer.email);
+    const stripe=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{authorization:"Bearer "+env.STRIPE_SECRET_KEY,"content-type":"application/x-www-form-urlencoded"},body:form.toString()});
+    const session=await stripe.json().catch(()=>({}));if(!stripe.ok||!session.id||!session.url)throw new Error(session.error?.message||"Stripe neatgrieza maksājuma saiti.");
+    await env.DB.prepare("UPDATE birthday_gift_orders SET checkout_session_id=? WHERE id=? AND status='pending_payment'").bind(session.id,orderId).run();
+    return json({ok:true,url:session.url,orderId});
+   }
    if(body.action==="send"){
     const gift=GIFTS.find(g=>g.id===String(body.giftId||""));const recipientId=String(body.recipientId||"");const visibility=body.visibility==="private"?"private":"public";const message=String(body.message||"").trim().slice(0,500);
     if(!gift)return json({error:"Šāda dāvana nav atrasta."},404);
