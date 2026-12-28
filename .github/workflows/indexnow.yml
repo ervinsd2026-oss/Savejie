@@ -1,0 +1,134 @@
+name: IndexNow URL notifications
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit-changed-public-urls:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Notify IndexNow about changed public pages
+        env:
+          INDEXNOW_KEY: c78e16fb481beb63d4846ba1aa359143
+          INDEXNOW_HOST: www.xn--savjie-r3a.id.lv
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+
+          const key = process.env.INDEXNOW_KEY;
+          const host = process.env.INDEXNOW_HOST;
+          const base = process.env.BEFORE_SHA || '';
+          const head = process.env.CURRENT_SHA;
+          const sitemapPath = 'public/sitemap.xml';
+          const origin = 'https://' + host;
+
+          function urlsFromXml(xml) {
+            return [...xml.matchAll(/<loc>\\s*([^<]+?)\\s*<\\/loc>/g)]
+              .map(match => match[1].trim())
+              .filter(url => url.startsWith(origin + '/') || url === origin);
+          }
+
+          const currentXml = fs.readFileSync(sitemapPath, 'utf8');
+          const currentUrls = urlsFromXml(currentXml);
+          const changedFiles = execFileSync('git', ['diff', '--name-only', base && !/^0+$/.test(base) ? base : head + '^', head], { encoding: 'utf8' })
+            .split('\\n').filter(Boolean);
+
+          let urls = new Set();
+
+          // First activation: submit the existing public sitemap once.
+          const firstSetup = changedFiles.some(file =>
+            file === '.github/workflows/indexnow.yml' ||
+            file === 'public/c78e16fb481beb63d4846ba1aa359143.txt'
+          );
+          if (firstSetup || !base || /^0+$/.test(base)) {
+            currentUrls.forEach(url => urls.add(url));
+          }
+
+          // Notify only the public page(s) affected by source changes.
+          const infoPages = [
+            '/par-mums',
+            '/noteikumi',
+            '/palidziba',
+            '/izstradatajiem'
+          ];
+          if (changedFiles.some(file => ['src/InfoPage.jsx', 'src/info.css'].includes(file))) {
+            infoPages.forEach(path => urls.add(origin + path));
+          }
+          if (changedFiles.some(file => ['src/Ads.jsx', 'src/ads.css'].includes(file))) {
+            urls.add(origin + '/reklama');
+          }
+          if (changedFiles.some(file => [
+            'index.html',
+            'src/main.jsx',
+            'src/AuthGate.jsx',
+            'src/SocialApp.jsx',
+            'src/social.css',
+            'src/style.css'
+          ].includes(file))) {
+            urls.add(origin + '/');
+          }
+
+          // If the public sitemap itself changes, notify only URLs added or removed.
+          if (changedFiles.includes(sitemapPath)) {
+            try {
+              const oldXml = execFileSync('git', ['show', base + ':' + sitemapPath], { encoding: 'utf8' });
+              const oldUrls = new Set(urlsFromXml(oldXml));
+              const newUrls = new Set(currentUrls);
+              for (const url of newUrls) if (!oldUrls.has(url)) urls.add(url);
+              for (const url of oldUrls) if (!newUrls.has(url)) urls.add(url);
+            } catch {
+              currentUrls.forEach(url => urls.add(url));
+            }
+          }
+
+          // Never send anything that is not present in the public sitemap,
+          // except a removed URL from the immediately previous sitemap.
+          const allowedCurrent = new Set(currentUrls);
+          const removedUrls = new Set();
+          if (changedFiles.includes(sitemapPath) && base && !/^0+$/.test(base)) {
+            try {
+              const oldXml = execFileSync('git', ['show', base + ':' + sitemapPath], { encoding: 'utf8' });
+              for (const url of urlsFromXml(oldXml)) if (!allowedCurrent.has(url)) removedUrls.add(url);
+            } catch {}
+          }
+          urls = new Set([...urls].filter(url => allowedCurrent.has(url) || removedUrls.has(url)));
+
+          if (urls.size === 0) {
+            console.log('No changed public URLs; nothing to submit.');
+            process.exit(0);
+          }
+
+          const urlList = [...urls];
+          console.log('Submitting ' + urlList.length + ' public URL(s) to IndexNow.');
+          fetch('https://api.indexnow.org/indexnow', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            body: JSON.stringify({
+              host,
+              key,
+              keyLocation: origin + '/c78e16fb481beb63d4846ba1aa359143.txt',
+              urlList
+            })
+          }).then(async response => {
+            const body = await response.text();
+            console.log('IndexNow response: HTTP ' + response.status + (body ? ' — ' + body : ''));
+            if (!response.ok && response.status !== 202) process.exit(1);
+          }).catch(error => {
+            console.error('IndexNow request failed:', error);
+            process.exit(1);
+          });
+          NODE
