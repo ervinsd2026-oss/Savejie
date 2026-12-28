@@ -1,7 +1,6 @@
 import { currentUser } from "../_auth.js";
 import { ensureMessageExpiry, purgeExpiredMessages } from "../_retention.js";
 import { validateVideoDuration } from "../_media.js";
-import { sendPushToUser } from "../_push.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 async function member(db,id,userId){return db.prepare("SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,userId).first()}
 function mediaType(key){if(!key)return null;if(/\/voice-[^/]+\.(webm|mp4)$/i.test(key))return "audio";if(/\.(webm|mp4)$/i.test(key))return "video";if(/\.(ogg|m4a|mp3|wav|aac|flac|3gp|3g2)$/i.test(key))return "audio";return "image"}
@@ -78,9 +77,6 @@ export async function onRequest({request,env,params}){
    catch(e){if(key)await env.MEDIA.delete(key);throw e}
    await env.DB.prepare("DELETE FROM message_typing WHERE conversation_id=? AND user_id=?").bind(id,me.id).run();
    const message=await env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.expires_at,m.sender_id,u.display_name,u.username,u.avatar_url,0 AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?").bind(messageId).first();
-   const recipients=await env.DB.prepare("SELECT user_id FROM conversation_members WHERE conversation_id=? AND user_id<>?").bind(id,me.id).all();
-   const preview=text?text.slice(0,120):(key?(mediaType(key)==="audio"?"Nosūtīta balss ziņa.":mediaType(key)==="video"?"Nosūtīts video.":"Nosūtīts attēls."):"Tev ir jauna ziņa.");
-   await Promise.all((recipients.results||[]).map(row=>sendPushToUser(env,row.user_id,{title:isGroup?((me.display_name||"Savējais")+" — jauna ziņa grupā"):(me.display_name||"Tev ir jauna ziņa"),body:preview,url:"/?push=messages&conversation="+encodeURIComponent(id),tag:"savejie-message-"+id})));
    return json({message:{...message,media_url:key?"/api/messages/media/"+messageId:null,media_type:mediaType(key)}},201);
   }
   return json({error:"Nepareiza pieprasījuma metode."},405);
