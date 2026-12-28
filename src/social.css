@@ -3618,8 +3618,8 @@ html,body,.sj-app{
 
 
 /* Welcome hero: final 2 mm nudge of the floating photos toward the page center. */
-@media(min-width:901px){.sj-welcome-people{transform:translateX(-92px)}}
-@media(max-width:900px) and (min-width:701px){.sj-welcome-people{transform:translateX(-78px)}}
+@media(min-width:901px){.sj-welcome-people{transform:translateX(-108px)}}
+@media(max-width:900px) and (min-width:701px){.sj-welcome-people{transform:translateX(-94px)}}
 
 
 /* Welcome note: keep the photo collage clear and place the caption at the far right. */
