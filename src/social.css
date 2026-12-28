@@ -3083,5 +3083,6 @@ html,body,.sj-app{
 
 .sj-delete-account-dialog .sj-delete-password-wrap{position:relative;display:flex;align-items:center}
 .sj-delete-account-dialog .sj-delete-password-wrap input{width:100%;padding-right:44px}
+.sj-delete-account-dialog input[placeholder="dzēst"]{text-transform:none!important;letter-spacing:normal!important;text-align:left;}
 .sj-delete-account-dialog .sj-delete-password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--text-secondary,#9aa0aa);cursor:pointer}
 .sj-delete-account-dialog .sj-delete-password-toggle:hover{background:rgba(127,127,127,.12);color:inherit}
