@@ -3328,3 +3328,42 @@ html,body,.sj-app{
     max-height:260px!important;
   }
 }
+
+
+/* Final override: Mirkļu kartīšu vertikālais izmērs. Horizontālais platums paliek nemainīgs. */
+@media screen and (min-width:701px){
+  .sj-app .sj-layout .sj-main section.sj-stories .sj-stories-row > button.sj-story-card{
+    display:block!important;
+    box-sizing:border-box!important;
+    flex:0 0 104px!important;
+    width:104px!important;
+    min-width:104px!important;
+    max-width:104px!important;
+    height:600px!important;
+    min-height:600px!important;
+    max-height:600px!important;
+    align-self:flex-start!important;
+  }
+  .sj-app .sj-layout .sj-main section.sj-stories .sj-stories-row{
+    align-items:flex-start!important;
+    min-height:612px!important;
+  }
+}
+@media screen and (max-width:700px){
+  .sj-app .sj-layout .sj-main section.sj-stories .sj-stories-row > button.sj-story-card{
+    display:block!important;
+    box-sizing:border-box!important;
+    flex:0 0 92px!important;
+    width:92px!important;
+    min-width:92px!important;
+    max-width:92px!important;
+    height:260px!important;
+    min-height:260px!important;
+    max-height:260px!important;
+    align-self:flex-start!important;
+  }
+  .sj-app .sj-layout .sj-main section.sj-stories .sj-stories-row{
+    align-items:flex-start!important;
+    min-height:272px!important;
+  }
+}
