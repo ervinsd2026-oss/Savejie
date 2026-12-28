@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Newspaper, RefreshCw, ExternalLink, Clock3, Sparkles, Sun, Moon, Heart, Trophy, Globe2, MapPin, Clapperboard, BookOpen, Cpu } from 'lucide-react';
 
 const TABS = [
-  ['visi', 'Visi', Newspaper], ['latvija', 'Latvijā', MapPin], ['riga', 'Rīga', MapPin], ['pasaule', 'Pasaulē', Globe2],
+  ['visi', 'Visi', Newspaper], ['latvija', 'Latvijā', MapPin], ['pasaule', 'Pasaulē', Globe2],
   ['sports', 'Sports', Trophy], ['izklaide', 'Izklaide', Clapperboard], ['kultura', 'Kultūra', BookOpen],
   ['dzive', 'Dzīve', Heart], ['tehnologijas', 'Tehnoloģijas', Cpu], ['horoskopi', 'Horoskopi', Sparkles]
 ];
@@ -65,7 +65,7 @@ export default function ReadingRoom() {
       {!loading && error && <div className="sj-reading-state error">{error}<button type="button" onClick={() => setRefreshKey(v => v + 1)}>Mēģināt vēlreiz</button></div>}
       {!loading && !error && !articles.length && <div className="sj-reading-state">Pašlaik šajā sadaļā nav pieejamu ziņu. Pamēģini vēlāk.</div>}
       {!loading && !error && articles.length > 0 && <div className="sj-reading-articles">{articles.map((article, index) => <article className={'sj-reading-article-card ' + (index === 0 ? 'featured' : '')} key={article.url}>
-        {article.imageUrl && !failedImages[article.url] ? <a className="sj-reading-image" href={article.url} target="_blank" rel="noopener noreferrer"><img src={article.imageUrl} alt={article.title} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" referrerPolicy="same-origin" onError={() => setFailedImages(current => ({...current, [article.url]: true}))}/>{article.videoUrl && <span className="sj-reading-video-tag">▶ Video</span>}</a> : <a className="sj-reading-image sj-reading-image-placeholder" href={article.url} target="_blank" rel="noopener noreferrer"><Newspaper size={28}/><span>{article.source || (tab === 'riga' ? 'LSM · Rīga' : 'LSM · Jaunumi')}</span><small>Attēls šim rakstam nav pieejams</small></a>}
+        {article.imageUrl && !failedImages[article.url] ? <a className="sj-reading-image" href={article.url} target="_blank" rel="noopener noreferrer"><img src={article.imageUrl} alt={article.title} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" referrerPolicy="same-origin" onError={() => setFailedImages(current => ({...current, [article.url]: true}))}/>{article.videoUrl && <span className="sj-reading-video-tag">▶ Video</span>}</a> : <a className="sj-reading-image sj-reading-image-placeholder" href={article.url} target="_blank" rel="noopener noreferrer"><Newspaper size={28}/><span>{article.source || 'LSM · Jaunumi'}</span><small>Attēls šim rakstam nav pieejams</small></a>}
         <div className="sj-reading-article-body"><span>{article.source}</span><h3><a href={article.url} target="_blank" rel="noopener noreferrer">{article.title}<ExternalLink size={14}/></a></h3>{article.description && <p className="sj-reading-summary">{article.description}</p>}<small>{article.publishedAt ? <><Clock3 size={12}/>{formatDate(article.publishedAt)}</> : 'LSM jaunums'}{article.videoUrl && <a className="sj-reading-video-link" href={article.videoUrl} target="_blank" rel="noopener noreferrer">Skatīties video <ExternalLink size={11}/></a>}</small></div>
       </article>)}</div>}
       <p className="sj-reading-credit">Ziņu virsraksti, attēli un saites: LSM.lv. Attēli tiek rādīti, ja tie ir iekļauti LSM RSS plūsmā. Atverot virsrakstu, lasīsi oriģinālo rakstu LSM vietnē.</p>
