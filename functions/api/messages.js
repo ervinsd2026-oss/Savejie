@@ -11,10 +11,10 @@ export async function onRequest({request,env}){
   if(request.method==="GET"){
    const url=new URL(request.url),q=(url.searchParams.get("q")||"").trim().slice(0,60);
    if(q){
-    const people=await env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url FROM users u WHERE u.id<>? AND (u.username LIKE ? OR u.display_name LIKE ?) AND NOT EXISTS(SELECT 1 FROM message_blocks b WHERE (b.blocker_id=u.id AND b.blocked_id=?) OR (b.blocker_id=? AND b.blocked_id=u.id)) ORDER BY u.display_name LIMIT 12").bind(me.id,"%"+q+"%","%"+q+"%",me.id,me.id).all();
+    const people=await env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,u.subscription_ends_at FROM users u WHERE u.id<>? AND (u.username LIKE ? OR u.display_name LIKE ?) AND NOT EXISTS(SELECT 1 FROM message_blocks b WHERE (b.blocker_id=u.id AND b.blocked_id=?) OR (b.blocker_id=? AND b.blocked_id=u.id)) ORDER BY u.display_name LIMIT 12").bind(me.id,"%"+q+"%","%"+q+"%",me.id,me.id).all();
     return json({people:people.results||[]});
    }
-   const rows=await env.DB.prepare(`SELECT c.id AS conversation_id,u.id AS user_id,u.username,u.display_name,u.avatar_url,
+   const rows=await env.DB.prepare(`SELECT c.id AS conversation_id,u.id AS user_id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,u.subscription_ends_at,
     (SELECT m.body FROM messages m WHERE m.conversation_id=c.id AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 1) AS last_message,
     (SELECT m.media_key FROM messages m WHERE m.conversation_id=c.id AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 1) AS last_media,
     (SELECT m.created_at FROM messages m WHERE m.conversation_id=c.id AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?) ORDER BY m.created_at DESC LIMIT 1) AS last_at,
