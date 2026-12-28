@@ -3236,3 +3236,28 @@ html,body,.sj-app{
 .sj-reading-article-card .sj-reading-article-body>small{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sj-reading-video-link{display:inline-flex;align-items:center;gap:4px;margin-left:auto;color:#c7b5ff;text-decoration:none;font-weight:700}
 @media(max-width:680px){.sj-reading-articles{grid-template-columns:1fr;gap:12px}.sj-reading-article-card.featured{grid-column:auto;display:flex}.sj-reading-article-card.featured .sj-reading-image{min-height:0;aspect-ratio:16/9}.sj-reading-article-card .sj-reading-article-body h3{font-size:14px}}
+
+
+/* Lasītavas vienots tumšais saturs — saskaņots ar Savējie sākuma ekrānu. */
+.sj-app .sj-reading-room,
+.sj-app .sj-reading-room .sj-reading-content,
+.sj-app .sj-reading-room .sj-horoscope-layout{
+  color:#f5f1eb;
+}
+.sj-app .sj-reading-room .sj-reading-content,
+.sj-app .sj-reading-room .sj-horoscope-layout{
+  background:linear-gradient(145deg,rgba(30,27,24,.97),rgba(19,19,20,.98))!important;
+  border-color:rgba(226,174,105,.16)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.2);
+}
+.sj-app .sj-reading-room .sj-reading-article-card{
+  background:linear-gradient(155deg,#211e1a,#171719)!important;
+  border-color:rgba(255,255,255,.09);
+}
+.sj-app .sj-reading-room .sj-reading-list-heading{
+  border-bottom-color:rgba(255,255,255,.1);
+}
+.sj-app .sj-reading-room .sj-reading-image-placeholder{
+  background:linear-gradient(135deg,#30251c,#19191b);
+  color:#ffc477;
+}
