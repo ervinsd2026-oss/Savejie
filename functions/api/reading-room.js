@@ -56,18 +56,20 @@ function safeMediaUrl(value) {
 }
 
 function rawTag(item, name) {
-  const match = item.match(new RegExp('<' + name.replace(':', '\\\\:') + '(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/' + name.replace(':', '\\\\:') + '>', 'i'));
+  const escapedName = name.replace(':', '\\:');
+  const match = item.match(new RegExp('<' + escapedName + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + escapedName + '>', 'i'));
   return match ? decodeXml(match[1]) : '';
 }
 
 function attributeFromTag(tagText, attributeName) {
-  const pattern = new RegExp("(?:^|\\\\s)" + attributeName + "\\\\s*=\\\\s*(?:\"([^\"]*)\"|'([^']*)')", "i");
+  const pattern = new RegExp('(?:^|\\s)' + attributeName + '\\s*=\\s*(?:"([^"]*)"|\\'([^\\']*)\\')', 'i');
   const match = tagText.match(pattern);
   return match ? decodeXml(match[1] ?? match[2] ?? '') : '';
 }
 
 function attribute(item, tagName, attributeName) {
-  const match = item.match(new RegExp('<' + tagName.replace(':', '\\\\:') + '\\\\b[^>]*>', 'i'));
+  const escapedName = tagName.replace(':', '\\:');
+  const match = item.match(new RegExp('<' + escapedName + '\\b[^>]*>', 'i'));
   return match ? attributeFromTag(match[0], attributeName) : '';
 }
 
@@ -168,7 +170,7 @@ export async function onRequestGet({ request }) {
   }
   const articles = [...unique.values()].sort((a, b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0)).slice(0, 80);
   // LSM RSS descriptions sometimes omit the image field; recover the article's own og:image.
-  await Promise.all(articles.slice(0, 24).map(async article => {
+  await Promise.all(articles.slice(0, 60).map(async article => {
     if (!article.imageUrl) article.imageUrl = await fetchArticleImage(article.url) || null;
   }));
   const withImageProxy = articles.map(article => ({
