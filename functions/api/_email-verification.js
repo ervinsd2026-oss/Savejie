@@ -30,7 +30,7 @@ export async function sendVerificationEmail(DB, env, user) {
   await DB.prepare("DELETE FROM email_verification_tokens WHERE expires_at<=?").bind(new Date().toISOString()).run();
   await DB.prepare("INSERT INTO email_verification_tokens(token_hash,user_id,expires_at) VALUES(?,?,?)").bind(tokenHash,user.id,expiresAt).run();
   const link = "https://www.xn--savjie-r3a.id.lv/?verify="+encodeURIComponent(token);
-  const from = env.SAVIEJIE_FROM_EMAIL || "Savējie <noreply@savejie.id.lv>";
+  const from = env.SAVIEJIE_FROM_EMAIL || "Savējie <noreply@xn--savjie-r3a.id.lv>";
   const textBody = "Sveiks! Apstiprini savu Savējie e-pasta adresi, atverot šo saiti 24 stundu laikā: "+link+"\n\nJa tu neveidoji Savējie kontu, ignorē šo ziņojumu.";
   const htmlBody = '<div style="font-family:Arial,sans-serif;background:#171719;color:#f8f3ea;padding:28px;border-radius:16px"><h2 style="color:#ffd17d">Savējie — apstiprini savu e-pastu</h2><p>Paldies, ka pievienojies Savējiem! Lai pabeigtu reģistrāciju, apstiprini savu e-pasta adresi.</p><p><a href="'+link+'" style="display:inline-block;padding:13px 20px;background:#f6b94f;color:#241506;text-decoration:none;border-radius:9px;font-weight:bold">Apstiprināt e-pastu</a></p><p>Saite derīga 24 stundas un izmantojama tikai vienu reizi.</p><p>Ja tu neveidoji Savējie kontu, ignorē šo ziņojumu.</p></div>';
   try {
