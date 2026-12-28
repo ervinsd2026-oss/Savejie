@@ -159,13 +159,9 @@ async function fulfillBirthdayGift(env,session){
  await env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,post_id) VALUES(?,?,?,'birthday_gift',?)").bind(crypto.randomUUID(),order.recipient_id,order.sender_id,postId).run().catch(()=>{});
 }
 
-async function fulfillCommunityRecipe(env,eventSession){
- if(eventSession.payment_status!=="paid")return;
- const secret=String(env.STRIPE_SECRET_KEY||"").trim();
- if(!/^sk_live_/.test(secret))throw new Error("COMMUNITY_RECIPE_LIVE_SECRET_MISSING");
- const response=await fetch("https://api.stripe.com/v1/checkout/sessions/"+encodeURIComponent(eventSession.id),{headers:{authorization:"Bearer "+secret},signal:AbortSignal.timeout(12000)});
- if(!response.ok)throw new Error("COMMUNITY_RECIPE_SESSION_LOOKUP_FAILED");
- const session=await response.json();
+async function fulfillCommunityRecipe(env,session){
+ // The Checkout Session is part of Stripe's signed webhook payload. Validate that
+ // snapshot directly so restricted live keys do not need Checkout Session read access.
  if(session.livemode!==true||session.mode!=="payment"||session.payment_status!=="paid")return;
  const orderId=String(session.metadata?.order_id||session.client_reference_id||"");
  if(!orderId||session.metadata?.order_type!=="community_recipe_visibility")return;
@@ -181,7 +177,8 @@ async function fulfillCommunityRecipe(env,eventSession){
  if(order.status==="paid")return;
  if(order.checkout_session_id&&order.checkout_session_id!==session.id)throw new Error("COMMUNITY_RECIPE_SESSION_MISMATCH");
  if(String(session.metadata?.recipe_id||"")!==order.recipe_id||String(session.metadata?.user_id||"")!==order.user_id||Number(session.metadata?.visibility_days)!==Number(order.visibility_days))throw new Error("COMMUNITY_RECIPE_METADATA_MISMATCH");
- if(Number(session.amount_total)!==Number(order.amount_cents)||String(session.currency||"").toLowerCase()!=="eur")throw new Error("COMMUNITY_RECIPE_AMOUNT_MISMATCH");
+ const expectedAmounts={30:299,60:499,180:999};
+ if(!Object.prototype.hasOwnProperty.call(expectedAmounts,Number(order.visibility_days))||Number(order.amount_cents)!==expectedAmounts[Number(order.visibility_days)]||Number(session.amount_total)!==Number(order.amount_cents)||String(session.currency||"").toLowerCase()!=="eur")throw new Error("COMMUNITY_RECIPE_AMOUNT_MISMATCH");
  const payload=JSON.parse(order.payload_json||"{}");
  if(!payload.title||!Array.isArray(payload.ingredients)||!Array.isArray(payload.steps))throw new Error("COMMUNITY_RECIPE_PAYLOAD_INVALID");
  const now=new Date(),expires=new Date(now.getTime()+Number(order.visibility_days)*86400000).toISOString(),created=now.toISOString();
