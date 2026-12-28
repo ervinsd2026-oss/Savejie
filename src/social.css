@@ -3029,3 +3029,7 @@ html,body,.sj-app{
   -webkit-text-size-adjust:107%;
   text-size-adjust:107%;
 }
+
+
+/* Hide the gold brand/home tile only in the mobile private-messages view. */
+@media(max-width:700px){.sj-top.sj-messages-view>.sj-brand{display:none!important}}
