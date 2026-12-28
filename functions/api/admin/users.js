@@ -22,27 +22,51 @@ async function ensure(db) {
 
 async function collectMediaKeys(db, userId) {
   const keys = new Set();
-  const collect = async (sql, values = []) => {
-    try {
-      const result = await db.prepare(sql).bind(...values).all();
-      for (const row of result.results || []) for (const value of Object.values(row)) {
-        if (typeof value !== "string" || !value) continue;
-        if (value.startsWith("[") && value.endsWith("]")) { try { for (const key of JSON.parse(value)) if (typeof key === "string") keys.add(key); } catch {} }
-        else keys.add(value);
-      }
-    } catch (error) { if (!/no such table|no such column/i.test(String(error))) throw error; }
+  const addValue = value => {
+    if (typeof value !== "string" || !value) return;
+    if (value.startsWith("[") && value.endsWith("]")) {
+      try { for (const item of JSON.parse(value)) if (typeof item === "string" && item) keys.add(item); } catch {}
+    } else if (!/^https?:\\/\\//i.test(value) && !value.startsWith("/api/")) keys.add(value);
   };
-  await collect("SELECT media_key FROM posts WHERE user_id=?", [userId]);
-  await collect("SELECT media_key FROM stories WHERE user_id=?", [userId]);
-  await collect("SELECT media_key FROM messages WHERE sender_id=?", [userId]);
-  await collect("SELECT m.media_key FROM messages m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id JOIN conversations c ON c.id=m.conversation_id WHERE cm.user_id=? AND c.is_group=0", [userId]);
-  await collect("SELECT gd.cover_key FROM group_details gd JOIN conversations c ON c.id=gd.group_id WHERE c.created_by=?", [userId]);
-  await collect("SELECT media_keys FROM marketplace_listings WHERE user_id=?", [userId]);
-  await collect("SELECT media_key FROM ads WHERE user_id=?", [userId]);
-  await collect("SELECT object_key FROM user_profile_banners WHERE user_id=?", [userId]);
-  for (const ext of ["jpg","png","webp","gif"]) keys.add("profile-avatars/" + userId + "." + ext);
+  const tables = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
+  for (const {name: table} of tables.results || []) {
+    if (!/^[A-Za-z0-9_]+$/.test(table) || table === "users") continue;
+    const [columnsResult, fkResult] = await Promise.all([
+      db.prepare('PRAGMA table_info("' + table + '")').all(),
+      db.prepare('PRAGMA foreign_key_list("' + table + '")').all()
+    ]);
+    const mediaColumns = (columnsResult.results || []).map(c => c.name).filter(c => /^(media_key|media_keys|cover_key|object_key|file_key|attachment_key)$/i.test(c));
+    const userColumns = (fkResult.results || []).filter(fk => String(fk.table).toLowerCase() === "users").map(fk => fk.from).filter(c => /^[A-Za-z0-9_]+$/.test(c));
+    if (!mediaColumns.length || !userColumns.length) continue;
+    for (const userColumn of userColumns) {
+      const projection = mediaColumns.map(c => '"' + c + '"').join(",");
+      const rows = await db.prepare('SELECT ' + projection + ' FROM "' + table + '" WHERE "' + userColumn + '"=?').bind(userId).all();
+      for (const row of rows.results || []) for (const value of Object.values(row)) addValue(value);
+    }
+  }
+  for (const ext of ["jpg","jpeg","png","webp","gif"]) {
+    keys.add("profile-avatars/" + userId + "." + ext);
+    keys.add("avatars/" + userId + "." + ext);
+  }
   keys.add("profile-banners/" + userId);
-  return [...keys].filter(key => !key.startsWith("/api/"));
+  return [...keys].filter(key => !key.startsWith("/") && !/^https?:\\/\\//i.test(key));
+}
+
+async function deleteUserMedia(env, userId, keys) {
+  if (!env.MEDIA) throw new Error("Cloudflare R2 MEDIA piesaiste nav pieejama; konta faili nav dzēsti.");
+  const allKeys = new Set(keys);
+  for (const prefix of ["posts/" + userId + "/", "marketplace/" + userId + "/", "profile-avatars/" + userId, "avatars/" + userId, "profile-banners/" + userId]) {
+    let cursor;
+    do {
+      const page = await env.MEDIA.list({prefix, cursor, limit: 1000});
+      for (const object of page.objects || []) allKeys.add(object.key);
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+  }
+  for (const key of allKeys) {
+    try { await env.MEDIA.delete(key); }
+    catch (error) { throw new Error("Neizdevās izdzēst lietotāja mākoņa failu: " + key + ". " + String(error)); }
+  }
 }
 
 export async function onRequest({ request, env }) {
@@ -54,10 +78,10 @@ export async function onRequest({ request, env }) {
     await ensure(env.DB);
     if (request.method === "GET") {
       const url = new URL(request.url);
-      const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
+      const q = (url.searchParams.get("q") || "").trim().replace(/^@+/, "").slice(0, 80);
       if (q.length < 2) return json({ users: [], actions: [] });
       const like = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
-      const result = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,created_at,subscription_plan,subscription_status,blocked_until FROM users WHERE email LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\' OR display_name LIKE ? ESCAPE '\\' ORDER BY display_name LIMIT 30").bind(like, like, like).all();
+      const result = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,created_at,subscription_plan,subscription_status,blocked_until FROM users WHERE email LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\' OR display_name LIKE ? ESCAPE '\\' ORDER BY CASE WHEN username=? COLLATE NOCASE THEN 0 WHEN display_name=? COLLATE NOCASE THEN 1 ELSE 2 END,display_name LIMIT 30").bind(like, like, like, q, q).all();
       const actions = await env.DB.prepare("SELECT target_email,target_username,action,reason,blocked_until,email_status,created_at FROM user_admin_actions ORDER BY created_at DESC LIMIT 12").all();
       return json({ users: result.results || [], actions: actions.results || [] });
     }
@@ -155,7 +179,7 @@ export async function onRequest({ request, env }) {
     if (reportId) await env.DB.prepare("UPDATE user_reports SET target_user_id=?,status='closed',reviewed_by=?,reviewed_at=? WHERE id=? AND (target_user_id IS NULL OR target_user_id=?)").bind(targetId, admin.id, new Date().toISOString(), reportId, targetId).run();
 
     const mediaKeys = await collectMediaKeys(env.DB, targetId);
-    if (env.MEDIA) for (const key of mediaKeys) await env.MEDIA.delete(key).catch(error => console.error("admin user media cleanup", targetId, key, error));
+    await deleteUserMedia(env, targetId, mediaKeys);
 
     // Remove legacy rows that were created without declared foreign keys.
     // Otherwise account deletion can leave orphaned gift orders, moderation
