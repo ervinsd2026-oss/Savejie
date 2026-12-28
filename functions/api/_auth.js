@@ -168,6 +168,23 @@ async function handleAuthInternal(request, env, action) {
     for (const [name,type] of [['phone_number','TEXT'],['gender','TEXT'],['date_of_birth','TEXT'],['birthday','TEXT'],['country_code','TEXT'],['terms_accepted_at','TEXT'],['privacy_accepted_at','TEXT']]) {
       if (!existing.has(name)) await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${name} ${type}`).run();
     }
+    // If a previous registration created the user but email delivery failed,
+    // do not strand the address behind a UNIQUE constraint. Re-send verification
+    // only when the unverified account's password matches.
+    const pendingUser = await env.DB.prepare("SELECT id,email,password_hash,email_verified_at FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
+    if (pendingUser) {
+      if (pendingUser.email_verified_at || !(await verifyPassword(password,pendingUser.password_hash))) {
+        return json({ error: "Šis e-pasts jau ir reģistrēts. Ja tas ir tavs konts, pieslēdzies vai atjauno paroli." }, 409);
+      }
+      try {
+        await sendVerificationEmail(env.DB,env,pendingUser);
+      } catch (error) {
+        console.error("Savējie pending verification resend failed:",error);
+        return json({ error:"Konts jau ir izveidots, bet apstiprinājuma e-pastu neizdevās nosūtīt. " + String(error.message || "Pārbaudi e-pasta piegādes iestatījumus.") , code:"VERIFICATION_EMAIL_FAILED" },502);
+      }
+      return json({ verificationRequired:true,email,message:"Šis konts jau ir izveidots, bet e-pasts vēl nav apstiprināts. Nosūtījām jaunu apstiprinājuma vēstuli." },200);
+    }
+
     const acceptedAt = new Date().toISOString();
     const passwordDigest = await passwordHash(password);
     const id = crypto.randomUUID();
@@ -183,7 +200,7 @@ async function handleAuthInternal(request, env, action) {
       await sendVerificationEmail(env.DB,env,{id,email});
     } catch (error) {
       console.error("Savējie verification email failed:",error);
-      return json({ error:"Konts ir izveidots, bet apstiprinājuma e-pastu neizdevās nosūtīt. " + String(error.message || "Pārbaudi Resend iestatījumus.") + " Pieslēgšanās logā vari pieprasīt jaunu vēstuli.", code:"VERIFICATION_EMAIL_FAILED" },502);
+      return json({ error:"Konts ir izveidots, bet apstiprinājuma e-pastu neizdevās nosūtīt. " + String(error.message || "Pārbaudi e-pasta piegādes iestatījumus.") + " Pieslēgšanās logā vari pieprasīt jaunu vēstuli.", code:"VERIFICATION_EMAIL_FAILED" },502);
     }
     return json({ verificationRequired:true,email,message:"Konts izveidots. Pārbaudi savu e-pastu un apstiprini adresi, lai pieslēgtos." },201);
   }
