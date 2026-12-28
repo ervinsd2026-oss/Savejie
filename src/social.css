@@ -3279,3 +3279,14 @@ html,body,.sj-app{
     max-width:1080px;
   }
 }
+
+
+/* Papildu 1,5 cm platums katrā pusē lielajiem ekrāniem. */
+@media(min-width:1101px){
+  .sj-layout{
+    max-width:1474px;
+  }
+  .sj-reading-room{
+    max-width:1194px;
+  }
+}
