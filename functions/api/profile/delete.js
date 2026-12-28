@@ -125,6 +125,7 @@ async function handleAccountDeletion({ request, env }, setStage) {
       env.DB.prepare("DELETE FROM admin_emails WHERE email=? COLLATE NOCASE").bind(account.email),
       env.DB.prepare("UPDATE user_admin_actions SET actor_id=CASE WHEN actor_id=? THEN 'deleted-account' ELSE actor_id END,target_user_id=CASE WHEN target_user_id=? THEN 'deleted-account' ELSE target_user_id END,target_email=CASE WHEN target_user_id=? THEN '' ELSE target_email END,target_username=CASE WHEN target_user_id=? THEN 'Dzēsts lietotājs' ELSE target_username END WHERE actor_id=? OR target_user_id=?").bind(sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id),
       env.DB.prepare("DELETE FROM push_delivery_log WHERE notification_id IN (SELECT id FROM notifications WHERE recipient_id=? OR actor_id=?) OR subscription_id IN (SELECT id FROM push_subscriptions WHERE user_id=?)").bind(sessionUser.id, sessionUser.id, sessionUser.id),
+      env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(sessionUser.id),
       env.DB.prepare("DELETE FROM post_comment_replies WHERE user_id=?").bind(sessionUser.id),
       env.DB.prepare("DELETE FROM post_comments WHERE user_id=?").bind(sessionUser.id),
       env.DB.prepare("DELETE FROM post_likes WHERE user_id=?").bind(sessionUser.id),
@@ -133,7 +134,10 @@ async function handleAccountDeletion({ request, env }, setStage) {
       env.DB.prepare("DELETE FROM users WHERE id=?").bind(sessionUser.id)
     ];
     setStage("konta datu dzēšanā no datubāzes");
-
+    // Execute the prepared statements as one D1 batch. Preparing them alone does not run them.
+    // Removing all sessions first signs the account out on every device; deleting the user
+    // also makes any remaining stale session unusable because currentUser joins sessions to users.
+    await env.DB.batch(statements);
 
     return json({ ok: true, message: "Konts un ar to saistītie dati ir izdzēsti." }, 200, {
       "set-cookie": "savejie_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
