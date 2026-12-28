@@ -54,3 +54,7 @@
 .auth-advertise-link a{display:inline-flex;align-items:center;gap:7px;color:#f1c77e;font-weight:800;text-decoration:none}
 .auth-advertise-link a:hover{text-decoration:underline}
 @media(max-width:600px){.auth-advertise-link{justify-content:space-between;font-size:11px;padding:11px}.sj-ads-close{width:36px;height:36px}}
+
+/* Explicit active appearance for the card payment action in the ad preview. */
+.sj-ads-preview-layout .sj-ads-order-summary>button:not(:disabled){background:linear-gradient(110deg,#e1b45f 0%,#bd813d 52%,#94602f 100%)!important;border:1px solid #f0c77e!important;color:#fff!important;opacity:1!important;filter:none!important;box-shadow:0 5px 18px rgba(201,145,67,.28),inset 0 1px 0 rgba(255,255,255,.22)!important;cursor:pointer!important;font-weight:900!important;text-shadow:0 1px 2px rgba(40,20,5,.35)!important}
+.sj-ads-preview-layout .sj-ads-order-summary>button:not(:disabled):hover{filter:brightness(1.08)!important;box-shadow:0 7px 22px rgba(201,145,67,.38)!important}
