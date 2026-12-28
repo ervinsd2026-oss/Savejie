@@ -66,12 +66,12 @@ export default function Recipes(){
    <label className="wide sj-community-upload"><span><ImagePlus/> Receptes fotoattēls</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setRecipeImage(e.target.files?.[0]||null)}/><small>{recipeImage?recipeImage.name:'Pievieno ēdiena fotoattēlu (JPG, PNG vai WEBP, līdz 8 MB).'}</small></label>
    <label className="wide"><span className="sj-community-duration-label"><Eye size={16}/> Cik ilgi recepte būs redzama?</span>
     <select value={recipeForm.visibility_days} onChange={e=>updateRecipeField('visibility_days',e.target.value)}>
-     <option value="7">7 dienas</option>
-     {plan!=='free'&&<option value="30">1 mēnesi</option>}
-     {plan==='premium_plus'&&<option value="60">2 mēnešus</option>}
+     <option value="7">7 dienas — bez maksas</option>
+     <option value="30">1 mēnesis — 2,99 €</option>
+     <option value="60">2 mēneši — 4,99 €</option>
+     <option value="180">6 mēneši — 9,99 €</option>
     </select>
-    <small>{plan==='free'?'Free: līdz 7 dienām. Premium: līdz 1 mēnesim. Premium Plus: līdz 2 mēnešiem.':plan==='premium'?'Premium: vari izvēlēties 7 dienas vai 1 mēnesi.':'Premium Plus: vari izvēlēties 7 dienas, 1 vai 2 mēnešus.'} Šī izvēle nemaina tavu abonementu.</small>
-   </label>
+    <small>7 dienas ir bez maksas. Par ilgāku redzamību maksā atsevišķi — tas nav atkarīgs no tava Free, Premium vai Premium Plus abonementa un nemaina to.</small>
   </div>
   {formError&&<p className="sj-community-form-error">{formError}</p>}
   <button className="sj-community-submit" type="submit" disabled={sending}>{sending?'Publicē...':'Publicēt recepti'}</button>
