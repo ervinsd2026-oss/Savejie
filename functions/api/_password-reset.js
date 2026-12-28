@@ -47,7 +47,9 @@ export async function requestPasswordReset(request,env){
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.message||"Resend e-pasta nosūtīšana neizdevās.");
     }else{
-      await env.EMAIL.send({from:{email:env.SAVIEJIE_FROM_EMAIL||"noreply@xn--savjie-r3a.id.lv",name:"Savējie"},to:user.email,subject:"Savējie — paroles atjaunošana",text:textBody,html:htmlBody});
+      const rawFrom=env.SAVIEJIE_FROM_EMAIL||"noreply@xn--savjie-r3a.id.lv";
+      const fromEmail=rawFrom.match(/<([^>]+)>/)?.[1]||rawFrom;
+      await env.EMAIL.send({from:{email:fromEmail,name:"Savējie"},to:user.email,subject:"Savējie — paroles atjaunošana",text:textBody,html:htmlBody});
     }
   }catch(error){
     console.error("Password reset email send failed:",error);
