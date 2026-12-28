@@ -175,8 +175,8 @@ export async function onRequest({ request, env }) {
     if (data?.confirmDelete !== true) return json({ error: "Konta dzēšanai nepieciešams papildu apstiprinājums." }, 400);
 
     const reportId = String(data?.reportId || "");
-    await env.DB.prepare("UPDATE user_reports SET status='closed',reviewed_by=?,reviewed_at=? WHERE target_user_id=? AND status='pending'").bind(admin.id, new Date().toISOString(), targetId).run();
-    if (reportId) await env.DB.prepare("UPDATE user_reports SET target_user_id=?,status='closed',reviewed_by=?,reviewed_at=? WHERE id=? AND (target_user_id IS NULL OR target_user_id=?)").bind(targetId, admin.id, new Date().toISOString(), reportId, targetId).run();
+    await env.DB.prepare("UPDATE user_reports SET status='closed',reviewed_by=?,reviewed_at=?,reported_name='Dzēsts lietotājs' WHERE target_user_id=?").bind(admin.id, new Date().toISOString(), targetId).run();
+    if (reportId) await env.DB.prepare("UPDATE user_reports SET target_user_id=?,status='closed',reviewed_by=?,reviewed_at=?,reported_name='Dzēsts lietotājs' WHERE id=? AND (target_user_id IS NULL OR target_user_id=?)").bind(targetId, admin.id, new Date().toISOString(), reportId, targetId).run();
 
     const mediaKeys = await collectMediaKeys(env.DB, targetId);
     await deleteUserMedia(env, targetId, mediaKeys);
@@ -214,8 +214,9 @@ export async function onRequest({ request, env }) {
     await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(targetId).run().catch(() => {});
     const deleted = await env.DB.prepare("DELETE FROM users WHERE id=?").bind(targetId).run();
     if (!deleted.meta?.changes) return json({ error: "Konts netika dzēsts: lietotājs datubāzē vairs nav atrasts." }, 404);
-    await env.DB.prepare("INSERT INTO user_admin_actions (id,actor_id,target_user_id,target_email,target_username,action,reason) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), admin.id, target.id, target.email, target.username, action, reason).run();
-    return json({ success: true, action, message: "Lietotāja konts ir neatgriezeniski izdzēsts." });
+    await env.DB.prepare("UPDATE user_admin_actions SET target_user_id=?,target_email='',target_username='dzēsts lietotājs',reason='Lietotāja konts neatgriezeniski dzēsts.' WHERE target_user_id=?").bind("deleted:" + targetId, targetId).run();
+    await env.DB.prepare("INSERT INTO user_admin_actions (id,actor_id,target_user_id,target_email,target_username,action,reason) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), admin.id, "deleted:" + targetId, "", "dzēsts lietotājs", action, "Lietotāja konts neatgriezeniski dzēsts.").run();
+    return json({ success: true, action, message: "Lietotāja konts, ar to saistītie dati un mākoņa faili ir neatgriezeniski izdzēsti." });
   } catch (error) {
     console.error("admin users API:", error);
     return json({ error: "Neizdevās izpildīt administratīvo darbību. Konta dati nav apstiprināti kā dzēsti." }, 500);
