@@ -2875,3 +2875,31 @@ body{background-color:#101012;}
       url("https://images.pexels.com/photos/33830451/pexels-photo-33830451/free-photo-of-aerial-view-of-riga-latvia-s-historic-center.jpeg?auto=compress&dpr=1&w=1920");
   }
 }
+
+
+/* Single home destination: the header brand is the only Sākums shortcut. */
+.sj-brand-home-label{
+  margin-left:-3px;
+  color:#f4e8d4;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.25px;
+  line-height:1;
+  white-space:nowrap;
+}
+.sj-brand:hover .sj-brand-home-label{color:#ffe0a2;}
+@media(max-width:700px){
+  .sj-brand-home-label{font-size:9px;margin-left:-4px;}
+}
+
+/* Increase sidebar navigation contrast so every section name reads clearly. */
+.sj-app .sj-sidebar nav button{
+  color:#fff!important;
+  font-weight:600;
+  text-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+.sj-app .sj-sidebar nav button svg{color:#e9e5df;}
+.sj-app .sj-sidebar nav button.active,
+.sj-app .sj-sidebar nav button:hover{
+  color:#ffe8b9!important;
+}
