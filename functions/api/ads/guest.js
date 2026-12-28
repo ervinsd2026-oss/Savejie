@@ -5,6 +5,7 @@ const images={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gi
 function validUrl(v){if(!v)return true;try{const u=new URL(v);return u.protocol==="https:"||u.protocol==="http"}catch{return false}}
 export async function onRequest({request,env}){
  if(request.method!=="POST")return json({error:"Nepareiza pieprasījuma metode."},405);
+ if(!env.STRIPE_SECRET_KEY)return json({error:"Reklāmu maksājumi vēl nav aktivizēti. Pasūtījums netika saglabāts."},503);
  if(!env.DB||!env.MEDIA)return json({error:"Reklāmas pasūtījuma sistēma īslaicīgi nav pieejama."},503);
  try{
   await ensureGuestAds(env.DB);
