@@ -24,7 +24,7 @@ export async function requestPasswordReset(request,env){
   let body;try{body=await request.json()}catch{return json({error:"Pārbaudi e-pasta adresi."},400)}
   const email=String(body.email||"").trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Ievadi derīgu e-pasta adresi."},400);
-  if(!env.EMAIL || typeof env.EMAIL.send!=="function")return json({error:"Paroles atjaunošanas e-pasta pakalpojums vēl nav pieslēgts. To aktivizēsim pēc domēna un sūtītāja konfigurēšanas."},503);
+  if(!env.RESEND_API_KEY && (!env.EMAIL || typeof env.EMAIL.send!=="function"))return json({error:"Paroles atjaunošanas e-pasta pakalpojums vēl nav pieslēgts. Pievieno RESEND_API_KEY un SAVIEJIE_FROM_EMAIL vai aktivizē Cloudflare Email binding."},503);
   await ensureTable(env.DB);
   const user=await env.DB.prepare("SELECT id,email FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
   // Always return the same response for unknown addresses.
@@ -37,11 +37,18 @@ export async function requestPasswordReset(request,env){
   const expires=new Date(Date.now()+30*60*1000).toISOString();
   await env.DB.prepare("DELETE FROM password_reset_tokens WHERE user_id=?").bind(user.id).run();
   await env.DB.prepare("INSERT INTO password_reset_tokens(token_hash,user_id,expires_at) VALUES(?,?,?)").bind(hash,user.id,expires).run();
-  const link="https://savejie.pages.dev/?reset="+encodeURIComponent(token);
+  const link="https://www.xn--savjie-r3a.id.lv/?reset="+encodeURIComponent(token);
   const textBody="Saņēmām pieprasījumu nomainīt tavu Savējie konta paroli. Atver šo saiti 30 minūšu laikā: "+link+"\n\nJa tu šo nepieprasīji, ignorē šo ziņojumu.";
   const htmlBody='<div style="font-family:Arial,sans-serif;background:#171719;color:#f8f3ea;padding:28px;border-radius:16px"><h2 style="color:#ffd17d">Savējie — paroles atjaunošana</h2><p>Saņēmām pieprasījumu nomainīt tava konta paroli.</p><p><a href="'+link+'" style="display:inline-block;padding:13px 20px;background:#f6b94f;color:#241506;text-decoration:none;border-radius:9px;font-weight:bold">Atjaunot paroli</a></p><p>Saite derīga 30 minūtes un izmantojama tikai vienu reizi.</p><p>Ja tu šo nepieprasīji, ignorē šo ziņojumu.</p></div>';
   try{
-    await env.EMAIL.send({from:{email:"noreply@xn--savjie-r3a.id.lv",name:"Savējie"},to:user.email,subject:"Savējie — paroles atjaunošana",text:textBody,html:htmlBody});
+    if(env.RESEND_API_KEY){
+      const from=env.SAVIEJIE_FROM_EMAIL||"Savējie <noreply@xn--savjie-r3a.id.lv>";
+      const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from,to:[user.email],subject:"Savējie — paroles atjaunošana",text:textBody,html:htmlBody})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.message||"Resend e-pasta nosūtīšana neizdevās.");
+    }else{
+      await env.EMAIL.send({from:{email:env.SAVIEJIE_FROM_EMAIL||"noreply@xn--savjie-r3a.id.lv",name:"Savējie"},to:user.email,subject:"Savējie — paroles atjaunošana",text:textBody,html:htmlBody});
+    }
   }catch(error){
     console.error("Password reset email send failed:",error);
     await env.DB.prepare("DELETE FROM password_reset_tokens WHERE token_hash=?").bind(hash).run();
