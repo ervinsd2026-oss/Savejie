@@ -16,7 +16,11 @@ async function readApiResponse(response) {
       ? 'Serveris atgrieza nepareizu atbildi. Lūdzu, mēģini vēlreiz.'
       : `Servera kļūda (HTTP ${response.status}). API neatgrieza JSON atbildi.`)
   }
-  if (!response.ok) throw new Error(data.error || `Pieprasījums neizdevās (HTTP ${response.status}).`)
+  if (!response.ok) {
+    const error = new Error(data.error || `Pieprasījums neizdevās (HTTP ${response.status}).`)
+    error.code = data.code
+    throw error
+  }
   return data
 }
 
@@ -29,6 +33,7 @@ export default function AuthGate({ children }) {
   const [resetPassword,setResetPassword]=useState('')
   const [resetPasswordConfirm,setResetPasswordConfirm]=useState('')
   const [notice,setNotice]=useState('')
+  const [needsVerification,setNeedsVerification]=useState(false)
   const [loading,setLoading]=useState(true)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
@@ -39,10 +44,30 @@ export default function AuthGate({ children }) {
   const [form,setForm]=useState({firstName:'',lastName:'',username:'',email:'',emailConfirm:'',phoneNumber:'',password:'',passwordConfirm:'',gender:'',birthDay:'',birthMonth:'',birthYear:'',termsAccepted:false,privacyAccepted:false})
 
   useEffect(()=>{
-    fetch('/api/auth/me',{credentials:'same-origin'})
-      .then(readApiResponse).then(data=>setUser(data.user||null))
-      .catch(err=>setError(err.message || 'Neizdevās pieslēgties serverim. Mēģini vēlreiz.'))
-      .finally(()=>setLoading(false))
+    const params=new URLSearchParams(window.location.search)
+    const verifyToken=params.get('verify')
+    const initialize=async()=>{
+      if(verifyToken){
+        try{
+          const response=await fetch('/api/auth/verify-email',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({token:verifyToken})})
+          const data=await readApiResponse(response)
+          setMode('login')
+          setNotice(data.message||'E-pasta adrese veiksmīgi apstiprināta. Tagad vari pieslēgties.')
+        }catch(err){setError(err.message||'Neizdevās apstiprināt e-pastu.')}
+        finally{
+          params.delete('verify')
+          const query=params.toString()
+          window.history.replaceState({},'',window.location.pathname+(query?'?'+query:'')+window.location.hash)
+        }
+      }
+      try{
+        const response=await fetch('/api/auth/me',{credentials:'same-origin'})
+        const data=await readApiResponse(response)
+        setUser(data.user||null)
+      }catch(err){setError(err.message || 'Neizdevās pieslēgties serverim. Mēģini vēlreiz.')}
+      finally{setLoading(false)}
+    }
+    initialize()
   },[])
 
   // Keep every open device in sync with the server-side session/account state.
@@ -106,10 +131,30 @@ export default function AuthGate({ children }) {
         }
         const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(mode==='register'?{...form,countryCode,phoneNumber:phoneCountryCode+form.phoneNumber}:form)})
         const data=await readApiResponse(response)
-        if(!data.user) throw new Error('Serveris neapstiprināja konta izveidi. Mēģini vēlreiz.')
-        setUser(data.user)
+        if(mode==='register' && data.verificationRequired){
+          setMode('login')
+          setNeedsVerification(false)
+          setForm(v=>({...v,password:'',passwordConfirm:''}))
+          setNotice(data.message||'Konts izveidots. Pārbaudi savu e-pastu un apstiprini adresi.')
+        }else if(data.user){
+          setNeedsVerification(false)
+          setUser(data.user)
+        }else throw new Error('Serveris neapstiprināja pieprasījumu. Mēģini vēlreiz.')
       }
-    }catch(err){setError(err.message||'Radās kļūda.')}
+    }catch(err){
+      if(err.code==='EMAIL_NOT_VERIFIED')setNeedsVerification(true)
+      setError(err.message||'Radās kļūda.')
+    }
+    finally{setBusy(false)}
+  }
+
+  const resendVerification=async()=>{
+    setBusy(true);setError('');setNotice('')
+    try{
+      const response=await fetch('/api/auth/resend-verification',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({email:form.email,password:form.password})})
+      const data=await readApiResponse(response)
+      setNotice(data.message||'Nosūtījām jaunu apstiprinājuma saiti. Pārbaudi savu e-pastu.')
+    }catch(err){setError(err.message||'Neizdevās nosūtīt apstiprinājuma e-pastu.')}
     finally{setBusy(false)}
   }
 
@@ -181,6 +226,7 @@ export default function AuthGate({ children }) {
             {error&&<div className="auth-error" role="alert">{error}</div>}
             <button className="auth-submit" disabled={busy || (resetMode==='none' && mode==='register' && (emailComparison!=='match' || passwordComparison!=='match'))}>{busy?t('Lūdzu, uzgaidi…'):resetMode==='request'?'Nosūtīt atjaunošanas saiti':resetMode==='confirm'?'Saglabāt jauno paroli':t(mode==='register'?'Izveidot kontu':'Pieslēgties')}</button>
           </form>
+          {needsVerification && mode==='login' && resetMode==='none' && <div className="auth-verification-resend"><p>Šī e-pasta adrese vēl nav apstiprināta.</p><button type="button" disabled={busy || !form.email || !form.password} onClick={resendVerification}>{busy?'Nosūtām…':'Nosūtīt apstiprinājuma e-pastu vēlreiz'}</button></div>}
           {resetMode==='none' ? <>
             <div className="auth-switch">{t(mode==='register'?'Jau esi reģistrējies?':'Vēl nav konta?')} <button onClick={()=>{setMode(mode==='register'?'login':'register');setError('');setNotice('')}}>{t(mode==='register'?'Pieslēgties':'Izveidot kontu')}</button></div>
             <div className="auth-advertise-link"><span>Vēlies reklamēt savu uzņēmumu?</span><a href="/reklama"><Megaphone size={15}/> Reklāma</a></div>
