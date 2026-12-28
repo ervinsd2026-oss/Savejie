@@ -11,7 +11,7 @@ export default function CallSystem({user,selectedConversation,conversationDetail
  const [speakerOn,setSpeakerOn]=useState(true);
  const [callError,setCallError]=useState('');
  const pcRef=useRef(null),localStreamRef=useRef(null),remoteStreamRef=useRef(null),remoteVideoRef=useRef(null),remoteAudioRef=useRef(null),localVideoRef=useRef(null);
- const callRef=useRef(null),pendingIceRef=useRef([]),seenRef=useRef(new Set()),mountedRef=useRef(true);
+ const callRef=useRef(null),pendingIceRef=useRef([]),localIceQueueRef=useRef([]),localIceReadyRef=useRef(false),seenRef=useRef(new Set()),mountedRef=useRef(true);
  const setCurrent=value=>{callRef.current=value;setCall(value)};
  const send=async(target,type,payload={},mode)=>{
   if(!target)return;
@@ -25,6 +25,7 @@ export default function CallSystem({user,selectedConversation,conversationDetail
   localStreamRef.current?.getTracks().forEach(track=>track.stop());
   localStreamRef.current=null;
   pendingIceRef.current=[];
+  localIceQueueRef.current=[];localIceReadyRef.current=false;
   seenRef.current.clear();
   remoteStreamRef.current=null;
   setRemoteStream(null);setMuted(false);setCameraOff(false);
@@ -36,13 +37,13 @@ export default function CallSystem({user,selectedConversation,conversationDetail
   }
   stopMedia();setCurrent(null);setIncoming(null);setCallError('');
  },[]);
- const makePeer=target=>{
+ const makePeer=(target,deferLocalIce=false)=>{
   const pc=new RTCPeerConnection({iceServers:[
    {urls:'stun:stun.l.google.com:19302'},
    {urls:'stun:stun1.l.google.com:19302'}
   ]});
   pcRef.current=pc;
-  pc.onicecandidate=event=>{if(event.candidate)send(target,'ice',event.candidate.toJSON()).catch(()=>{})};
+  pc.onicecandidate=event=>{if(!event.candidate)return;const candidate=event.candidate.toJSON();if(deferLocalIce&&!localIceReadyRef.current){localIceQueueRef.current.push(candidate);return}send(target,'ice',candidate).catch(error=>console.warn('Call ICE signal failed:',error))};
   pc.ontrack=event=>{
    let stream=event.streams?.[0];
    if(!stream){
@@ -81,11 +82,15 @@ export default function CallSystem({user,selectedConversation,conversationDetail
    setCurrent(target);
    const stream=await getMedia(mode);
    if(!mountedRef.current){stream.getTracks().forEach(track=>track.stop());return}
-   const pc=makePeer(target);
+   localIceReadyRef.current=false;localIceQueueRef.current=[];
+   const pc=makePeer(target,true);
    stream.getTracks().forEach(track=>pc.addTrack(track,stream));
    const offer=await pc.createOffer();
    await pc.setLocalDescription(offer);
    await send(target,'offer',{sdp:pc.localDescription,mode},mode);
+   localIceReadyRef.current=true;
+   const queuedLocalIce=localIceQueueRef.current.splice(0);
+   for(const candidate of queuedLocalIce){try{await send(target,'ice',candidate)}catch(error){console.warn('Call ICE signal failed:',error)}}
   }catch(error){
    const message=error?.name==='NotAllowedError'?'Atļauj Savējie piekļuvi kamerai un mikrofonam Chrome iestatījumos.':
     error?.name==='NotFoundError'?'Šajā ierīcē netika atrasta kamera vai mikrofons.':
@@ -102,6 +107,7 @@ export default function CallSystem({user,selectedConversation,conversationDetail
   setCallError('');setCurrent(target);setIncoming(null);
   try{
    const stream=await getMedia(target.mode);
+   localIceReadyRef.current=true;localIceQueueRef.current=[];
    const pc=makePeer(target);
    stream.getTracks().forEach(track=>pc.addTrack(track,stream));
    await pc.setRemoteDescription(new RTCSessionDescription(item.payload.sdp));
