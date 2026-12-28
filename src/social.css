@@ -3079,5 +3079,9 @@ html,body,.sj-app{
 .sj-profile-actions .sj-delete-profile:hover,.sj-delete-account-dialog .sj-delete-profile:hover{border-color:#b65a50;background:#482425;color:#ffd2ca}
 .sj-delete-account-dialog .sj-delete-account-warning{margin:0;padding:12px 14px;border:1px solid #79413b;border-radius:11px;background:#351f20;color:#f0c0ba;font-size:12px;line-height:1.65}
 .sj-delete-account-dialog .sj-delete-confirm{justify-content:center}
-.sj-delete-account-dialog .sj-delete-password-input{letter-spacing:.1em}
 .sj-delete-account-dialog .sj-delete-confirm:disabled{opacity:.45;cursor:not-allowed}
+
+.sj-delete-account-dialog .sj-delete-password-wrap{position:relative;display:flex;align-items:center}
+.sj-delete-account-dialog .sj-delete-password-wrap input{width:100%;padding-right:44px}
+.sj-delete-account-dialog .sj-delete-password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--text-secondary,#9aa0aa);cursor:pointer}
+.sj-delete-account-dialog .sj-delete-password-toggle:hover{background:rgba(127,127,127,.12);color:inherit}
