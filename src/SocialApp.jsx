@@ -311,7 +311,7 @@ export default function SocialApp({ user: initialUser }) {
   const [showDeletePassword,setShowDeletePassword]=useState(false)
   const [deleteConfirmText,setDeleteConfirmText]=useState('')
   const [deletingAccount,setDeletingAccount]=useState(false)
- const splitProfileName=value=>{const parts=String(value||'').trim().split(/\\s+/).filter(Boolean);return {firstName:parts.shift()||'',lastName:parts.join(' ')}};\n const [profile,setProfile]=useState(()=>({displayName:initialUser?.display_name||'',...splitProfileName(initialUser?.display_name),bio:initialUser?.bio||'',avatarUrl:initialUser?.avatar_url||'',interests:[]}))
+ const splitProfileName=value=>{const parts=String(value||'').trim().split(/\s+/).filter(Boolean);return {firstName:parts.shift()||'',lastName:parts.join(' ')}};\n const [profile,setProfile]=useState(()=>({displayName:initialUser?.display_name||'',...splitProfileName(initialUser?.display_name),bio:initialUser?.bio||'',avatarUrl:initialUser?.avatar_url||'',interests:[]}))
  const [birthdayData,setBirthdayData]=useState({birthday:'',friends:[],catalog:[],plan:'free',gifts:[]})
  const [birthdayDraft,setBirthdayDraft]=useState('')
  const [birthdayLoading,setBirthdayLoading]=useState(false)
