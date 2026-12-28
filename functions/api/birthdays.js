@@ -135,7 +135,7 @@ export async function onRequest({request,env}){
     form.set("line_items[0][price_data][unit_amount]",String(amount));form.set("line_items[0][price_data][product_data][name]","Savējie virtuālā dāvana — "+gift.name);
     form.set("metadata[order_id]",orderId);form.set("metadata[order_type]","birthday_gift");form.set("metadata[sender_id]",me.id);form.set("metadata[recipient_id]",recipientId);
     const customer=await env.DB.prepare("SELECT email FROM users WHERE id=?").bind(me.id).first();if(customer?.email)form.set("customer_email",customer.email);
-    const stripe=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{authorization:"Bearer "+env.STRIPE_SECRET_KEY,"content-type":"application/x-www-form-urlencoded"},body:form.toString()});
+    const stripe=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{authorization:"Bearer "+env.STRIPE_SECRET_KEY,"content-type":"application/x-www-form-urlencoded"},body:form.toString(),signal:AbortSignal.timeout(12000)});
     const session=await stripe.json().catch(()=>({}));if(!stripe.ok||!session.id||!session.url){await env.DB.prepare("UPDATE birthday_gift_orders SET status='checkout_failed' WHERE id=? AND status='pending_payment'").bind(orderId).run().catch(()=>{});console.error("Savējie gift Stripe checkout error:",session?.error?.type,session?.error?.code,session?.error?.message);return json({error:session?.error?.message||"Stripe neatgrieza maksājuma saiti. Pasūtījums netika apmaksāts."},502)}
     await env.DB.prepare("UPDATE birthday_gift_orders SET checkout_session_id=? WHERE id=? AND status='pending_payment'").bind(session.id,orderId).run();
     return json({ok:true,url:session.url,orderId});
