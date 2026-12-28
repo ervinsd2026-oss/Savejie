@@ -2676,24 +2676,41 @@
 .sj-discover-group-copy>button:disabled{border-color:#5a514c;background:#343033;color:#c0b5ac;cursor:default}
 @media(max-width:760px){.sj-discover-groups-section{margin-top:14px;padding-top:12px}.sj-discover-groups-section>.sj-discover-group-card{display:flex;width:min(86vw,340px);margin-right:8px;flex:0 0 auto}.sj-discover-group-card{padding:11px}.sj-discover-group-copy>button{min-height:36px}}
 
-/* Desktop scrolling: center feed is independent; side rails follow page scroll together. */
+/* Desktop: the whole three-column layout scrolls as one page. */
 @media (min-width:1101px){
   .sj-sidebar{
     position:relative;
     top:auto;
     align-self:start;
+    max-height:none;
+    overflow:visible;
   }
   .sj-main{
-    position:sticky;
-    top:90px;
+    position:relative;
+    top:auto;
     align-self:start;
-    max-height:calc(100vh - 108px);
-    overflow-y:auto;
-    overscroll-behavior:contain;
-    scrollbar-width:thin;
-    scrollbar-color:#8b6038 #242326;
+    max-height:none;
+    overflow:visible;
+    overscroll-behavior:auto;
   }
 }
+
+/* The install action is reserved for phones and touch devices. */
+@media (hover:hover) and (pointer:fine){
+  .sj-side-bottom .sj-install-app-button,
+  .sj-side-bottom .sj-install-app-ready{display:none!important}
+}
+
+/* Small home shortcut immediately after the Savējie wordmark. */
+.sj-brand-home{
+  flex:none;
+  margin-left:1px;
+  color:#e7bd78;
+  filter:drop-shadow(0 1px 5px #d49a4b55);
+  transition:color .18s,transform .18s;
+}
+.sj-brand:hover .sj-brand-home{color:#ffe0a2;transform:translateY(-1px)}
+@media(max-width:700px){.sj-brand-home{width:15px;height:15px;margin-left:0}}
 
 .sj-birthday-push-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 20px;padding:15px 18px;border:1px solid rgba(226,177,93,.25);border-radius:16px;background:linear-gradient(120deg,rgba(226,177,93,.09),rgba(83,68,105,.12))}.sj-birthday-push-row>div{display:grid;gap:4px}.sj-birthday-push-row b{color:#f3d49a;font-size:14px}.sj-birthday-push-row small{color:#aaa2a0;font-size:12px}.sj-birthday-push-toggle{border:1px solid rgba(232,185,104,.55);border-radius:10px;padding:10px 15px;background:linear-gradient(135deg,#d9a64e,#a96d2b);color:#17120c;font-weight:700;cursor:pointer;white-space:nowrap}.sj-birthday-push-toggle:disabled{opacity:.55;cursor:wait}@media(max-width:600px){.sj-birthday-push-row{align-items:stretch;flex-direction:column}.sj-birthday-push-toggle{width:100%}}
 
