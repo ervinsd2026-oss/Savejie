@@ -41,7 +41,11 @@ export async function onRequest({ request, env }) {
     if (avatarUrl && (!(/^(https:\/\/|\/api\/avatar\/)/i.test(avatarUrl)) || avatarUrl.length > 1000)) return json({ error: "Profila attēla adrese nav derīga." }, 400);
     const plusThemes = ["aurora","sapphire","rose","obsidian"];
     const requestedTheme = ["default","gold","midnight",...plusThemes].includes(body.profileTheme) ? body.profileTheme : "default";
-    const activePlan = sessionUser.subscription_status === "active" && ["premium","premium_plus"].includes(sessionUser.subscription_plan) && (!sessionUser.subscription_ends_at || sessionUser.subscription_ends_at > new Date().toISOString());
+    // Abonements ir neatkarīgs no profila datiem: vārda, uzvārda, bio,
+    // attēla vai interešu maiņa nekad nedrīkst mainīt subscription_* laukus.
+    // Tiesības pārbaudām pēc aktuālā DB ieraksta, nevis vecas sesijas kopijas.
+    const subscription = await env.DB.prepare("SELECT subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(sessionUser.id).first();
+    const activePlan = subscription?.subscription_status === "active" && ["premium","premium_plus"].includes(subscription.subscription_plan) && (!subscription.subscription_ends_at || subscription.subscription_ends_at > new Date().toISOString());
     if (!activePlan && requestedTheme !== "default") return json({ error: "Profila noformējuma tēmas pieejamas Premium abonentiem." }, 403);
     if (plusThemes.includes(requestedTheme) && sessionUser.subscription_plan !== "premium_plus") return json({ error: "Šī profila tēma pieejama tikai Premium Plus." }, 403);
     await env.DB.prepare("UPDATE users SET display_name=?, bio=?, avatar_url=?, interests=?, profile_theme=? WHERE id=?").bind(displayName, bio, avatarUrl || null, JSON.stringify(interests), requestedTheme, sessionUser.id).run();
