@@ -1,5 +1,6 @@
 const FEEDS = {
-  latvija: [{ name: 'LSM · Latvijā', url: 'https://www.lsm.lv/rss/?lang=lv&catid=20' }, { name: 'LSM · Rīga', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22695' }, { name: 'LSM · Reģioni', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22679' }],
+  latvija: [{ name: 'LSM · Latvijā', url: 'https://www.lsm.lv/rss/?lang=lv&catid=20' }, { name: 'LSM · Reģioni', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22679' }],
+  riga: [{ name: 'LSM · Rīga', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22695' }],
   pasaule: [{ name: 'LSM · Pasaulē', url: 'https://www.lsm.lv/rss/?lang=lv&catid=21' }],
   sports: [
     { name: 'LSM · Sports', url: 'https://www.lsm.lv/rss/?lang=lv&catid=15' },
@@ -49,38 +50,61 @@ function tag(item, name) {
 function safeMediaUrl(value) {
   if (!value) return '';
   try {
-    const parsed = new URL(value);
+    const parsed = new URL(value.trim(), 'https://www.lsm.lv');
     return parsed.protocol === 'https:' && (parsed.hostname === 'lsm.lv' || parsed.hostname.endsWith('.lsm.lv')) ? parsed.href : '';
   } catch { return ''; }
 }
 
 function rawTag(item, name) {
-  const match = item.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + name + '>', 'i'));
+  const match = item.match(new RegExp('<' + name.replace(':', '\\\\:') + '(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/' + name.replace(':', '\\\\:') + '>', 'i'));
   return match ? decodeXml(match[1]) : '';
+}
+
+function attributeFromTag(tagText, attributeName) {
+  const match = tagText.match(new RegExp('(?:^|\\\\s)' + attributeName + '\\\\s*=\\\\s*(?:"([^"]*)"|\\\\'([^\\\\']*)\\\\')', 'i'));
+  return match ? decodeXml(match[1] ?? match[2] ?? '') : '';
 }
 
 function attribute(item, tagName, attributeName) {
-  const match = item.match(new RegExp('<' + tagName + '\\b[^>]*\\b' + attributeName + '="([^"]+)"', 'i'));
-  return match ? decodeXml(match[1]) : '';
+  const match = item.match(new RegExp('<' + tagName.replace(':', '\\\\:') + '\\\\b[^>]*>', 'i'));
+  return match ? attributeFromTag(match[0], attributeName) : '';
+}
+
+function imageFromHtml(html) {
+  if (!html) return '';
+  const tags = html.match(/<img\\b[^>]*>/gi) || [];
+  for (const img of tags) {
+    for (const attr of ['data-src', 'data-original', 'data-lazy-src', 'src']) {
+      const value = attributeFromTag(img, attr);
+      const safe = safeMediaUrl(value);
+      if (safe) return safe;
+    }
+    const srcset = attributeFromTag(img, 'srcset') || attributeFromTag(img, 'data-srcset');
+    if (srcset) {
+      const candidate = srcset.split(',')[0].trim().split(/\\s+/)[0];
+      const safe = safeMediaUrl(candidate);
+      if (safe) return safe;
+    }
+  }
+  return '';
 }
 
 function parseFeed(xml, source) {
-  const items = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
+  const items = xml.match(/<item\\b[\\s\\S]*?<\\/item>/gi) || [];
   return items.map(item => {
     const title = tag(item, 'title');
     const link = tag(item, 'link');
     const published = tag(item, 'pubDate') || tag(item, 'dc:date');
     const rawDescription = rawTag(item, 'description');
-    const description = rawDescription.replace(/<[^>]+>/g, '').trim();
     const encoded = rawTag(item, 'content:encoded');
+    const description = rawDescription.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
     const enclosureUrl = attribute(item, 'enclosure', 'url');
-    const enclosureType = attribute(item, 'enclosure', 'type');
+    const enclosureType = attribute(item, 'enclosure', 'type').toLowerCase();
     const mediaContentUrl = attribute(item, 'media:content', 'url');
     const mediaThumbnailUrl = attribute(item, 'media:thumbnail', 'url');
-    const htmlImage = (encoded || rawDescription).match(/<img[^>]+src=["']([^"']+)["']/i);
     const imageUrl = safeMediaUrl(mediaContentUrl) || safeMediaUrl(mediaThumbnailUrl) ||
       safeMediaUrl(enclosureType.startsWith('image/') ? enclosureUrl : '') ||
-      safeMediaUrl(htmlImage?.[1] || '');
+      imageFromHtml(encoded) || imageFromHtml(rawDescription);
     const videoUrl = enclosureType.startsWith('video/') ? safeMediaUrl(enclosureUrl) : '';
     const date = published && !Number.isNaN(Date.parse(published)) ? new Date(published).toISOString() : null;
     let safeUrl = '';
@@ -88,8 +112,28 @@ function parseFeed(xml, source) {
       const parsed = new URL(link);
       if (parsed.protocol === 'https:' && (parsed.hostname === 'www.lsm.lv' || parsed.hostname === 'lsm.lv')) safeUrl = parsed.href;
     } catch {}
-    return title && safeUrl ? { title, url: safeUrl, publishedAt: date, source, imageUrl: imageUrl || null, videoUrl: videoUrl || null, description: description.replace(/<[^>]+>/g, '').slice(0, 280) || null } : null;
+    return title && safeUrl ? { title, url: safeUrl, publishedAt: date, source, imageUrl: imageUrl || null, videoUrl: videoUrl || null, description: description.slice(0, 280) || null } : null;
   }).filter(Boolean);
+}
+
+async function fetchArticleImage(articleUrl) {
+  try {
+    const response = await fetch(articleUrl, {
+      headers: { accept: 'text/html,application/xhtml+xml', 'user-agent': 'Mozilla/5.0 (compatible; SavejieNewsReader/1.1; +https://www.savējie.id.lv)' },
+      cf: { cacheTtl: 3600, cacheEverything: true }
+    });
+    if (!response.ok) return '';
+    const html = await response.text();
+    const metaTags = html.match(/<meta\\b[^>]*>/gi) || [];
+    for (const meta of metaTags) {
+      const property = (attributeFromTag(meta, 'property') || attributeFromTag(meta, 'name')).toLowerCase();
+      if (property === 'og:image' || property === 'twitter:image') {
+        const image = safeMediaUrl(attributeFromTag(meta, 'content'));
+        if (image) return image;
+      }
+    }
+    return '';
+  } catch { return ''; }
 }
 
 export async function onRequestGet({ request }) {
@@ -122,7 +166,15 @@ export async function onRequestGet({ request }) {
     if (!unique.has(article.url)) unique.set(article.url, article);
   }
   const articles = [...unique.values()].sort((a, b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0)).slice(0, 80);
-  const response = Response.json({ category, articles, updatedAt: new Date().toISOString(), sources: feeds.length }, {
+  // LSM RSS descriptions sometimes omit the image field; recover the article's own og:image.
+  await Promise.all(articles.slice(0, 24).map(async article => {
+    if (!article.imageUrl) article.imageUrl = await fetchArticleImage(article.url) || null;
+  }));
+  const withImageProxy = articles.map(article => ({
+    ...article,
+    imageUrl: article.imageUrl ? '/api/reading-room-image?src=' + encodeURIComponent(article.imageUrl) + '&page=' + encodeURIComponent(article.url) : null
+  }));
+  const response = Response.json({ category, articles: withImageProxy, updatedAt: new Date().toISOString(), sources: feeds.length }, {
     headers: { 'cache-control': 'public, max-age=120, s-maxage=600', 'x-content-type-options': 'nosniff' }
   });
   try { await cache.put(cacheKey, response.clone()); } catch {}
