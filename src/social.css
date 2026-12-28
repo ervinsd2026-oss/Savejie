@@ -3026,6 +3026,6 @@ body{background-color:#101012;}
 
 /* Slightly increase text readability on desktop and mobile without changing component spacing. */
 html,body,.sj-app{
-  -webkit-text-size-adjust:105%;
-  text-size-adjust:105%;
+  -webkit-text-size-adjust:107%;
+  text-size-adjust:107%;
 }
