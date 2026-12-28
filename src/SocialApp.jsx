@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Home, UserRound, Users, UsersRound, MessageCircle, Bell, Search, Plus, Heart, Compass, MessageSquare, Send, Image, Music, Mic, Square, Settings, LogOut, X, Camera, Pencil, Menu, Video, Phone, ChevronLeft, ChevronRight, Share2, Clock, Smile, MoreHorizontal, Download, Eye, EyeOff, Maximize2, Trash2, Sparkles, Check, ShoppingBag, Gift, Gamepad2, Crown, Megaphone, ShieldCheck, RefreshCw, Clock3, AlertTriangle, Paperclip } from 'lucide-react'
+import { Home, UserRound, Users, UsersRound, MessageCircle, Newspaper, Bell, Search, Plus, Heart, Compass, MessageSquare, Send, Image, Music, Mic, Square, Settings, LogOut, X, Camera, Pencil, Menu, Video, Phone, ChevronLeft, ChevronRight, Share2, Clock, Smile, MoreHorizontal, Download, Eye, EyeOff, Maximize2, Trash2, Sparkles, Check, ShoppingBag, Gift, Gamepad2, Crown, Megaphone, ShieldCheck, RefreshCw, Clock3, AlertTriangle, Paperclip } from 'lucide-react'
 import CallSystem from './CallSystem.jsx'
 import Marketplace from './Marketplace.jsx'
 import Ads from './Ads.jsx'
 import Games from './Games.jsx'
+import ReadingRoom from './ReadingRoom.jsx'
 import './social.css'
 import { getCountryTimeZone } from './countryTimeZones.js'
 
@@ -683,7 +684,7 @@ export default function SocialApp({ user: initialUser }) {
  useEffect(()=>{if(previousActive.current!==active){activeHistory.current.push(previousActive.current);previousActive.current=active}},[active])
  const goBackSection=()=>setActive(activeHistory.current.pop()||'home')
  const goHome=()=>{setMobileMenu(false);setActive('home');setSearch('');setViewedProfile(null);requestAnimationFrame(()=>{mainScrollRef.current?.scrollTo({top:0,behavior:'smooth'});document.querySelector('.sj-sidebar')?.scrollTo({top:0,behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'})})}
- const nav=[['home','Sākums',Home],['messages','Ziņas',MessageCircle],['marketplace','Tirgus',ShoppingBag],['ads','Reklāmas',Megaphone],['groups','Grupas',UsersRound],['profile','Mans profils',UserRound],['friends','Draugi',Users],['birthdays','Dzimšanas dienas',Clock3],['gifts','Dāvanas',Gift],['discover','Atklāt',Compass],['premium','Premium',Sparkles],['games','Spēles',Gamepad2],...(isAdmin(user)?[['admin','Administrēšana',ShieldCheck]]:[]),['logout','Iziet no konta',LogOut]]
+ const nav=[['home','Sākums',Home],['messages','Ziņojumi',MessageCircle],['reading-room','Lasītava',Newspaper],['marketplace','Tirgus',ShoppingBag],['ads','Reklāmas',Megaphone],['groups','Grupas',UsersRound],['profile','Mans profils',UserRound],['friends','Draugi',Users],['birthdays','Dzimšanas dienas',Clock3],['gifts','Dāvanas',Gift],['discover','Atklāt',Compass],['premium','Premium',Sparkles],['games','Spēles',Gamepad2],...(isAdmin(user)?[['admin','Administrēšana',ShieldCheck]]:[]),['logout','Iziet no konta',LogOut]]
  const filtered=posts.filter(p=>(p.body+' '+p.display_name+' '+p.username).toLowerCase().includes(search.toLowerCase()))
  useEffect(()=>{if(new URLSearchParams(location.search).get('birthday')==='1'){setActive('birthdays');window.history.replaceState({},'',location.pathname)}},[user?.id])
  useEffect(()=>{if(active==='discover'){setDiscoverLoading(true);api('/api/discover').then(d=>setDiscoverPeople(d.people||[])).catch(e=>setError(e.message)).finally(()=>setDiscoverLoading(false))}},[active])
@@ -714,6 +715,7 @@ export default function SocialApp({ user: initialUser }) {
     {active==='marketplace'&&<Marketplace user={user} focusListingId={marketplaceFocusId} onListingPublished={async()=>{try{const d=await api('/api/posts');setPosts(d.posts||[]);setStats(d.stats||{posts:0,friends:0,groups:0})}catch(e){setError(e.message)}}} onMessage={openDirectMessage} onPremium={()=>setActive('premium')} onNotice={setNotice} onError={setError}/>}
     {active==='ads'&&<Ads user={user}/>}
     {active==='games'&&<Games/>}
+    {active==='reading-room'&&<ReadingRoom/>}
     {active==='discover'&&<section className="sj-discover"><div className="sj-feed-title"><div><span>ATRODI SAVĒJOS</span><h2>Cilvēki ar līdzīgām interesēm</h2></div></div><p className="sj-discover-intro">Atklāt automātiski izmanto tavas profilā saglabātās intereses un parāda cilvēkus, ar kuriem tev ir kopīgas tēmas.</p>{discoverLoading?<div className="sj-empty">Meklējam cilvēkus ar līdzīgām interesēm…</div>:discoverPeople.length===0?<div className="sj-empty"><div>✦</div><h3>Vēl nav atrasti līdzīgi cilvēki.</h3><p>Pašlaik nav atrasts neviens cilvēks ar tavām profilā saglabātajām interesēm. Kad citi lietotāji būs norādījuši tādas pašas intereses, viņi parādīsies šeit.</p></div>:<div className="sj-people-grid">{discoverPeople.map(person=><article className="sj-person-card" key={person.id}><Avatar user={person} size={62}/><b>{person.display_name}</b><small>@{person.username}</small><span className="sj-match-count">{person.matchCount} kopīgas intereses</span><div>{person.sharedInterests.map(x=><i key={x}>{x}</i>)}</div><button type="button" className="sj-person-message" onClick={()=>openDirectMessage(person)}><MessageCircle size={15}/> Nosūtīt ziņu</button></article>)}</div>}</section>}
     {active==='groups'&&<section className="sj-groups-page">
      <div className="sj-feed-title"><div><span>TAVA KOPIENA</span><h2>Grupas</h2></div><button type="button" className="sj-group-create-trigger" onClick={()=>setGroupCreateOpen(v=>!v)}><Plus size={16}/> Izveidot grupu</button></div>
