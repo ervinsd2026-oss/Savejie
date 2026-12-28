@@ -76,9 +76,6 @@ export async function onRequest({request,env,params}){
    try{await env.DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body,media_key,expires_at) VALUES(?,?,?,?,?,?)").bind(messageId,id,me.id,text,key,expiresAt).run()}
    catch(e){if(key)await env.MEDIA.delete(key);throw e}
    await env.DB.prepare("DELETE FROM message_typing WHERE conversation_id=? AND user_id=?").bind(id,me.id).run();
-   const recipients=await env.DB.prepare("SELECT user_id FROM conversation_members WHERE conversation_id=? AND user_id<>?").bind(id,me.id).all();
-   if(recipients.results?.length){await env.DB.batch(recipients.results.map(row=>env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,conversation_id) VALUES(?,?,?,'message_received',?)").bind(crypto.randomUUID(),row.user_id,me.id,id)));}
-
    const message=await env.DB.prepare("SELECT m.id,m.body,m.media_key,m.created_at,m.expires_at,m.sender_id,u.display_name,u.username,u.avatar_url,0 AS is_read FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?").bind(messageId).first();
    return json({message:{...message,media_url:key?"/api/messages/media/"+messageId:null,media_type:mediaType(key)}},201);
   }
