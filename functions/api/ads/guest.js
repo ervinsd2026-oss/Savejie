@@ -1,4 +1,5 @@
 import { AD_PLANS, ensureGuestAds } from "../_ads.js";
+import { validateVideoDuration } from "../_media.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 const images={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"},videos={"video/mp4":"mp4","video/webm":"webm"};
 function validUrl(v){if(!v)return true;try{const u=new URL(v);return u.protocol==="https:"||u.protocol==="http"}catch{return false}}
@@ -19,7 +20,7 @@ export async function onRequest({request,env}){
   const ext=images[file.type]||videos[file.type],video=!!videos[file.type];
   if(!ext)return json({error:"Atļauti JPG, PNG, WEBP, GIF, MP4 un WEBM faili."},400);
   if(file.size>(video?50:12)*1024*1024)return json({error:video?"Video nedrīkst pārsniegt 50 MB.":"Attēls nedrīkst pārsniegt 12 MB."},400);
-  if(video){const d=Number(f.get("durationSeconds"));if(!Number.isFinite(d)||d<=0||d>60)return json({error:"Reklāmas video nedrīkst būt garāks par 60 sekundēm."},400)}
+  if(video){const durationCheck=await validateVideoDuration(file,60);if(!durationCheck.ok)return json({error:durationCheck.error},400)}
   const id=crypto.randomUUID(),key="guest-ads/"+id+"."+ext;
   await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"private, max-age=60"},customMetadata:{guestEmail:email,adId:id}});
   try{await env.DB.prepare("INSERT INTO guest_ads(id,guest_email,plan_id,plan_name,duration_days,price_cents,business,title,category,description,website,contact,cta,media_key,media_type,status,payment_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending_payment','unpaid')").bind(id,email,planId,plan.name,plan.days,plan.price_cents,business,title,category,description,website,contact,cta,key,video?"video":"image").run()}
