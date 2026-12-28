@@ -3004,3 +3004,6 @@ body{background-color:#101012;}
   .sj-top-actions>.sj-top-icon{flex-basis:31px;width:31px;}
   .sj-top-people-field{padding-left:6px;padding-right:6px;}
 }
+
+/* Highlight the exact comment or reply opened from an activity notification. */
+.sj-notification-target-highlight{outline:2px solid rgba(224,184,103,.9);outline-offset:5px;border-radius:12px;background:rgba(224,184,103,.09);transition:background .25s ease,outline-color .25s ease}
