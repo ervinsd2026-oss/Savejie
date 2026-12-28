@@ -6,7 +6,9 @@ CREATE TABLE IF NOT EXISTS users (
   display_name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
   avatar_url TEXT,
-  bio TEXT NOT NULL DEFAULT '',\n  interests TEXT NOT NULL DEFAULT '[]',\n  blocked_until TEXT,
+  bio TEXT NOT NULL DEFAULT '',
+  interests TEXT NOT NULL DEFAULT '[]',
+  blocked_until TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE TABLE IF NOT EXISTS sessions (
