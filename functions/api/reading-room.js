@@ -62,9 +62,14 @@ function rawTag(item, name) {
 }
 
 function attributeFromTag(tagText, attributeName) {
-  const pattern = new RegExp('(?:^|\\s)' + attributeName + '\\s*=\\s*(?:"([^"]*)"|\\'([^\\']*)\\')', 'i');
-  const match = tagText.match(pattern);
-  return match ? decodeXml(match[1] ?? match[2] ?? '') : '';
+  const wanted = attributeName.toLowerCase();
+  const matches = tagText.matchAll(/([:\\w-]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g);
+  for (const match of matches) {
+    if (match[1].toLowerCase() === wanted) {
+      return decodeXml(match[2] ?? match[3] ?? '');
+    }
+  }
+  return '';
 }
 
 function attribute(item, tagName, attributeName) {
