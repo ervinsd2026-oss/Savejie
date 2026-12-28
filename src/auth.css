@@ -127,5 +127,60 @@
 .auth-verification-resend button:hover:not(:disabled){background:rgba(246,185,79,.2)}
 
 
-/* Friendly, clear 24-hour content reminder beneath the sign-in tagline. */
-.auth-expiry-note{max-width:390px;margin:10px auto 0;padding:10px 12px;border:1px solid rgba(232,190,130,.22);border-radius:11px;background:linear-gradient(110deg,rgba(195,143,72,.10),rgba(53,47,58,.38));color:#d7c7b2;font-size:10px;line-height:1.6;text-align:center}
+
+
+/* 24-hour secret tagline integrated into the welcome hero. */
+.auth-secret-intro{
+  position:relative;
+  isolation:isolate;
+  max-width:590px;
+  margin:2px 0 0;
+  padding:15px 19px 13px;
+  overflow:hidden;
+  border:1px solid rgba(232,190,130,.42);
+  border-radius:17px;
+  background:linear-gradient(112deg,rgba(66,45,25,.82),rgba(30,27,27,.82) 62%,rgba(24,23,27,.88));
+  box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,230,190,.09);
+}
+.auth-secret-intro:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:190px;
+  height:130px;
+  right:-42px;
+  top:-76px;
+  border-radius:50%;
+  background:rgba(238,177,82,.18);
+  filter:blur(34px);
+}
+.auth-secret-intro h2{
+  margin:0;
+  color:#fff8ed;
+  font-size:clamp(20px,2.1vw,28px);
+  font-weight:900;
+  line-height:1.14;
+  letter-spacing:-.7px;
+  text-shadow:0 2px 16px rgba(0,0,0,.28);
+}
+.auth-secret-intro h2 em{
+  color:#f5c778;
+  font-style:normal;
+}
+.auth-secret-intro p{
+  margin:8px 0 0;
+  color:#e7cda5;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.15px;
+  line-height:1.4;
+}
+@media(max-width:900px){
+  .auth-secret-intro{padding:13px 15px 12px}
+  .auth-secret-intro h2{font-size:clamp(19px,2.8vw,25px)}
+}
+@media(max-width:700px){
+  .auth-secret-intro{margin:8px 0 1px;padding:12px 14px 11px;border-radius:14px}
+  .auth-secret-intro h2{font-size:clamp(19px,5vw,23px);letter-spacing:-.45px}
+  .auth-secret-intro p{margin-top:7px;font-size:10px;letter-spacing:.9px}
+}
