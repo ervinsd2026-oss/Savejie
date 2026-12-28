@@ -72,7 +72,7 @@ function attribute(item, tagName, attributeName) {
 
 function imageFromHtml(html) {
   if (!html) return '';
-  const tags = html.match(/<img\\b[^>]*>/gi) || [];
+  const tags = html.match(new RegExp('<img\\b[^>]*>', 'gi')) || [];
   for (const img of tags) {
     for (const attr of ['data-src', 'data-original', 'data-lazy-src', 'src']) {
       const value = attributeFromTag(img, attr);
@@ -81,7 +81,7 @@ function imageFromHtml(html) {
     }
     const srcset = attributeFromTag(img, 'srcset') || attributeFromTag(img, 'data-srcset');
     if (srcset) {
-      const candidate = srcset.split(',')[0].trim().split(/\\s+/)[0];
+      const candidate = srcset.split(',')[0].trim().split(new RegExp('\\s+'))[0];
       const safe = safeMediaUrl(candidate);
       if (safe) return safe;
     }
@@ -90,14 +90,14 @@ function imageFromHtml(html) {
 }
 
 function parseFeed(xml, source) {
-  const items = xml.match(/<item\\b[\\s\\S]*?<\\/item>/gi) || [];
+  const items = xml.match(new RegExp('<item\\b[\\s\\S]*?<\\/item>', 'gi')) || [];
   return items.map(item => {
     const title = tag(item, 'title');
     const link = tag(item, 'link');
     const published = tag(item, 'pubDate') || tag(item, 'dc:date');
     const rawDescription = rawTag(item, 'description');
     const encoded = rawTag(item, 'content:encoded');
-    const description = rawDescription.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
+    const description = rawDescription.replace(/<[^>]+>/g, ' ').replace(new RegExp('\\s+', 'g'), ' ').trim();
     const enclosureUrl = attribute(item, 'enclosure', 'url');
     const enclosureType = attribute(item, 'enclosure', 'type').toLowerCase();
     const mediaContentUrl = attribute(item, 'media:content', 'url');
@@ -124,7 +124,7 @@ async function fetchArticleImage(articleUrl) {
     });
     if (!response.ok) return '';
     const html = await response.text();
-    const metaTags = html.match(/<meta\\b[^>]*>/gi) || [];
+    const metaTags = html.match(new RegExp('<meta\\b[^>]*>', 'gi')) || [];
     for (const meta of metaTags) {
       const property = (attributeFromTag(meta, 'property') || attributeFromTag(meta, 'name')).toLowerCase();
       if (property === 'og:image' || property === 'twitter:image') {
