@@ -1,7 +1,6 @@
 import { currentUser, isAdminUser } from "./_auth.js";
 import { getPlan } from "./_premium.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
-function checkoutIntegrationId(){const alphabet="abcdefghijklmnopqrstuvwxyz";return "savejie_gift_"+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>alphabet[b%alphabet.length]).join("")}
 
 export const GIFTS=[
 {id:"rose",name:"Sarkana roze",price:250,art:"https://mint.gg/free-3d-models/png/red-rose-flower.png",category:"flowers"},
@@ -131,7 +130,7 @@ export async function onRequest({request,env}){
     await env.DB.prepare("INSERT INTO birthday_gift_orders(id,sender_id,recipient_id,gift_id,visibility,message,amount_cents) VALUES(?,?,?,?,?,?,?)").bind(orderId,me.id,recipientId,gift.id,visibility,message,amount).run();
     if(!hasLiveStripeKey(env))return json({error:"Dāvanu apmaksa pašlaik nav pieejama. Nepieciešams aktīvs Live maksājumu savienojums."},503);
     const origin=new URL(request.url).origin,form=new URLSearchParams();
-    form.set("mode","payment");form.set("integration_identifier",checkoutIntegrationId());form.set("success_url",origin+"/?gift_payment=success&session_id={CHECKOUT_SESSION_ID}");form.set("cancel_url",origin+"/?gift_payment=cancelled");
+    form.set("mode","payment");form.set("success_url",origin+"/?gift_payment=success&session_id={CHECKOUT_SESSION_ID}");form.set("cancel_url",origin+"/?gift_payment=cancelled");
     form.set("client_reference_id",orderId);form.set("line_items[0][quantity]","1");form.set("line_items[0][price_data][currency]","eur");
     form.set("line_items[0][price_data][unit_amount]",String(amount));form.set("line_items[0][price_data][product_data][name]","Savējie virtuālā dāvana — "+gift.name);
     form.set("metadata[order_id]",orderId);form.set("metadata[order_type]","birthday_gift");form.set("metadata[sender_id]",me.id);form.set("metadata[recipient_id]",recipientId);
