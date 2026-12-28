@@ -39,9 +39,10 @@ export default function Ads({ user, guest = false }) {
       const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',body:data})
       const result=await response.json()
       if(!response.ok)throw new Error(result.error||'Neizdevās saglabāt reklāmas pasūtījumu.')
-      if(!guest)await loadAds()
-      reset()
-      setShowNotice(true)
+      const checkoutResponse=await fetch('/api/ads/checkout',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({id:result.ad.id,guest,contactEmail:guest?form.contactEmail:''})})
+      const checkout=await checkoutResponse.json()
+      if(!checkoutResponse.ok||!checkout.url)throw new Error(checkout.error||'Neizdevās atvērt maksājumu.')
+      window.location.assign(checkout.url)
     }catch(error){setErrors(v=>({...v,submit:error.message}))}
     finally{setSubmitting(false)}
   }
@@ -111,7 +112,7 @@ export default function Ads({ user, guest = false }) {
     {step===3&&<div className="sj-ads-content">
       <div className="sj-ads-section-title"><div><span>03 / PĀRBAUDI PIRMS IESNIEGŠANAS</span><h2>Šādi izskatīsies tava reklāma</h2><p>Pārbaudi tekstu un attēlu. Ja nepieciešams, vari atgriezties un veikt labojumus.</p></div><span className="sj-ads-sec-icon"><Eye/></span></div>
       <div className="sj-ads-preview-layout"><article className="sj-ads-preview-card"><div className="sj-ads-preview-label"><Megaphone size={14}/> REKLĀMA <span style={{color:plan.color}}>{plan.name}</span></div>{preview&&(file?.type.startsWith('video/')?<video className="sj-ads-preview-media" src={preview} controls/>:<img className="sj-ads-preview-media" src={preview} alt="Reklāmas attēls"/>)}<div className="sj-ads-preview-copy"><small>{form.category} · {form.business||'Uzņēmuma nosaukums'}</small><h3>{form.title||'Tavas reklāmas virsraksts'}</h3><p>{form.description||'Tavs reklāmas apraksts būs redzams šeit.'}</p>{(form.website||form.contact)&&<span className="sj-ads-preview-link"><Link2 size={14}/>{form.website||form.contact}</span>}<button type="button" className="sj-ads-preview-cta">{form.cta}</button></div></article>
-        <aside className="sj-ads-order-summary"><span>REKLĀMAS PASŪTĪJUMS</span><h3>{plan.name}</h3><div><small>Redzamības ilgums</small><b>{plan.days} dienas</b></div><div><small>Plāna cena</small><b>{plan.price}</b></div><div className="sj-ads-total"><small>Kopā apmaksai</small><strong>{plan.price}</strong></div><p><ShieldCheck size={15}/> Publicēšana pēc maksājuma apstiprināšanas. Termiņš sākas aktivizēšanas brīdī.</p><button type="button" disabled={submitting} onClick={submitOrder}>{submitting?'Saglabā…':'Saglabāt pasūtījumu'}</button><small className="sj-ads-payment-hint">Pasūtījums tiks saglabāts un gaidīs maksājumu. Nekāda nauda pašlaik netiks iekasēta.</small>{errors.submit&&<small className="sj-ads-error">{errors.submit}</small>}</aside>
+        <aside className="sj-ads-order-summary"><span>REKLĀMAS PASŪTĪJUMS</span><h3>{plan.name}</h3><div><small>Redzamības ilgums</small><b>{plan.days} dienas</b></div><div><small>Plāna cena</small><b>{plan.price}</b></div><div className="sj-ads-total"><small>Kopā apmaksai</small><strong>{plan.price}</strong></div><p><ShieldCheck size={15}/> Publicēšana pēc maksājuma apstiprināšanas. Termiņš sākas aktivizēšanas brīdī.</p><button type="button" disabled={submitting} onClick={submitOrder}>{submitting?'Atver maksājumu…':'Apmaksāt ar karti'}</button><small className="sj-ads-payment-hint">Pēc apmaksas apstiprināšanas reklāma automātiski tiks aktivizēta.</small>{errors.submit&&<small className="sj-ads-error">{errors.submit}</small>}</aside>
       </div>
       <div className="sj-ads-actions"><button type="button" className="sj-ads-back" onClick={()=>setStep(2)}><ArrowLeft size={16}/> Labot informāciju</button><button type="button" className="sj-ads-reset" onClick={reset}><X size={15}/> Sākt no jauna</button></div>
     </div>}
