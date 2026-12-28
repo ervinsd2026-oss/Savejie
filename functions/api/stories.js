@@ -1,5 +1,6 @@
 import { currentUser } from "./_auth.js";
 import { storageAllowance, formatBytes } from "./_premium.js";
+import { validateVideoDuration } from "./_media.js";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -52,6 +53,7 @@ export async function onRequest({ request, env }) {
     const maxBytes = isVideo ? 50 * 1024 * 1024 : 12 * 1024 * 1024;
     if (file.size > maxBytes) return json({ error: isVideo ? "Video nedrīkst būt lielāks par 50 MB." : "Attēls nedrīkst būt lielāks par 12 MB." }, 400);
     if (file.size === 0) return json({ error: "Izvēlētais fails ir tukšs." }, 400);
+    if (isVideo) { const durationCheck = await validateVideoDuration(file, 60); if (!durationCheck.ok) return json({ error: durationCheck.error }, 400); }
 
     const allowance = await storageAllowance(user.id,env);
     if (file.size > allowance.available) return json({ error: `Krātuves limits sasniegts. Tavs ${allowance.plan} plāns ļauj izmantot vēl ${formatBytes(allowance.available)}. Apskati Premium plānus.` }, 413);
