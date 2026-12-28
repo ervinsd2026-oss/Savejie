@@ -12,7 +12,12 @@ export async function onRequest({request,env,params}){
   const story=await env.DB.prepare("SELECT id,user_id,media_key FROM stories WHERE id=?").bind(params.id).first();
   if(!story)return json({error:"Šis mirklis vairs nav pieejams."},404);
   if(story.user_id!==user.id)return json({error:"Tu vari dzēst tikai savus Mirkļus."},403);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM story_comments WHERE story_id=?").bind(params.id),
+    env.DB.prepare("DELETE FROM story_likes WHERE story_id=?").bind(params.id),
+    env.DB.prepare("DELETE FROM story_views WHERE story_id=?").bind(params.id),
+    env.DB.prepare("DELETE FROM stories WHERE id=? AND user_id=?").bind(params.id,user.id)
+  ]);
   if(env.MEDIA&&story.media_key)await env.MEDIA.delete(story.media_key);
-  await env.DB.prepare("DELETE FROM stories WHERE id=? AND user_id=?").bind(params.id,user.id).run();
   return json({success:true,id:params.id});
 }
