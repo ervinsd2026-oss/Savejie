@@ -86,7 +86,7 @@ export async function onRequest({ request, env }) {
 
       let emailSent = false;
       let emailStatus = "not_configured";
-      if (env.EMAIL && env.SAVIEJIE_FROM_EMAIL && target.email) {
+      if ((env.RESEND_API_KEY || (env.EMAIL && env.SAVIEJIE_FROM_EMAIL)) && target.email) {
         const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
         const untilLabel = new Date(until).toLocaleString("lv-LV", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Riga" });
         const durationLabel = durationDays === 1 ? "1 dienu" : durationDays === 30 ? "30 dienas" : durationDays + " dienas";
@@ -95,16 +95,30 @@ export async function onRequest({ request, env }) {
         const html = "<div style='font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#202633;line-height:1.6'><div style='background:#111c2c;padding:22px 26px;color:#f4c778;font-size:22px;font-weight:bold'>Savējie</div><div style='padding:26px'><h2 style='margin-top:0'>Paziņojums par konta bloķēšanu</h2><p>Sveiki, " + safeName + "!</p><p>Pēc Savējie platformas noteikumu pārkāpuma izvērtēšanas jūsu kontam ir piemērota bloķēšana uz <b>" + durationLabel + "</b>.</p><p><b>Bloķēšana spēkā līdz:</b> " + escapeHtml(untilLabel) + "</p><p><b>Darbības iemesls:</b></p><div style='padding:14px 16px;background:#f3f0ea;border-left:3px solid #c59a54;border-radius:6px;white-space:pre-wrap'>" + safeReason + "</div><p>Bloķēšanas laikā nevarēsiet pieslēgties savam Savējie kontam. Ja uzskatāt, ka lēmums pieņemts kļūdaini, sazinieties ar Savējie administrāciju, izmantojot lietotnes palīdzības sadaļu.</p><p>Ar cieņu,<br><b>Savējie administrācija</b></p></div></div>";
         const plain = "Sveiki, " + (target.display_name || target.username) + "!\n\nPēc Savējie platformas noteikumu pārkāpuma izvērtēšanas jūsu kontam ir piemērota bloķēšana uz " + durationLabel + ".\n\nBloķēšana spēkā līdz: " + untilLabel + "\n\nDarbības iemesls:\n" + reason + "\n\nBloķēšanas laikā nevarēsiet pieslēgties savam Savējie kontam. Ja uzskatāt, ka lēmums pieņemts kļūdaini, sazinieties ar Savējie administrāciju, izmantojot lietotnes palīdzības sadaļu.\n\nAr cieņu,\nSavējie administrācija";
         try {
-          const sent = await env.EMAIL.send({
-            from: { email: env.SAVIEJIE_FROM_EMAIL, name: "Savējie" },
-            to: { email: target.email, name: target.display_name || target.username },
-            subject: "Savējie konta bloķēšanas paziņojums",
-            text: plain,
-            html
-          });
+          let messageId = null;
+          if (env.RESEND_API_KEY) {
+            const from = env.SAVIEJIE_FROM_EMAIL || "Savējie <noreply@xn--savjie-r3a.id.lv>";
+            const response = await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+              body: JSON.stringify({ from, to: [target.email], subject: "Savējie konta bloķēšanas paziņojums", text: plain, html })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.message || "Resend e-pasta nosūtīšana neizdevās.");
+            messageId = result.id || null;
+          } else {
+            const sent = await env.EMAIL.send({
+              from: { email: env.SAVIEJIE_FROM_EMAIL, name: "Savējie" },
+              to: { email: target.email, name: target.display_name || target.username },
+              subject: "Savējie konta bloķēšanas paziņojums",
+              text: plain,
+              html
+            });
+            messageId = sent?.messageId || null;
+          }
           emailSent = true;
           emailStatus = "sent";
-          await env.DB.prepare("UPDATE user_admin_actions SET email_status=?,email_message_id=? WHERE id=?").bind(emailStatus, sent?.messageId || null, actionId).run();
+          await env.DB.prepare("UPDATE user_admin_actions SET email_status=?,email_message_id=? WHERE id=?").bind(emailStatus, messageId, actionId).run();
         } catch (mailError) {
           emailStatus = "failed";
           console.error("Savējie moderation email failed:", String(mailError));
