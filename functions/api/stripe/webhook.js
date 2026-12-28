@@ -36,8 +36,11 @@ async function updateSubscription(env,subscription,deleted=false){
  const row=await env.DB.prepare("SELECT id FROM users WHERE stripe_subscription_id=?").bind(subscription.id).first();
  if(!row)return;
  const active=!deleted&&["active","trialing"].includes(subscription.status);
- const periodEnd=subscription.current_period_end?new Date(subscription.current_period_end*1000).toISOString():null;
- await env.DB.prepare("UPDATE users SET subscription_plan=?,subscription_status=?,subscription_ends_at=? WHERE id=?").bind(active?(subscription.metadata?.plan==="premium_plus"?"premium_plus":"premium"):"free",active?"active":"inactive",active?periodEnd:null,row.id).run();
+ const item=subscription.items?.data?.[0];
+ const amount=Number(item?.price?.unit_amount);
+ const detectedPlan=amount===499?"premium_plus":amount===299?"premium":subscription.metadata?.plan==="premium_plus"?"premium_plus":"premium";
+ const periodEnd=item?.current_period_end||subscription.current_period_end||null;
+ await env.DB.prepare("UPDATE users SET subscription_plan=?,subscription_status=?,subscription_ends_at=? WHERE id=?").bind(active?detectedPlan:"free",active?"active":"inactive",active&&periodEnd?new Date(periodEnd*1000).toISOString():null,row.id).run();
 }
 async function fulfillBirthdayGift(env,session){
  if(session.payment_status!=="paid")return;
