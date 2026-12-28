@@ -14,9 +14,11 @@ function validHttpUrl(value){
 
 export async function onRequest({request,env}){
   if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
+  let stage="autorizācijas pārbaude";
   try{
     const me=await currentUser(request,env);
     if(!me)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
+    stage="reklāmas datu sagatavošana";
     await ensureAds(env.DB);
     await expireAds(env);
     if(request.method==="GET"){
@@ -32,7 +34,7 @@ export async function onRequest({request,env}){
       });
     }
     if(request.method==="POST"){
-      if(!(typeof env.STRIPE_SECRET_KEY==="string"&&/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY))||!env.STRIPE_WEBHOOK_SECRET)return json({error:"Reklāmu maksājumiem nepieciešams Stripe Live savienojums. Pasūtījums netika saglabāts."},503);
+      if(!(typeof env.STRIPE_SECRET_KEY==="string"&&/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY.trim()))||!env.STRIPE_WEBHOOK_SECRET)return json({error:"Reklāmu maksājumiem nepieciešams Stripe Live savienojums. Pasūtījums netika saglabāts."},503);
       if(!(request.headers.get("content-type")||"").includes("multipart/form-data"))return json({error:"Pievieno reklāmas informāciju un attēlu vai video."},400);
       const form=await request.formData();
       const planId=String(form.get("planId")||"");
@@ -55,11 +57,14 @@ export async function onRequest({request,env}){
       if(file.size>(isVideo?50:12)*1024*1024)return json({error:isVideo?"Video nedrīkst pārsniegt 50 MB.":"Attēls nedrīkst pārsniegt 12 MB."},400);
       if(isVideo){const durationCheck=await validateVideoDuration(file,60);if(!durationCheck.ok)return json({error:durationCheck.error},400)}
       if(!env.MEDIA)return json({error:"Failu krātuve nav pieslēgta."},503);
+      stage="lietotāja krātuves limita pārbaude";
       const allowance=await storageAllowance(me.id,env);
       if(file.size>allowance.available)return json({error:"Krātuves limits sasniegts. Tavs "+allowance.plan+" plāns ļauj izmantot vēl "+formatBytes(allowance.available)+". Apskati Premium plānus."},413);
       const id=crypto.randomUUID();
       const key="ads/"+me.id+"/"+id+"."+ext;
+      stage="reklāmas faila saglabāšana";
       await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"private, max-age=60"},customMetadata:{ownerId:me.id,adId:id}});
+      stage="reklāmas pasūtījuma saglabāšana";
       try{
         await env.DB.prepare("INSERT INTO ads(id,user_id,plan_id,plan_name,duration_days,price_cents,business,title,category,description,website,contact,cta,media_key,media_type,status,payment_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending_payment','unpaid')")
           .bind(id,me.id,planId,plan.name,plan.days,plan.price_cents,business,title,category,description,website,contact,cta,key,isVideo?"video":"image").run();
@@ -78,6 +83,6 @@ export async function onRequest({request,env}){
     return json({error:"Nepareiza pieprasījuma metode."},405);
   }catch(error){
     console.error("Savējie ads API error:",error);
-    return json({error:"Neizdevās apstrādāt reklāmas pasūtījumu."},500);
+    return json({error:"Neizdevās apstrādāt reklāmas pasūtījumu.",stage},500);
   }
 }
