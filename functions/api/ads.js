@@ -32,6 +32,7 @@ export async function onRequest({request,env}){
       });
     }
     if(request.method==="POST"){
+      if(!env.STRIPE_SECRET_KEY)return json({error:"Reklāmu maksājumi vēl nav aktivizēti. Pasūtījums netika saglabāts."},503);
       if(!(request.headers.get("content-type")||"").includes("multipart/form-data"))return json({error:"Pievieno reklāmas informāciju un attēlu vai video."},400);
       const form=await request.formData();
       const planId=String(form.get("planId")||"");
