@@ -69,7 +69,7 @@ export async function onRequest({ request, env }) {
     if (!targetId || !["block", "block_30", "unblock", "delete"].includes(action)) return json({ error: "Izvēlies lietotāju un derīgu darbību." }, 400);
     const durationDays = action === "block" ? Number(data?.durationDays) : 30;
     if ((action === "block" || action === "block_30") && (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365)) return json({ error: "Bloķēšanas ilgumam jābūt no 1 līdz 365 dienām." }, 400);
-    if (reason.length < 5) return json({ error: "Norādi darbības iemeslu (vismaz 5 rakstzīmes)." }, 400);
+    if ((action === "block" || action === "block_30") && reason.length < 5) return json({ error: "Bloķēšanai norādi darbības iemeslu (vismaz 5 rakstzīmes)." }, 400);
     if (targetId === admin.id) return json({ error: "Administratora kontu šeit mainīt vai dzēst nevar." }, 403);
     const target = await env.DB.prepare("SELECT id,email,username,display_name FROM users WHERE id=?").bind(targetId).first();
     if (!target) return json({ error: "Lietotājs vairs nav atrasts." }, 404);
