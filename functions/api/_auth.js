@@ -94,7 +94,7 @@ export async function currentUser(request, env, options = {}) {
   if (!token) return null;
   const tokenHash = await sha256(token);
   const row = await env.DB.prepare(
-    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.blocked_until,u.created_at,u.welcome_dismissed_at,u.country_code FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.stripe_subscription_id,u.blocked_until,u.created_at,u.welcome_dismissed_at,u.country_code FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(tokenHash,new Date().toISOString()).first();
   if (!options.allowBlocked && row?.blocked_until && row.blocked_until > new Date().toISOString()) return null;
   if (row) row.is_admin = await hasAdminEmail(row.email, env.DB);
