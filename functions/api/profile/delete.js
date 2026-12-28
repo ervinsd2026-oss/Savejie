@@ -110,35 +110,30 @@ async function handleAccountDeletion({ request, env }, setStage) {
       }
     }
 
-    setStage("datubāzes dzēšanas darbību sagatavošanā");
-    const tableResult = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
-    const tables = (tableResult.results || []).map(row => row.name)
-      .filter(name => /^[A-Za-z0-9_]+$/.test(name) && name !== "users");
-    const tableSet = new Set(tables);
-    const statements = [];
-
-    // Remove records without declared foreign keys and anonymize moderation audit history.
-    if (tableSet.has("post_moderation_reviews")) {
-      statements.push(env.DB.prepare("DELETE FROM post_moderation_reviews WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)").bind(sessionUser.id, sessionUser.id));
-      statements.push(env.DB.prepare("UPDATE post_moderation_reviews SET reviewed_by=NULL WHERE reviewed_by=?").bind(sessionUser.id));
-    }
-    if (tableSet.has("birthday_gift_orders")) statements.push(env.DB.prepare("DELETE FROM birthday_gift_orders WHERE sender_id=? OR recipient_id=?").bind(sessionUser.id, sessionUser.id));
-    if (tableSet.has("push_notification_log")) statements.push(env.DB.prepare("DELETE FROM push_notification_log WHERE recipient_id=? OR friend_id=?").bind(sessionUser.id, sessionUser.id));
-    if (tableSet.has("user_profile_banners")) statements.push(env.DB.prepare("DELETE FROM user_profile_banners WHERE user_id=?").bind(sessionUser.id));
-    if (tableSet.has("admin_emails")) { statements.push(env.DB.prepare("UPDATE admin_emails SET added_by='deleted-account' WHERE added_by=? COLLATE NOCASE").bind(account.email)); statements.push(env.DB.prepare("DELETE FROM admin_emails WHERE email=? COLLATE NOCASE").bind(account.email)); }
-    if (tableSet.has("user_admin_actions")) statements.push(env.DB.prepare("UPDATE user_admin_actions SET actor_id=CASE WHEN actor_id=? THEN 'deleted-account' ELSE actor_id END,target_user_id=CASE WHEN target_user_id=? THEN 'deleted-account' ELSE target_user_id END,target_email=CASE WHEN target_user_id=? THEN '' ELSE target_email END,target_username=CASE WHEN target_user_id=? THEN 'Dzēsts lietotājs' ELSE target_username END WHERE actor_id=? OR target_user_id=?").bind(sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id));
-    if (tableSet.has("push_delivery_log") && tableSet.has("notifications") && tableSet.has("push_subscriptions")) statements.push(env.DB.prepare("DELETE FROM push_delivery_log WHERE notification_id IN (SELECT id FROM notifications WHERE recipient_id=? OR actor_id=?) OR subscription_id IN (SELECT id FROM push_subscriptions WHERE user_id=?)").bind(sessionUser.id, sessionUser.id, sessionUser.id));
-
-    for (const table of tables) {
-      const foreignKeys = await env.DB.prepare('PRAGMA foreign_key_list("' + table + '")').all();
-      for (const fk of foreignKeys.results || []) {
-        if (String(fk.table).toLowerCase() !== "users" || !/^[A-Za-z0-9_]+$/.test(String(fk.from || ""))) continue;
-        statements.push(env.DB.prepare('DELETE FROM "' + table + '" WHERE "' + fk.from + '"=?').bind(sessionUser.id));
-      }
-    }
-    statements.push(env.DB.prepare("DELETE FROM users WHERE id=?").bind(sessionUser.id));
+    setStage("konta datu dzēšanas sagatavošanā");
+    // Use the known application schema explicitly. Runtime schema introspection
+    // (sqlite_master / PRAGMA) is restricted in some D1 execution contexts.
+    // Remove records without user foreign keys first; user-linked rows with
+    // ON DELETE CASCADE are removed by the final users DELETE.
+    const statements = [
+      env.DB.prepare("DELETE FROM post_moderation_reviews WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)").bind(sessionUser.id, sessionUser.id),
+      env.DB.prepare("UPDATE post_moderation_reviews SET reviewed_by=NULL WHERE reviewed_by=?").bind(sessionUser.id),
+      env.DB.prepare("DELETE FROM birthday_gift_orders WHERE sender_id=? OR recipient_id=?").bind(sessionUser.id, sessionUser.id),
+      env.DB.prepare("DELETE FROM push_notification_log WHERE recipient_id=? OR friend_id=?").bind(sessionUser.id, sessionUser.id),
+      env.DB.prepare("DELETE FROM user_profile_banners WHERE user_id=?").bind(sessionUser.id),
+      env.DB.prepare("UPDATE admin_emails SET added_by='deleted-account' WHERE added_by=? COLLATE NOCASE").bind(account.email),
+      env.DB.prepare("DELETE FROM admin_emails WHERE email=? COLLATE NOCASE").bind(account.email),
+      env.DB.prepare("UPDATE user_admin_actions SET actor_id=CASE WHEN actor_id=? THEN 'deleted-account' ELSE actor_id END,target_user_id=CASE WHEN target_user_id=? THEN 'deleted-account' ELSE target_user_id END,target_email=CASE WHEN target_user_id=? THEN '' ELSE target_email END,target_username=CASE WHEN target_user_id=? THEN 'Dzēsts lietotājs' ELSE target_username END WHERE actor_id=? OR target_user_id=?").bind(sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id),
+      env.DB.prepare("DELETE FROM push_delivery_log WHERE notification_id IN (SELECT id FROM notifications WHERE recipient_id=? OR actor_id=?) OR subscription_id IN (SELECT id FROM push_subscriptions WHERE user_id=?)").bind(sessionUser.id, sessionUser.id, sessionUser.id),
+      env.DB.prepare("DELETE FROM post_comment_replies WHERE user_id=?").bind(sessionUser.id),
+      env.DB.prepare("DELETE FROM post_comments WHERE user_id=?").bind(sessionUser.id),
+      env.DB.prepare("DELETE FROM post_likes WHERE user_id=?").bind(sessionUser.id),
+      env.DB.prepare("DELETE FROM story_likes WHERE user_id=?").bind(sessionUser.id),
+      env.DB.prepare("DELETE FROM story_views WHERE user_id=?").bind(sessionUser.id),
+      env.DB.prepare("DELETE FROM users WHERE id=?").bind(sessionUser.id)
+    ];
     setStage("konta datu dzēšanā no datubāzes");
-    await env.DB.batch(statements);
+
 
     return json({ ok: true, message: "Konts un ar to saistītie dati ir izdzēsti." }, 200, {
       "set-cookie": "savejie_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
