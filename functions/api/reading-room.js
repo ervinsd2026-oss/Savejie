@@ -54,8 +54,13 @@ function safeMediaUrl(value) {
   } catch { return ''; }
 }
 
+function rawTag(item, name) {
+  const match = item.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + name + '>', 'i'));
+  return match ? decodeXml(match[1]) : '';
+}
+
 function attribute(item, tagName, attributeName) {
-  const match = item.match(new RegExp('<' + tagName + '\\b[^>]*\\b' + attributeName + '=["\\']([^"\\']+)["\\'][^>]*>', 'i'));
+  const match = item.match(new RegExp("<" + tagName + "\\b[^>]*\\b" + attributeName + "=\\"([^\\"]+)\\"[^>]*>", "i"));
   return match ? decodeXml(match[1]) : '';
 }
 
@@ -65,13 +70,14 @@ function parseFeed(xml, source) {
     const title = tag(item, 'title');
     const link = tag(item, 'link');
     const published = tag(item, 'pubDate') || tag(item, 'dc:date');
-    const description = tag(item, 'description');
-    const encoded = tag(item, 'content:encoded');
+    const rawDescription = rawTag(item, 'description');
+    const description = rawDescription.replace(/<[^>]+>/g, '').trim();
+    const encoded = rawTag(item, 'content:encoded');
     const enclosureUrl = attribute(item, 'enclosure', 'url');
     const enclosureType = attribute(item, 'enclosure', 'type');
     const mediaContentUrl = attribute(item, 'media:content', 'url');
     const mediaThumbnailUrl = attribute(item, 'media:thumbnail', 'url');
-    const htmlImage = (encoded || description).match(/<img[^>]+src=["']([^"']+)["']/i);
+    const htmlImage = (encoded || rawDescription).match(/<img[^>]+src=["']([^"']+)["']/i);
     const imageUrl = safeMediaUrl(mediaContentUrl) || safeMediaUrl(mediaThumbnailUrl) ||
       safeMediaUrl(enclosureType.startsWith('image/') ? enclosureUrl : '') ||
       safeMediaUrl(htmlImage?.[1] || '');
