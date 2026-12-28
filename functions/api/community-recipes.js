@@ -27,24 +27,8 @@ async function ensureSchema(db){
   payment_reference TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), paid_at TEXT
  )`).run();
  await db.prepare("CREATE INDEX IF NOT EXISTS community_recipe_orders_live_user_idx ON community_recipe_orders_live(user_id,created_at DESC)").run();
- await db.prepare(`CREATE TABLE IF NOT EXISTS community_recipe_settings (
-  id INTEGER PRIMARY KEY CHECK(id=1), options_json TEXT NOT NULL,
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
- )`).run();
- await db.prepare("INSERT OR IGNORE INTO community_recipe_settings(id,options_json) VALUES(1,?)").bind(JSON.stringify(DEFAULT_OPTIONS)).run();
 }
 function expiryFor(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString()}
-function validOptions(value){
- if(!Array.isArray(value)||value.length<1||value.length>8)return null;
- const out=value.map(x=>({days:Number(x.days),price_cents:Number(x.price_cents)}));
- if(out.some(x=>!Number.isInteger(x.days)||x.days<1||x.days>3650||!Number.isInteger(x.price_cents)||x.price_cents<0||x.price_cents>1000000))return null;
- if(new Set(out.map(x=>x.days)).size!==out.length||out.filter(x=>x.price_cents===0).length!==1)return null;
- return out.sort((a,b)=>a.days-b.days);
-}
-async function getOptions(db){
- const row=await db.prepare("SELECT options_json FROM community_recipe_settings WHERE id=1").first();
- try{return validOptions(JSON.parse(row?.options_json||""))||DEFAULT_OPTIONS}catch{return DEFAULT_OPTIONS}
-}
 async function stripeRequest(path,secret,body,idempotencyKey){
  const response=await fetch("https://api.stripe.com"+path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+secret.trim(),...(body?{"content-type":"application/x-www-form-urlencoded","idempotency-key":idempotencyKey}:{})},body:body?.toString(),signal:AbortSignal.timeout(15000)});
  const data=await response.json().catch(()=>({}));
@@ -56,18 +40,10 @@ export async function onRequest({request,env}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai pievienotu vai apskatītu kopienas receptes, pieslēdzies savam kontam."},401);
  await ensureSchema(env.DB);
- const options=await getOptions(env.DB);
+ const options=DEFAULT_OPTIONS;
  if(request.method==="GET"){
   const rows=await env.DB.prepare("SELECT r.id,r.user_id,r.title,r.description,r.category,r.prep_minutes,r.servings,r.kcal,r.cost_cents,r.ingredients_json,r.steps_json,r.visibility_days,r.expires_at,r.created_at,u.display_name,u.username,u.avatar_url FROM community_recipes r JOIN users u ON u.id=r.user_id WHERE r.expires_at>? ORDER BY r.created_at DESC LIMIT 100").bind(new Date().toISOString()).all();
   return json({paymentsEnabled:/^sk_live_/.test(String(env.STRIPE_SECRET_KEY||"").trim())&&!!String(env.STRIPE_WEBHOOK_SECRET||"").trim(),isAdmin:isAdminUser(user),currentUserId:user.id,visibilityOptions:options,recipes:(rows.results||[]).map(r=>({...r,time:r.prep_minutes,ingredients:JSON.parse(r.ingredients_json||"[]").map(x=>[x.name,x.amount,""]),steps:JSON.parse(r.steps_json||"[]"),image:"/api/community-recipe-media/"+r.id,intro:r.description,protein:0,difficulty:"Kopienas recepte",tag:"Lietotāja recepte",cost:"~"+(r.cost_cents/100).toFixed(2).replace(".",",")+" €",image_url:"/api/community-recipe-media/"+r.id,community:true}))});
- }
- if(request.method==="PUT"){
-  if(!isAdminUser(user))return json({error:"Šo iestatījumu var mainīt tikai administrators."},403);
-  let body;try{body=await request.json()}catch{return json({error:"Nepareizs iestatījumu formāts."},400)}
-  const next=validOptions(body.visibilityOptions);
-  if(!next)return json({error:"Norādi 1–8 unikālus redzamības termiņus (1–3650 dienas), cenas un tieši vienu bezmaksas variantu."},400);
-  await env.DB.prepare("UPDATE community_recipe_settings SET options_json=?,updated_at=? WHERE id=1").bind(JSON.stringify(next),new Date().toISOString()).run();
-  return json({ok:true,visibilityOptions:next});
  }
  if(request.method==="DELETE"){
   const id=String(new URL(request.url).searchParams.get("id")||"").trim();
