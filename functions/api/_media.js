@@ -1,5 +1,3 @@
-const UNKNOWN_SIZE = value => value === 0n || value === (1n << BigInt(7 * 8)) - 1n;
-
 function readBox(bytes, view, offset, limit) {
   if (offset + 8 > limit) return null;
   let size = view.getUint32(offset);
