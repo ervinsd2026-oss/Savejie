@@ -142,7 +142,7 @@ export default function AuthGate({ children }) {
         }else throw new Error('Serveris neapstiprināja pieprasījumu. Mēģini vēlreiz.')
       }
     }catch(err){
-      if(err.code==='EMAIL_NOT_VERIFIED')setNeedsVerification(true)
+      if(err.code==='EMAIL_NOT_VERIFIED')setNeedsVerification(true);if(err.code==='VERIFICATION_EMAIL_FAILED'){setMode('login');setNeedsVerification(true)}
       setError(err.message||'Radās kļūda.')
     }
     finally{setBusy(false)}
