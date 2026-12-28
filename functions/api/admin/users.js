@@ -44,6 +44,10 @@ async function collectMediaKeys(db, userId) {
       for (const row of rows.results || []) for (const value of Object.values(row)) addValue(value);
     }
   }
+  const directMessages = await db.prepare("SELECT m.media_key FROM messages m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id JOIN conversations c ON c.id=m.conversation_id WHERE cm.user_id=? AND c.is_group=0").bind(userId).all();
+  for (const row of directMessages.results || []) addValue(row.media_key);
+  const groupCovers = await db.prepare("SELECT gd.cover_key FROM group_details gd JOIN conversations c ON c.id=gd.group_id WHERE c.created_by=?").bind(userId).all();
+  for (const row of groupCovers.results || []) addValue(row.cover_key);
   for (const ext of ["jpg","jpeg","png","webp","gif"]) {
     keys.add("profile-avatars/" + userId + "." + ext);
     keys.add("avatars/" + userId + "." + ext);
@@ -180,6 +184,7 @@ export async function onRequest({ request, env }) {
 
     const mediaKeys = await collectMediaKeys(env.DB, targetId);
     await deleteUserMedia(env, targetId, mediaKeys);
+    await env.DB.prepare("DELETE FROM conversations WHERE is_group=0 AND id IN (SELECT conversation_id FROM conversation_members WHERE user_id=?)").bind(targetId).run();
 
     // Remove legacy rows that were created without declared foreign keys.
     // Otherwise account deletion can leave orphaned gift orders, moderation
