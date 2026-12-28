@@ -1,4 +1,5 @@
 import { currentUser } from "../../_auth.js";
+import { sendPushToUser } from "../../_push.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 export async function onRequest({request,env,params}){
  const user=await currentUser(request,env);
@@ -24,7 +25,7 @@ export async function onRequest({request,env,params}){
    if(existing)await env.DB.prepare("DELETE FROM post_likes WHERE post_id=? AND user_id=?").bind(params.id,user.id).run();
    else await env.DB.prepare("INSERT OR IGNORE INTO post_likes (post_id,user_id) VALUES (?,?)").bind(params.id,user.id).run();
    const counts=await env.DB.prepare("SELECT COUNT(*) AS likes FROM post_likes WHERE post_id=?").bind(params.id).first();
-   if(!existing){const owner=await env.DB.prepare("SELECT user_id FROM posts WHERE id=?").bind(params.id).first();if(owner?.user_id&&owner.user_id!==user.id)await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type,post_id) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),owner.user_id,user.id,"post_like",params.id).run();}
+   if(!existing){const owner=await env.DB.prepare("SELECT user_id FROM posts WHERE id=?").bind(params.id).first();if(owner?.user_id&&owner.user_id!==user.id){await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type,post_id) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),owner.user_id,user.id,"post_like",params.id).run();await sendPushToUser(env,owner.user_id,{badgeSync:true});}}
    return json({liked:!existing,likes:counts?.likes||0});
   }
   if(data.action==="comment"){
@@ -34,7 +35,7 @@ export async function onRequest({request,env,params}){
    await env.DB.prepare("INSERT INTO post_comments (id,post_id,user_id,body) VALUES (?,?,?,?)").bind(id,params.id,user.id,body).run();
    const comment=await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.id AS user_id,u.display_name,u.username,u.avatar_url FROM post_comments c JOIN users u ON u.id=c.user_id WHERE c.id=?").bind(id).first();
    const owner=await env.DB.prepare("SELECT user_id FROM posts WHERE id=?").bind(params.id).first();
-   if(owner?.user_id&&owner.user_id!==user.id)await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type,post_id,comment_id) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(),owner.user_id,user.id,"post_comment",params.id,id).run();
+   if(owner?.user_id&&owner.user_id!==user.id){await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type,post_id,comment_id) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(),owner.user_id,user.id,"post_comment",params.id,id).run();await sendPushToUser(env,owner.user_id,{badgeSync:true});}
    return json({comment:{...comment,replies:[]}},201);
   }
   if(data.action==="reaction"){
@@ -61,7 +62,7 @@ export async function onRequest({request,env,params}){
    const id=crypto.randomUUID();
    await env.DB.prepare("INSERT INTO post_comment_replies (id,comment_id,post_id,user_id,body) VALUES (?,?,?,?,?)").bind(id,commentId,params.id,user.id,body).run();
    if(parent.user_id!==user.id){
-    await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type,post_id,comment_id,reply_id) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(),parent.user_id,user.id,"comment_reply",params.id,commentId,id).run();
+    await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type,post_id,comment_id,reply_id) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(),parent.user_id,user.id,"comment_reply",params.id,commentId,id).run();await sendPushToUser(env,parent.user_id,{badgeSync:true});
    }
    const reply=await env.DB.prepare("SELECT r.id,r.comment_id,r.body,r.created_at,u.id AS user_id,u.display_name,u.username,u.avatar_url FROM post_comment_replies r JOIN users u ON u.id=r.user_id WHERE r.id=?").bind(id).first();
    return json({reply},201);
