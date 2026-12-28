@@ -73,29 +73,12 @@ async function handleAccountDeletion({ request, env }, setStage) {
   }
 
   setStage("konta un paroles pārbaudē");
-  const account = await env.DB.prepare("SELECT id,email,password_hash,stripe_subscription_id FROM users WHERE id=?").bind(sessionUser.id).first();
+  const account = await env.DB.prepare("SELECT id,email,password_hash FROM users WHERE id=?").bind(sessionUser.id).first();
   if (!account || !(await verifyPassword(password, account.password_hash))) {
     return json({ error: "Ievadītā parole nav pareiza. Konts nav dzēsts." }, 401);
   }
 
-  // Never leave an active recurring Stripe subscription behind an erased account.
-  if (account.stripe_subscription_id) {
-    setStage("Stripe abonementa atcelšanā");
-    if (!env.STRIPE_SECRET_KEY) {
-      return json({ error: "Kontam ir piesaistīts maksājumu abonements, bet Stripe atslēga nav konfigurēta. Konts nav dzēsts, lai neatstātu aktīvu maksājumu." }, 503);
-    }
-    const cancel = await fetch("https://api.stripe.com/v1/subscriptions/" + encodeURIComponent(account.stripe_subscription_id), {
-      method: "DELETE",
-      headers: { Authorization: "Bearer " + env.STRIPE_SECRET_KEY }
-    });
-    if (!cancel.ok) {
-      const detail = await cancel.json().catch(() => ({}));
-      console.error("Savējie account deletion Stripe cancellation failed:", detail?.error?.message || cancel.status);
-      return json({ error: "Neizdevās atcelt abonementu Stripe. Konts nav dzēsts; sazinies ar atbalstu." }, 502);
-    }
-  }
-
-  try {
+  // Never leave an act  try {
     setStage("profila failu saraksta sagatavošanā");
     const mediaKeys = await collectMediaKeys(env.DB, sessionUser.id);
     if (env.MEDIA && mediaKeys.length) {
