@@ -5,7 +5,7 @@ export async function onRequest({request,env}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  // This private testing switch is restricted to the project owner's account on the server.
- if(!isAdminUser(user))return json({error:"Šī testēšanas iespēja nav pieejama šim kontam."},403);
+ if(!isAdminUser(user))return json({error:"Šī administratīvā iespēja nav pieejama šim kontam."},403);
  let data;try{data=await request.json()}catch{return json({error:"Nepareizs pieprasījums."},400)}
  const plan=String(data.plan||"");
  if(!["free","premium","premium_plus"].includes(plan))return json({error:"Nezināms abonementa līmenis."},400);
