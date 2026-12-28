@@ -3367,3 +3367,12 @@ html,body,.sj-app{
     min-height:132px!important;
   }
 }
+
+
+/* Moment owner controls */
+.sj-story-viewer-head .sj-story-menu-trigger{display:grid;place-items:center;flex:none;width:34px;height:34px;border:0;border-radius:50%;background:#0007;color:#fff;cursor:pointer}
+.sj-story-menu{position:absolute;z-index:10;top:66px;right:52px;min-width:176px;padding:6px;border:1px solid rgba(218,177,119,.4);border-radius:12px;background:linear-gradient(155deg,#29252a,#17171c);box-shadow:0 12px 32px #000b}
+.sj-story-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#ffb4a9;text-align:left;font-size:12px;cursor:pointer}
+.sj-story-menu button:hover{background:#ffffff10}
+.sj-story-controls .sj-story-views{cursor:pointer}
+.sj-story-controls .sj-story-views:disabled{opacity:.82;cursor:default}
