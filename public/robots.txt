@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.xn--savjie-r3a.id.lv/sitemap.xml
