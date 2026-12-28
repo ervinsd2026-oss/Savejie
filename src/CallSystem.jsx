@@ -111,7 +111,17 @@ export default function CallSystem({user,selectedConversation,conversationDetail
    const queued=pendingIceRef.current.splice(0);
    for(const candidate of queued){try{await pc.addIceCandidate(new RTCIceCandidate(candidate))}catch{}}
    setCurrent({...target,status:'connecting'});
-  }catch(error){setCallError(error.message||'Neizdevās pieņemt zvanu.');try{await send(target,'reject',{})}catch{}stopMedia();setCurrent(null)}
+  }catch(error){
+   const denied=error?.name==='NotAllowedError'||error?.name==='SecurityError';
+   if(denied){
+    stopMedia();setCurrent(null);setIncoming(item);
+    setCallError('Pārlūks bloķē piekļuvi mikrofonam vai kamerai. Atļauj Savējie piekļuvi vietnes iestatījumos pie adreses joslas, pēc tam nospied “Pieņemt” vēlreiz. Zvans netiks automātiski noraidīts.');
+    return;
+   }
+   setCallError(error.message||'Neizdevās pieņemt zvanu.');
+   try{await send(target,'reject',{})}catch{}
+   stopMedia();setCurrent(null);
+  }
  };
  const rejectCall=async()=>{const item=incoming;if(item){try{await send({callId:item.call_id,conversationId:item.conversation_id},'reject',{})}catch{}}setIncoming(null)};
  const toggleMute=()=>{const next=!muted;localStreamRef.current?.getAudioTracks().forEach(t=>{t.enabled=!next});setMuted(next)};
@@ -168,7 +178,7 @@ export default function CallSystem({user,selectedConversation,conversationDetail
  },[remoteStream,call?.mode]);
  const other=call?.other||{display_name:incoming?.display_name||'Savējais',avatar_url:incoming?.avatar_url};
  return <>
-  {incoming&&!call&&<div className="sj-call-incoming-shade"><section className="sj-call-incoming"><div className="sj-call-avatar">{other.avatar_url?<img src={other.avatar_url} alt=""/>:<span>{(incoming.display_name||'S').slice(0,1)}</span>}</div><span className="sj-call-eyebrow">IENĀKOŠAIS {incoming.payload?.mode==='video'?'VIDEO':'BALSS'} ZVANS</span><h2>{incoming.display_name}</h2><p>@{incoming.username}</p><div className="sj-call-actions"><button className="sj-call-accept" onClick={acceptCall}><Phone size={18}/> Pieņemt</button><button className="sj-call-decline" onClick={rejectCall}><PhoneOff size={18}/> Noraidīt</button></div></section></div>}
+  {incoming&&!call&&<div className="sj-call-incoming-shade"><section className="sj-call-incoming"><div className="sj-call-avatar">{other.avatar_url?<img src={other.avatar_url} alt=""/>:<span>{(incoming.display_name||'S').slice(0,1)}</span>}</div><span className="sj-call-eyebrow">IENĀKOŠAIS {incoming.payload?.mode==='video'?'VIDEO':'BALSS'} ZVANS</span><h2>{incoming.display_name}</h2><p>@{incoming.username}</p>{callError&&<p className="sj-call-error" role="alert">{callError}</p>}<div className="sj-call-actions"><button className="sj-call-accept" onClick={acceptCall}><Phone size={18}/> Pieņemt</button><button className="sj-call-decline" onClick={rejectCall}><PhoneOff size={18}/> Noraidīt</button></div></section></div>}
   {call&&<div className="sj-call-shade"><section className={'sj-call-window '+(call.mode==='video'?'video':'audio')}>
    <header><div><span className="sj-call-live-dot"/>{call.status==='calling'?'Zvana…':call.status==='connecting'?'Savieno…':call.status==='connected'?'Savienots':'Saruna'}</div><button onClick={()=>finish(true)} aria-label="Beigt zvanu"><X size={19}/></button></header>
    <audio ref={remoteAudioRef} autoPlay playsInline className="sj-call-audio-output"/><div className="sj-call-stage">
