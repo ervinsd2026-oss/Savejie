@@ -42,6 +42,28 @@ async function updateSubscription(env,subscription,deleted=false){
  const periodEnd=item?.current_period_end||subscription.current_period_end||null;
  await env.DB.prepare("UPDATE users SET subscription_plan=?,subscription_status=?,subscription_ends_at=? WHERE id=?").bind(active?detectedPlan:"free",active?"active":"inactive",active&&periodEnd?new Date(periodEnd*1000).toISOString():null,row.id).run();
 }
+async function deactivateSubscriptionForCharge(env,chargeOrDispute){
+ // A customer-level refund is not enough to cancel a subscription:
+ // only act when Stripe links this exact charge to a subscription invoice.
+ let charge=chargeOrDispute;
+ if(charge?.object==="dispute"||!charge?.invoice){
+  const chargeId=String(charge?.charge||charge?.id||"");
+  if(!chargeId)return;
+  const response=await fetch("https://api.stripe.com/v1/charges/"+encodeURIComponent(chargeId),{headers:{authorization:"Bearer "+String(env.STRIPE_SECRET_KEY||"").trim()},signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw new Error("STRIPE_CHARGE_LOOKUP_FAILED");
+  charge=await response.json();
+ }
+ const invoiceId=String(typeof charge?.invoice==="string"?charge.invoice:charge?.invoice?.id||"");
+ if(!invoiceId)return;
+ const response=await fetch("https://api.stripe.com/v1/invoices/"+encodeURIComponent(invoiceId),{headers:{authorization:"Bearer "+String(env.STRIPE_SECRET_KEY||"").trim()},signal:AbortSignal.timeout(12000)});
+ if(!response.ok)throw new Error("STRIPE_INVOICE_LOOKUP_FAILED");
+ const invoice=await response.json();
+ const subscriptionId=String(typeof invoice.subscription==="string"?invoice.subscription:invoice.subscription?.id||"");
+ const customerId=String(charge.customer||invoice.customer||"");
+ if(!subscriptionId||!customerId)return;
+ // Match both subscription and customer so unrelated purchases cannot downgrade the account.
+ await env.DB.prepare("UPDATE users SET subscription_plan='free',subscription_status='inactive',subscription_ends_at=NULL WHERE stripe_subscription_id=? AND stripe_customer_id=?").bind(subscriptionId,customerId).run();
+}
 async function fulfillBirthdayGift(env,session){
  if(session.payment_status!=="paid")return;
  const id=String(session.metadata?.order_id||session.client_reference_id||"");
@@ -163,9 +185,9 @@ async function handleEvent(env,event){
    await env.DB.prepare("UPDATE ads SET status='expired',payment_status='refunded',checkout_session_id=NULL,checkout_url=NULL WHERE payment_reference=?").bind(pi).run();
    await env.DB.prepare("UPDATE guest_ads SET status='expired',payment_status='refunded',checkout_session_id=NULL,checkout_url=NULL WHERE payment_reference=?").bind(pi).run();
   }
-  if(object.customer&&(event.type==="charge.dispute.created"||object.refunded===true)){
-   await env.DB.prepare("UPDATE users SET subscription_plan='free',subscription_status='inactive',subscription_ends_at=NULL WHERE stripe_customer_id=?").bind(String(object.customer)).run();
-  }
+  const isFullRefund=event.type==="charge.refunded"&&object.refunded===true;
+  const isDispute=event.type==="charge.dispute.created";
+  if(isFullRefund||isDispute)await deactivateSubscriptionForCharge(env,object);
  }
  if(event.type==="radar.early_fraud_warning.created"){
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS stripe_risk_events (event_id TEXT PRIMARY KEY,event_type TEXT NOT NULL,object_id TEXT,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
