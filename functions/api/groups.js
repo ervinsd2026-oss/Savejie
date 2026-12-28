@@ -1,4 +1,5 @@
 import { currentUser } from "./_auth.js";
+import { sendPushToUser } from "./_push.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 async function ensureGroupTables(db){
  await db.batch([
@@ -70,6 +71,7 @@ export async function onRequest({request,env}){
    try{
     if(coverKey)await env.MEDIA.put(coverKey,await cover.arrayBuffer(),{httpMetadata:{contentType:cover.type,cacheControl:"private, max-age=3600"}});
     await env.DB.batch(stmts);
+    await Promise.all(ids.map(uid=>sendPushToUser(env,uid,{badgeSync:true})));
    }catch(e){if(coverKey)await env.MEDIA.delete(coverKey).catch(()=>{});throw e}
    return json({ok:true,groupId:id,invitedCount:inviteCount},201);
   }
@@ -85,6 +87,7 @@ export async function onRequest({request,env}){
     env.DB.prepare(`INSERT INTO group_join_requests(id,group_id,user_id,status,created_at,responded_at) VALUES(?,?,?,'pending',strftime('%Y-%m-%dT%H:%M:%fZ','now'),NULL) ON CONFLICT(group_id,user_id) DO UPDATE SET id=excluded.id,status='pending',created_at=excluded.created_at,responded_at=NULL`).bind(requestId,groupId,me.id),
     env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,group_join_request_id) VALUES(?,?,?,'group_join_request',?)").bind(crypto.randomUUID(),target.created_by,me.id,requestId)
    ]);
+   await sendPushToUser(env,target.created_by,{badgeSync:true});
    return json({ok:true,pending:true},201);
   }
   if(action==="respond_join_request"){
@@ -132,6 +135,7 @@ export async function onRequest({request,env}){
     env.DB.prepare(`INSERT INTO group_invites(id,group_id,inviter_id,invitee_id,status) VALUES(?,?,?,?,'pending') ON CONFLICT(group_id,invitee_id) DO UPDATE SET inviter_id=excluded.inviter_id,status='pending',created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),responded_at=NULL`).bind(inviteId,groupId,me.id,uid),
     env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,group_invite_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),uid,me.id,"group_invite",inviteId)
    ]);
+   await sendPushToUser(env,uid,{badgeSync:true});
    return json({ok:true,invited:true});
   }
   if(action==="delete"){
