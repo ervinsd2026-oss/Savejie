@@ -44,6 +44,26 @@ async function ensureAds(db) {
   await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS guest_ads_payment_reference_unique ON guest_ads(payment_reference) WHERE payment_reference IS NOT NULL AND payment_reference<>''").run();
 }
 
+async function expireCommunityRecipes(env){
+ const table=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='community_recipes'").first();
+ if(!table)return 0;
+ const columns=await env.DB.prepare("PRAGMA table_info(notifications)").all();
+ const names=new Set((columns.results||[]).map(c=>c.name));
+ if(!names.has("community_recipe_id"))await env.DB.prepare("ALTER TABLE notifications ADD COLUMN community_recipe_id TEXT").run();
+ if(!names.has("context_text"))await env.DB.prepare("ALTER TABLE notifications ADD COLUMN context_text TEXT").run();
+ const now=new Date().toISOString();
+ const expired=await env.DB.prepare("SELECT id,user_id,title,image_key FROM community_recipes WHERE expires_at<=? ORDER BY expires_at LIMIT 1000").bind(now).all();
+ for(const recipe of expired.results||[]){
+  await env.DB.batch([
+   env.DB.prepare("INSERT OR IGNORE INTO notifications(id,recipient_id,actor_id,type,community_recipe_id,context_text) VALUES(?,?,?,'community_recipe_expired',?,?)").bind("community-recipe-expired-"+recipe.id,recipe.user_id,recipe.user_id,recipe.id,recipe.title),
+   env.DB.prepare("DELETE FROM community_recipes WHERE id=? AND expires_at<=?").bind(recipe.id,now)
+  ]);
+  if(recipe.image_key)await env.MEDIA.delete(recipe.image_key).catch(error=>console.error("expired community recipe image cleanup",recipe.id,error));
+ }
+ if(expired.results?.length)console.log("Savējie expired community recipes",expired.results.length);
+ return expired.results?.length||0;
+}
+
 async function cleanup(env) {
   const now = new Date().toISOString();
   await ensureMessageExpiry(env.DB);
@@ -110,10 +130,10 @@ async function sendQueuedNotificationPush(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS push_delivery_log(notification_id TEXT NOT NULL,subscription_id TEXT NOT NULL,PRIMARY KEY(notification_id,subscription_id))").run();
  const devices=await env.DB.prepare("SELECT id,user_id,endpoint,p256dh,auth,created_at FROM push_subscriptions").all();
  for(const device of devices.results||[]){
-  const rows=await env.DB.prepare("SELECT n.id,n.type,n.post_id,u.display_name AS actor_name FROM notifications n JOIN users u ON u.id=n.actor_id WHERE n.recipient_id=? AND n.created_at>=? AND n.type<>'birthday_reminder' AND NOT EXISTS(SELECT 1 FROM push_delivery_log l WHERE l.notification_id=n.id AND l.subscription_id=?) ORDER BY n.created_at LIMIT 100").bind(device.user_id,device.created_at,device.id).all();
+  const rows=await env.DB.prepare("SELECT n.id,n.type,n.post_id,n.context_text,u.display_name AS actor_name FROM notifications n JOIN users u ON u.id=n.actor_id WHERE n.recipient_id=? AND n.created_at>=? AND n.type<>'birthday_reminder' AND NOT EXISTS(SELECT 1 FROM push_delivery_log l WHERE l.notification_id=n.id AND l.subscription_id=?) ORDER BY n.created_at LIMIT 100").bind(device.user_id,device.created_at,device.id).all();
   for(const n of rows.results||[]){
-   const labels={message_received:"💬 Jauna ziņa",friend_request:"👥 Drauga uzaicinājums",friend_accepted:"💜 Uzaicinājums pieņemts",post_comment:"💬 Jauns komentārs",post_like:"❤️ Patīk tavam ierakstam",comment_reply:"↩️ Jauna atbilde",group_invite:"👥 Ielūgums grupā",group_join_request:"👥 Grupas pieprasījums",birthday_gift:"🎁 Dzimšanas dienas dāvana"};
-   const actor=n.actor_name||"Kāds no Savējiem";const descriptions={message_received:"tev nosūtīja jaunu ziņu.",friend_request:"nosūtīja tev drauga uzaicinājumu.",friend_accepted:"pieņēma tavu drauga uzaicinājumu.",post_comment:"komentēja tavu ierakstu.",post_like:"atzīmēja tavu ierakstu ar Patīk.",comment_reply:"atbildēja uz tavu komentāru.",group_invite:"uzaicina tevi grupā.",group_join_request:"vēlas pievienoties tavai grupai.",birthday_gift:"nosūtīja tev virtuālu dāvanu."};const body=actor+" "+(descriptions[n.type]||"tev ir jauns paziņojums.");
+   const labels={message_received:"💬 Jauna ziņa",friend_request:"👥 Drauga uzaicinājums",friend_accepted:"💜 Uzaicinājums pieņemts",post_comment:"💬 Jauns komentārs",post_like:"❤️ Patīk tavam ierakstam",comment_reply:"↩️ Jauna atbilde",group_invite:"👥 Ielūgums grupā",group_join_request:"👥 Grupas pieprasījums",birthday_gift:"🎁 Dzimšanas dienas dāvana",community_recipe_expired:"🍽️ Receptes termiņš beidzies"};
+   const actor=n.actor_name||"Kāds no Savējiem";const descriptions={message_received:"tev nosūtīja jaunu ziņu.",friend_request:"nosūtīja tev drauga uzaicinājumu.",friend_accepted:"pieņēma tavu drauga uzaicinājumu.",post_comment:"komentēja tavu ierakstu.",post_like:"atzīmēja tavu ierakstu ar Patīk.",comment_reply:"atbildēja uz tavu komentāru.",group_invite:"uzaicina tevi grupā.",group_join_request:"vēlas pievienoties tavai grupai.",birthday_gift:"nosūtīja tev virtuālu dāvanu.",community_recipe_expired:"receptes “"+(n.context_text||"")+"” publicēšanas termiņš ir beidzies."};const body=n.type==="community_recipe_expired"?(descriptions[n.type]||"Tavas receptes publicēšanas termiņš ir beidzies."):actor+" "+(descriptions[n.type]||"tev ir jauns paziņojums.");
    let url="/?push=notifications";
    if(n.type==="message_received")url="/?push=messages";
    else if(n.type==="friend_request"||n.type==="friend_accepted")url="/?push=friends";
@@ -131,7 +151,7 @@ async function sendBirthdayPush(env){await env.DB.prepare("CREATE TABLE IF NOT E
 
 export default {
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(Promise.allSettled([cleanup(env),sendBirthdayPush(env),sendQueuedNotificationPush(env)]));
+    ctx.waitUntil((async()=>{await expireCommunityRecipes(env);await Promise.allSettled([cleanup(env),sendBirthdayPush(env),sendQueuedNotificationPush(env)])})());
   },
   async fetch() {
     return new Response("Savējie retention worker is active.");
