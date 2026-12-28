@@ -1,6 +1,5 @@
 const FEEDS = {
   latvija: [{ name: 'LSM · Latvijā', url: 'https://www.lsm.lv/rss/?lang=lv&catid=20' }, { name: 'LSM · Reģioni', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22679' }],
-  riga: [{ name: 'LSM · Rīga', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22695' }],
   pasaule: [{ name: 'LSM · Pasaulē', url: 'https://www.lsm.lv/rss/?lang=lv&catid=21' }],
   sports: [
     { name: 'LSM · Sports', url: 'https://www.lsm.lv/rss/?lang=lv&catid=15' },
@@ -22,7 +21,6 @@ const FEEDS = {
     { name: 'LSM · Pasaulē', url: 'https://www.lsm.lv/rss/?lang=lv&catid=21' },
     { name: 'LSM · Ekonomika', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22' },
     { name: 'LSM · Reģioni', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22679' },
-    { name: 'LSM · Rīga', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22695' },
     { name: 'LSM · Sports', url: 'https://www.lsm.lv/rss/?lang=lv&catid=15' },
     { name: 'LSM · Kultūra', url: 'https://www.lsm.lv/rss/?lang=lv&catid=67' },
     { name: 'LSM · Izklaide', url: 'https://www.lsm.lv/rss/?lang=lv&catid=23' },
