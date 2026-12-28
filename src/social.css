@@ -2753,34 +2753,32 @@
 }
 
 
-/* Compact ornamental accent replaces the redundant profile shortcut in the top bar. */
-.sj-top-ornament{
-  position:relative;
-  display:flex;
-  align-items:center;
-  justify-content:space-evenly;
-  flex:0 0 94px;
-  width:94px;
-  height:42px;
-  margin-left:0;
-  overflow:hidden;
-  border:1px solid rgba(205,163,99,.38);
-  border-radius:12px;
-  color:#e7c58c;
-  background:
-    linear-gradient(90deg,rgba(13,20,34,.88),rgba(17,25,42,.58),rgba(13,20,34,.88)),
-    url("https://www.publicdomainpictures.net/pictures/570000/velka/luxurious-floral-pattern-17053992082aF.jpg") center 48%/cover,
-    linear-gradient(135deg,#18243a,#11131d);
-  box-shadow:inset 0 0 18px rgba(0,0,0,.42),0 3px 14px rgba(0,0,0,.2);
-  pointer-events:none;
+
+/* Riga live clock with a CC0 gold-and-navy ornamental emblem. */
+.sj-clock-widget{
+  display:flex;align-items:center;gap:9px;flex:0 0 auto;min-width:0;
+  padding:5px 11px 5px 6px;border:1px solid rgba(207,170,112,.38);
+  border-radius:13px;background:linear-gradient(135deg,rgba(23,31,48,.96),rgba(12,17,28,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 4px 16px rgba(0,0,0,.2);
 }
-.sj-top-ornament span{font-size:11px;color:#f2d69b;text-shadow:0 0 9px rgba(234,184,105,.65)}
-.sj-top-ornament i{font-family:Georgia,serif;font-size:25px;font-style:normal;line-height:1;color:#d9b477;text-shadow:0 0 10px rgba(90,139,185,.38);transform:rotate(-18deg)}
-.sj-top-ornament b{font-size:16px;font-weight:400;color:#8fb4d3;text-shadow:0 0 10px rgba(107,157,204,.55)}
+.sj-clock-emblem{
+  display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;
+  border-radius:50%;background-image:url("https://freesvg.org/img/1483999609.png");
+  background-position:center;background-repeat:no-repeat;background-size:contain;
+  color:#f0d18e;font-size:13px;text-shadow:0 1px 5px #111;
+}
+.sj-clock-readout{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:2px}
+.sj-clock-time{color:#f5d9a3;font-variant-numeric:tabular-nums;letter-spacing:1.2px;font-size:17px;font-weight:750;line-height:1.1;white-space:nowrap}
+.sj-clock-date{color:#c6c1bd;font-size:9px;line-height:1.25;text-transform:capitalize;white-space:nowrap}
 @media(max-width:700px){
-  .sj-top-ornament{flex-basis:48px;width:48px;height:36px;border-radius:10px}
-  .sj-top-ornament i{font-size:19px}
-  .sj-top-ornament span{font-size:9px}
-  .sj-top-ornament b{font-size:13px}
+ .sj-clock-widget{gap:6px;padding:4px 8px 4px 4px;border-radius:11px}
+ .sj-clock-emblem{flex-basis:34px;width:34px;height:34px}
+ .sj-clock-time{font-size:14px;letter-spacing:.8px}
+ .sj-clock-date{font-size:8px}
 }
-@media(max-width:420px){.sj-top-ornament{flex-basis:38px;width:38px}.sj-top-ornament i:nth-of-type(2){display:none}}
+@media(max-width:420px){
+ .sj-clock-widget{gap:4px;padding-right:6px}
+ .sj-clock-emblem{flex-basis:28px;width:28px;height:28px}
+ .sj-clock-time{font-size:12px;letter-spacing:.4px}
+ .sj-clock-date{font-size:7px}
+}
