@@ -3428,3 +3428,27 @@ html,body,.sj-app{
 .sj-admin-daily-list::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#c9853e,#ffd17c)}
 .sj-admin-daily-row{min-width:560px;grid-template-columns:100px repeat(4,minmax(100px,1fr))}
 @media(max-width:600px){.sj-admin-daily-row{min-width:560px;grid-template-columns:100px repeat(4,minmax(100px,1fr));gap:10px}.sj-admin-daily-row>div{flex-direction:row;align-items:center;justify-content:space-between}.sj-admin-daily-row>div span{font-size:10px}.sj-admin-daily-row>div b{font-size:12px}.sj-admin-daily-row time{font-size:11px}}
+
+
+/* Dedicated, always-visible draggable horizontal scrollbar for the 30-day report. */
+.sj-admin-daily-scrollbar{
+  display:block;
+  width:100%;
+  height:18px;
+  margin-top:7px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  border:1px solid rgba(212,154,77,.35);
+  border-radius:10px;
+  background:#25252b;
+  scrollbar-width:auto;
+  scrollbar-color:#f0b65f #25252b;
+  cursor:grab;
+  touch-action:pan-x;
+}
+.sj-admin-daily-scrollbar:active{cursor:grabbing}
+.sj-admin-daily-scrollbar>div{width:560px;height:1px}
+.sj-admin-daily-scrollbar::-webkit-scrollbar{height:14px}
+.sj-admin-daily-scrollbar::-webkit-scrollbar-track{background:#25252b;border-radius:10px}
+.sj-admin-daily-scrollbar::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#a96c32,#f0b65f);border:2px solid #25252b;border-radius:10px}
+.sj-admin-daily-scrollbar::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#c9853e,#ffd17c)}
