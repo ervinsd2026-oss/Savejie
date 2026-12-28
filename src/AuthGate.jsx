@@ -45,6 +45,40 @@ export default function AuthGate({ children }) {
       .finally(()=>setLoading(false))
   },[])
 
+  // Keep every open device in sync with the server-side session/account state.
+  useEffect(()=>{
+    if(!user?.id)return
+    let stopped=false
+    let checking=false
+    const validateSession=async()=>{
+      if(stopped||checking||document.visibilityState==='hidden')return
+      checking=true
+      try{
+        const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'})
+        const data=await readApiResponse(response)
+        if(stopped)return
+        if(!data.user){
+          setUser(null)
+          setMode('login')
+          setError('Šis konts vairs nav pieejams. Pieslēdzies ar citu kontu.')
+        }
+      }catch{
+        // A temporary network error must not sign a user out locally.
+      }finally{checking=false}
+    }
+    const interval=window.setInterval(validateSession,20000)
+    const onFocus=()=>validateSession()
+    const onVisibility=()=>{if(document.visibilityState==='visible')validateSession()}
+    window.addEventListener('focus',onFocus)
+    document.addEventListener('visibilitychange',onVisibility)
+    return()=>{
+      stopped=true
+      window.clearInterval(interval)
+      window.removeEventListener('focus',onFocus)
+      document.removeEventListener('visibilitychange',onVisibility)
+    }
+  },[user?.id])
+
   const change=(key,value)=>setForm(v=>({...v,[key]:value}))
   const emailComparison = form.email.trim() && form.emailConfirm.trim()
     ? (form.email.trim().toLowerCase() === form.emailConfirm.trim().toLowerCase() ? 'match' : 'mismatch')
