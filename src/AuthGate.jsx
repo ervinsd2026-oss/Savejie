@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Megaphone } from 'lucide-react'
 import './auth.css'
+import { EUROPEAN_COUNTRIES } from './countryTimeZones.js'
 
 const PHONE_COUNTRY_CODES = [
 ['LV','+371'],['AL','+355'],['AD','+376'],['AT','+43'],['BY','+375'],['BE','+32'],['BA','+387'],['BG','+359'],['CZ','+420'],['DK','+45'],['FR','+33'],['GR','+30'],['HR','+385'],['EE','+372'],['IE','+353'],['IS','+354'],['IT','+39'],['CY','+357'],['XK','+383'],['LI','+423'],['LT','+370'],['LU','+352'],['MT','+356'],['MD','+373'],['MC','+377'],['NL','+31'],['NO','+47'],['PL','+48'],['PT','+351'],['RO','+40'],['SM','+378'],['RS','+381'],['SK','+421'],['SI','+386'],['FI','+358'],['ES','+34'],['CH','+41'],['TR','+90'],['UA','+380'],['HU','+36'],['GB','+44'],['DE','+49'],['SE','+46'],['ME','+382'],['MK','+389'],['RU','+7'],['VA','+39']
@@ -34,6 +35,7 @@ export default function AuthGate({ children }) {
   const [showPassword,setShowPassword]=useState(false)
   const [showPasswordConfirm,setShowPasswordConfirm]=useState(false)
   const [phoneCountryCode,setPhoneCountryCode]=useState('+371')
+  const [countryCode,setCountryCode]=useState('LV')
   const [form,setForm]=useState({firstName:'',lastName:'',username:'',email:'',emailConfirm:'',phoneNumber:'',password:'',passwordConfirm:'',gender:'',birthDay:'',birthMonth:'',birthYear:'',termsAccepted:false,privacyAccepted:false})
 
   useEffect(()=>{
@@ -65,9 +67,10 @@ export default function AuthGate({ children }) {
           if(form.email.trim().toLowerCase()!==form.emailConfirm.trim().toLowerCase()) throw new Error('E-pasta adreses nesakrīt.')
           if(form.password!==form.passwordConfirm) throw new Error('Paroles nesakrīt.')
           if(!form.gender || !form.birthDay || !form.birthMonth || !form.birthYear) throw new Error('Aizpildi dzimumu un dzimšanas datumu.')
+          if(!countryCode) throw new Error('Izvēlies savu dzīvesvietas valsti.')
           if(!form.termsAccepted || !form.privacyAccepted) throw new Error('Lai turpinātu, jāpiekrīt Noteikumiem un Privātuma politikai.')
         }
-        const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(mode==='register'?{...form,phoneNumber:phoneCountryCode+form.phoneNumber}:form)})
+        const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(mode==='register'?{...form,countryCode,phoneNumber:phoneCountryCode+form.phoneNumber}:form)})
         const data=await readApiResponse(response)
         if(!data.user) throw new Error('Serveris neapstiprināja konta izveidi. Mēģini vēlreiz.')
         setUser(data.user)
@@ -115,6 +118,7 @@ export default function AuthGate({ children }) {
               <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required/></label>
               {mode==='register'&&<label>{t('Apstiprini e-pastu')}<input type="email" value={form.emailConfirm} onChange={e=>change('emailConfirm',e.target.value)} placeholder="Ievadi e-pastu vēlreiz" autoComplete="off" required/>{emailComparison==='mismatch'&&<span className="auth-email-match auth-email-mismatch" role="alert">E-pasti nesakrīt</span>}{emailComparison==='match'&&<span className="auth-email-match auth-email-success" role="status">E-pasti sakrīt</span>}</label>}
               {mode==='register'&&<>
+                <label>{t('Dzīvesvietas valsts')}<select className="auth-country-select" value={countryCode} onChange={e=>setCountryCode(e.target.value)} required><option value="">Izvēlies valsti…</option>{EUROPEAN_COUNTRIES.map(([code,name])=><option key={code} value={code}>{name}</option>)}</select></label>
                 <label>{t('Mobilā tālruņa numurs')}<span className="auth-phone-wrap"><select className="auth-phone-country" aria-label="Valsts tālruņa kods" value={phoneCountryCode} onChange={e=>{setPhoneCountryCode(e.target.value);change('phoneNumber','')}} required>{PHONE_COUNTRY_CODES.map(([country,code])=><option key={country+code} value={code}>{country} {code}</option>)}</select><input type="tel" value={form.phoneNumber} onChange={e=>change('phoneNumber',e.target.value.replace(/[^0-9]/g,'').slice(0,15-phoneCountryCode.replace(/\D/g,'').length))} placeholder="Tālruņa numurs" autoComplete="tel-national" inputMode="numeric" required maxLength={15-phoneCountryCode.replace(/\D/g,'').length}/></span></label>
               </>}
               {mode==='register'&&<>
