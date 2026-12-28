@@ -3032,4 +3032,4 @@ html,body,.sj-app{
 
 
 /* Hide the gold brand/home tile only in the mobile private-messages view. */
-.sj-top.sj-messages-view>.sj-brand{display:none!important}
+@media(max-width:700px){.sj-top.sj-messages-view>.sj-brand{display:none!important}}
