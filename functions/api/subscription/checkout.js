@@ -16,6 +16,7 @@ export async function onRequest({request,env}){
  form.set("success_url",origin+"/?subscription=success");
  form.set("cancel_url",origin+"/?subscription=cancelled");
  form.set("client_reference_id",user.id);
+ form.set("line_items[0][quantity]","1");
  form.set("line_items[0][price_data][currency]","eur");
  form.set("line_items[0][price_data][unit_amount]",String(price));
  form.set("line_items[0][price_data][recurring][interval]","month");
