@@ -147,6 +147,23 @@ export async function onRequest({ request, env }) {
     const mediaKeys = await collectMediaKeys(env.DB, targetId);
     if (env.MEDIA) for (const key of mediaKeys) await env.MEDIA.delete(key).catch(error => console.error("admin user media cleanup", targetId, key, error));
 
+    // Remove legacy rows that were created without declared foreign keys.
+    // Otherwise account deletion can leave orphaned gift orders, moderation
+    // records, push logs or profile-banner metadata behind.
+    const legacyCleanup = [
+      "DELETE FROM birthday_gift_orders WHERE sender_id=? OR recipient_id=?",
+      "DELETE FROM post_moderation_reviews WHERE user_id=?",
+      "DELETE FROM push_notification_log WHERE recipient_id=? OR friend_id=?",
+      "DELETE FROM user_profile_banners WHERE user_id=?"
+    ];
+    for (const sql of legacyCleanup) {
+      const params = sql.includes(" OR ") ? [targetId, targetId] : [targetId];
+      try { await env.DB.prepare(sql).bind(...params).run(); }
+      catch (error) {
+        if (!/no such table|no such column/i.test(String(error))) throw error;
+      }
+    }
+
     // Remove rows that directly reference this user before deleting the account.
     // This avoids a foreign-key failure leaving the admin action button unusable.
     const tableResult = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
@@ -161,7 +178,8 @@ export async function onRequest({ request, env }) {
       }
     }
     await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(targetId).run().catch(() => {});
-    await env.DB.prepare("DELETE FROM users WHERE id=?").bind(targetId).run();
+    const deleted = await env.DB.prepare("DELETE FROM users WHERE id=?").bind(targetId).run();
+    if (!deleted.meta?.changes) return json({ error: "Konts netika dzēsts: lietotājs datubāzē vairs nav atrasts." }, 404);
     await env.DB.prepare("INSERT INTO user_admin_actions (id,actor_id,target_user_id,target_email,target_username,action,reason) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), admin.id, target.id, target.email, target.username, action, reason).run();
     return json({ success: true, action, message: "Lietotāja konts ir neatgriezeniski izdzēsts." });
   } catch (error) {
