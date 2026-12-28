@@ -1,9 +1,10 @@
 import { currentUser } from "../_auth.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
+function hasLiveStripeKey(env){return typeof env.STRIPE_SECRET_KEY==="string"&&/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY)}
 export async function onRequest({request,env}){
  if(request.method!=="POST")return json({error:"Nepareiza pieprasījuma metode."},405);
  const user=await currentUser(request,env);if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
- if(!env.STRIPE_SECRET_KEY||!env.STRIPE_WEBHOOK_SECRET)return json({error:"Maksājumu sistēma nav pilnībā konfigurēta. Abonementu iegāde pašlaik nav pieejama."},503);
+ if(!hasLiveStripeKey(env)||!env.STRIPE_WEBHOOK_SECRET)return json({error:"Maksājumu sistēma nav pilnībā konfigurēta. Abonementu iegāde pašlaik nav pieejama."},503);
  if(user.subscription_status==="active")return json({error:"Tev jau ir aktīvs abonements. Izmanto abonementa pārvaldību, lai to mainītu."},409);
  let body;try{body=await request.json()}catch{return json({error:"Nepareizs pieprasījums."},400)}
  const plan=body.plan==="premium_plus"?"premium_plus":body.plan==="premium"?"premium":null;
