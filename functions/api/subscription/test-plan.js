@@ -14,5 +14,5 @@ export async function onRequest({request,env}){
  }else{
   await env.DB.prepare("UPDATE users SET subscription_plan=?,subscription_status='active',subscription_ends_at=NULL WHERE id=?").bind(plan,user.id).run();
  }
- return json({ok:true,testMode:true,plan,status:plan==="free"?"inactive":"active",message:"Testa plāns nomainīts. Maksājums nav veikts."});
+ return json({ok:true,testMode:true,plan,status:plan==="free"?"inactive":"active",message:"Administratīvi nomainīts konta plāns. Maksājums nav veikts."});
 }
