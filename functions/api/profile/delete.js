@@ -67,7 +67,7 @@ export async function onRequest({ request, env }) {
 
   const body = await request.json().catch(() => null);
   const password = String(body?.password || "");
-  if (String(body?.confirmation || "") !== "DZĒST" || !password || password.length > 128) {
+  if (String(body?.confirmation || "").trim().toLocaleLowerCase("lv-LV") !== "dzēst" || !password || password.length > 128) {
     return json({ error: "Lai dzēstu profilu, apstiprini darbību un ievadi pašreizējo paroli." }, 400);
   }
 
