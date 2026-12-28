@@ -35,7 +35,7 @@ export default function AuthGate({ children }) {
   const [showPassword,setShowPassword]=useState(false)
   const [showPasswordConfirm,setShowPasswordConfirm]=useState(false)
   const [phoneCountryCode,setPhoneCountryCode]=useState('+371')
-  const [countryCode,setCountryCode]=useState('LV')
+  const [countryCode,setCountryCode]=useState('')
   const [form,setForm]=useState({firstName:'',lastName:'',username:'',email:'',emailConfirm:'',phoneNumber:'',password:'',passwordConfirm:'',gender:'',birthDay:'',birthMonth:'',birthYear:'',termsAccepted:false,privacyAccepted:false})
 
   useEffect(()=>{
