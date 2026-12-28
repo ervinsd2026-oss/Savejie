@@ -3024,3 +3024,8 @@ body{background-color:#101012;}
   .sj-message-composer{flex:none}
 }
 
+/* Slightly increase text readability on desktop and mobile without changing component spacing. */
+html,body,.sj-app{
+  -webkit-text-size-adjust:105%;
+  text-size-adjust:105%;
+}
