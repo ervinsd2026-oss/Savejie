@@ -8,7 +8,7 @@ import './style.css'
 
 if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(error=>console.error('Savējie service worker:',error)))
 
-const infoRoutes={'/noteikumi':'noteikumi','/palidziba':'palidziba','/izstradatajiem':'izstradatajiem','/par-mums':'par'}
+const infoRoutes={'/noteikumi':'noteikumi','/notikumi':'notikumi','/palidziba':'palidziba','/izstradatajiem':'izstradatajiem','/par-mums':'par'}
 const infoPath=window.location.pathname.split('/').filter(Boolean).join('/')
 const infoPage=infoRoutes['/'+infoPath]
 
