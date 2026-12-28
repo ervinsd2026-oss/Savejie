@@ -76,6 +76,7 @@ export const GIFTS=[
 ,{id:"birthday_card_16",name:"Ziedu kartīte ar pasteļzilu fonu",price:250,art:"https://www.publicdomainpictures.net/pictures/770000/velka/floral-birthday-card-17739516339Tn.jpg",category:"cards"}
 ,{id:"birthday_card_17",name:"Tumši zaļš ziedu sveiciens",price:250,art:"https://www.publicdomainpictures.net/pictures/770000/velka/happy-birthday-geburtstag-grusse.jpg",category:"cards"}]; 
 for (const gift of GIFTS) gift.price = gift.category === "toys" ? 250 : gift.category === "flowers" ? 150 : gift.category === "sweets" ? 100 : 50;
+function hasLiveStripeKey(env){return typeof env.STRIPE_SECRET_KEY==="string"&&/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY)}
 async function prepare(db){
  try{await db.prepare("ALTER TABLE users ADD COLUMN birthday TEXT").run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
  // Reuse the birth date already collected during registration.
@@ -111,7 +112,7 @@ export async function onRequest({request,env}){
     return json({ok:true,birthday:value});
    }
    if(body.action==="checkout"){
-    if(!env.STRIPE_SECRET_KEY||!env.STRIPE_WEBHOOK_SECRET)return json({error:"Maksājumu sistēma nav pilnībā konfigurēta. Pasūtījums netika izveidots."},503);
+    if(!hasLiveStripeKey(env)||!env.STRIPE_WEBHOOK_SECRET)return json({error:"Maksājumu sistēma nav pilnībā konfigurēta. Pasūtījums netika izveidots."},503);
     const gift=GIFTS.find(g=>g.id===String(body.giftId||""));
     const recipientId=String(body.recipientId||"");
     const visibility=body.visibility==="private"?"private":"public";
@@ -127,7 +128,7 @@ export async function onRequest({request,env}){
     const orderId=crypto.randomUUID();
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS birthday_gift_orders(id TEXT PRIMARY KEY,sender_id TEXT NOT NULL,recipient_id TEXT NOT NULL,gift_id TEXT NOT NULL,visibility TEXT NOT NULL,message TEXT NOT NULL DEFAULT '',amount_cents INTEGER NOT NULL,currency TEXT NOT NULL DEFAULT 'eur',status TEXT NOT NULL DEFAULT 'pending_payment',payment_reference TEXT,checkout_session_id TEXT,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),paid_at TEXT)").run();
     await env.DB.prepare("INSERT INTO birthday_gift_orders(id,sender_id,recipient_id,gift_id,visibility,message,amount_cents) VALUES(?,?,?,?,?,?,?)").bind(orderId,me.id,recipientId,gift.id,visibility,message,amount).run();
-    if(!env.STRIPE_SECRET_KEY)return json({error:"Maksājumu sistēma vēl nav konfigurēta. Dāvana nav nosūtīta."},503);
+    if(!hasLiveStripeKey(env))return json({error:"Dāvanu apmaksa pašlaik nav pieejama. Nepieciešams aktīvs Live maksājumu savienojums."},503);
     const origin=new URL(request.url).origin,form=new URLSearchParams();
     form.set("mode","payment");form.set("success_url",origin+"/?gift_payment=success&session_id={CHECKOUT_SESSION_ID}");form.set("cancel_url",origin+"/?gift_payment=cancelled");
     form.set("client_reference_id",orderId);form.set("line_items[0][quantity]","1");form.set("line_items[0][price_data][currency]","eur");
