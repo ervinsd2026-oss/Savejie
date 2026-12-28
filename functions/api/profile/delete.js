@@ -116,6 +116,8 @@ async function handleAccountDeletion({ request, env }, setStage) {
     // Remove records without user foreign keys first; user-linked rows with
     // ON DELETE CASCADE are removed by the final users DELETE.
     const statements = [
+      // Revoke every device session explicitly before removing the account.
+      env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(sessionUser.id),
       // These tables and columns are defined in the application's D1 schema.
       // All user-owned records with foreign keys are removed by ON DELETE CASCADE
       // when the user row is deleted below.
