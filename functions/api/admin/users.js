@@ -78,11 +78,17 @@ export async function onRequest({ request, env }) {
     if (action === "block" || action === "block_30") {
       const until = new Date(Date.now() + durationDays * 86400000).toISOString();
       const actionId = crypto.randomUUID();
-      await env.DB.batch([
+      const reportId = String(data?.reportId || "");
+      const actionStatements = [
         env.DB.prepare("UPDATE users SET blocked_until=? WHERE id=?").bind(until, targetId),
         env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(targetId),
+        env.DB.prepare("UPDATE user_reports SET status='closed',reviewed_by=?,reviewed_at=? WHERE target_user_id=? AND status='pending'").bind(admin.id, new Date().toISOString(), targetId),
         env.DB.prepare("INSERT INTO user_admin_actions (id,actor_id,target_user_id,target_email,target_username,action,reason,blocked_until,email_status) VALUES (?,?,?,?,?,?,?,?,?)").bind(actionId, admin.id, target.id, target.email, target.username, "block", reason, until, "pending")
-      ]);
+      ];
+      if (reportId) actionStatements.push(
+        env.DB.prepare("UPDATE user_reports SET target_user_id=?,status='closed',reviewed_by=?,reviewed_at=? WHERE id=? AND (target_user_id IS NULL OR target_user_id=?)").bind(targetId, admin.id, new Date().toISOString(), reportId, targetId)
+      );
+      await env.DB.batch(actionStatements);
 
       let emailSent = false;
       let emailStatus = "not_configured";
@@ -143,6 +149,10 @@ export async function onRequest({ request, env }) {
       return json({ success: true, action, message: "Lietotāja bloķēšana atcelta." });
     }
     if (data?.confirmDelete !== true) return json({ error: "Konta dzēšanai nepieciešams papildu apstiprinājums." }, 400);
+
+    const reportId = String(data?.reportId || "");
+    await env.DB.prepare("UPDATE user_reports SET status='closed',reviewed_by=?,reviewed_at=? WHERE target_user_id=? AND status='pending'").bind(admin.id, new Date().toISOString(), targetId).run();
+    if (reportId) await env.DB.prepare("UPDATE user_reports SET target_user_id=?,status='closed',reviewed_by=?,reviewed_at=? WHERE id=? AND (target_user_id IS NULL OR target_user_id=?)").bind(targetId, admin.id, new Date().toISOString(), reportId, targetId).run();
 
     const mediaKeys = await collectMediaKeys(env.DB, targetId);
     if (env.MEDIA) for (const key of mediaKeys) await env.MEDIA.delete(key).catch(error => console.error("admin user media cleanup", targetId, key, error));
