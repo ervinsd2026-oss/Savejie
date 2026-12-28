@@ -183,7 +183,7 @@ async function handleAuthInternal(request, env, action) {
       await sendVerificationEmail(env.DB,env,{id,email});
     } catch (error) {
       console.error("Savējie verification email failed:",error);
-      return json({ error:"Konts ir izveidots, bet apstiprinājuma e-pastu neizdevās nosūtīt. Pieslēgšanās logā izvēlies “Nosūtīt apstiprinājuma e-pastu vēlreiz”." },502);
+      return json({ error:"Konts ir izveidots, bet apstiprinājuma e-pastu neizdevās nosūtīt. " + String(error.message || "Pārbaudi Resend iestatījumus.") + " Pieslēgšanās logā vari pieprasīt jaunu vēstuli.", code:"VERIFICATION_EMAIL_FAILED" },502);
     }
     return json({ verificationRequired:true,email,message:"Konts izveidots. Pārbaudi savu e-pastu un apstiprini adresi, lai pieslēgtos." },201);
   }
