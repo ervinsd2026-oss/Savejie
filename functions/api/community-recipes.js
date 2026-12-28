@@ -29,6 +29,7 @@ async function ensureSchema(db){
  await db.prepare("CREATE INDEX IF NOT EXISTS community_recipe_orders_live_user_idx ON community_recipe_orders_live(user_id,created_at DESC)").run();
 }
 function expiryFor(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString()}
+function visibilityLabel(days){return ({7:'7 dienas',30:'1 mēnesis',60:'2 mēneši',180:'6 mēneši'})[days]||days+' dienas'}
 async function stripeRequest(path,secret,body,idempotencyKey){
  const response=await fetch("https://api.stripe.com"+path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+secret.trim(),...(body?{"content-type":"application/x-www-form-urlencoded","idempotency-key":idempotencyKey}:{})},body:body?.toString(),signal:AbortSignal.timeout(15000)});
  const data=await response.json().catch(()=>({}));
@@ -79,7 +80,7 @@ export async function onRequest({request,env}){
    const expires=expiryFor(days);
    await env.DB.prepare("INSERT INTO community_recipes (id,user_id,title,description,category,prep_minutes,servings,kcal,cost_cents,ingredients_json,steps_json,image_key,image_type,visibility_days,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
     .bind(recipeId,user.id,payload.title,payload.description,payload.category,payload.prep_minutes,payload.servings,payload.kcal,payload.cost_cents,JSON.stringify(payload.ingredients),JSON.stringify(payload.steps),key,image.type,days,expires).run();
-   return json({ok:true,id:recipeId,expires_at:expires,message:"Recepte publicēta! Tā būs redzama "+days+" dienas."},201);
+   return json({ok:true,id:recipeId,expires_at:expires,message:"Recepte publicēta! Tā būs redzama "+visibilityLabel(days)+"."},201);
   }catch(error){await env.MEDIA.delete(key).catch(()=>{});throw error}
  }
  const stripeSecret=String(env.STRIPE_SECRET_KEY||"").trim();
@@ -96,7 +97,7 @@ export async function onRequest({request,env}){
   checkout.set("line_items[0][price_data][currency]","eur");
   checkout.set("line_items[0][price_data][unit_amount]",String(amount));
   checkout.set("line_items[0][price_data][product_data][name]","Savējie — receptes redzamība");
-  checkout.set("line_items[0][price_data][product_data][description]",days+" dienas");
+  checkout.set("line_items[0][price_data][product_data][description]",visibilityLabel(days));
   checkout.set("metadata[order_type]","community_recipe_visibility");
   checkout.set("metadata[order_id]",orderId);
   checkout.set("metadata[recipe_id]",recipeId);
