@@ -3414,3 +3414,7 @@ html,body,.sj-app{
 .sj-admin-daily-row>div span{color:#94a3b8;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sj-admin-daily-row>div b{color:#f8fafc;font-size:12px;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.sj-admin-daily-compact{padding:11px}.sj-admin-daily-title{align-items:flex-start;flex-direction:column;gap:3px}.sj-admin-daily-legend{display:none}.sj-admin-daily-row{grid-template-columns:58px repeat(4,minmax(0,1fr));gap:5px;min-height:32px}.sj-admin-daily-row>div{flex-direction:column;align-items:center;gap:1px}.sj-admin-daily-row>div span{font-size:9px}.sj-admin-daily-row>div b{font-size:11px}.sj-admin-daily-row time{font-size:10px}}
+
+
+/* Administrator panel is desktop-only; keep it out of the phone navigation. */
+@media(max-width:700px){.sj-sidebar nav button.sj-admin-desktop-only{display:none!important}.sj-admin-page{display:none!important}}
