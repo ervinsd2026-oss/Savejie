@@ -108,16 +108,19 @@ export async function onRequest({ request, env }) {
     const tableResult = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
     const tables = (tableResult.results || []).map(row => row.name)
       .filter(name => /^[A-Za-z0-9_]+$/.test(name) && name !== "users");
+    const tableSet = new Set(tables);
     const statements = [];
 
     // Remove records without declared foreign keys and anonymize moderation audit history.
-    statements.push(env.DB.prepare("DELETE FROM post_moderation_reviews WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)").bind(sessionUser.id, sessionUser.id));
-    statements.push(env.DB.prepare("UPDATE post_moderation_reviews SET reviewed_by=NULL WHERE reviewed_by=?").bind(sessionUser.id));
-    statements.push(env.DB.prepare("DELETE FROM birthday_gift_orders WHERE sender_id=? OR recipient_id=?").bind(sessionUser.id, sessionUser.id));
-    statements.push(env.DB.prepare("DELETE FROM push_notification_log WHERE recipient_id=? OR friend_id=?").bind(sessionUser.id, sessionUser.id));
-    statements.push(env.DB.prepare("DELETE FROM user_profile_banners WHERE user_id=?").bind(sessionUser.id));
-    statements.push(env.DB.prepare("DELETE FROM admin_emails WHERE email=? COLLATE NOCASE").bind(account.email));
-    statements.push(env.DB.prepare("UPDATE user_admin_actions SET actor_id=CASE WHEN actor_id=? THEN 'deleted-account' ELSE actor_id END,target_email=CASE WHEN target_user_id=? THEN '' ELSE target_email END,target_username=CASE WHEN target_user_id=? THEN 'Dzēsts lietotājs' ELSE target_username END WHERE actor_id=? OR target_user_id=?").bind(sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id));
+    if (tableSet.has("post_moderation_reviews")) {
+      statements.push(env.DB.prepare("DELETE FROM post_moderation_reviews WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)").bind(sessionUser.id, sessionUser.id));
+      statements.push(env.DB.prepare("UPDATE post_moderation_reviews SET reviewed_by=NULL WHERE reviewed_by=?").bind(sessionUser.id));
+    }
+    if (tableSet.has("birthday_gift_orders")) statements.push(env.DB.prepare("DELETE FROM birthday_gift_orders WHERE sender_id=? OR recipient_id=?").bind(sessionUser.id, sessionUser.id));
+    if (tableSet.has("push_notification_log")) statements.push(env.DB.prepare("DELETE FROM push_notification_log WHERE recipient_id=? OR friend_id=?").bind(sessionUser.id, sessionUser.id));
+    if (tableSet.has("user_profile_banners")) statements.push(env.DB.prepare("DELETE FROM user_profile_banners WHERE user_id=?").bind(sessionUser.id));
+    if (tableSet.has("admin_emails")) statements.push(env.DB.prepare("DELETE FROM admin_emails WHERE email=? COLLATE NOCASE").bind(account.email));
+    if (tableSet.has("user_admin_actions")) statements.push(env.DB.prepare("UPDATE user_admin_actions SET actor_id=CASE WHEN actor_id=? THEN 'deleted-account' ELSE actor_id END,target_email=CASE WHEN target_user_id=? THEN '' ELSE target_email END,target_username=CASE WHEN target_user_id=? THEN 'Dzēsts lietotājs' ELSE target_username END WHERE actor_id=? OR target_user_id=?").bind(sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id, sessionUser.id));
 
     for (const table of tables) {
       const foreignKeys = await env.DB.prepare('PRAGMA foreign_key_list("' + table + '")').all();
