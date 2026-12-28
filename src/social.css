@@ -2844,3 +2844,34 @@ html,body{overscroll-behavior-x:none;}
 body{background-color:#101012;}
 .sj-app{width:100%;min-width:0;overscroll-behavior-x:none;}
 .sj-layout,.sj-main{min-width:0;max-width:100%;}
+
+
+/* Restore a centered, contained content canvas so the Old Riga panorama is visible at both sides. */
+@media(min-width:1101px){
+  .sj-layout{
+    width:calc(100% - 48px);
+    max-width:1320px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+}
+@media(min-width:701px) and (max-width:1100px){
+  .sj-layout{width:calc(100% - 32px);margin-left:auto;margin-right:auto;}
+}
+@media(max-width:700px){
+  .sj-layout{width:100%;max-width:100%;margin-left:0;margin-right:0;}
+}
+
+/* Let the Riga city lights read more clearly without losing the dark premium mood. */
+.sj-app{
+  background-image:
+    linear-gradient(180deg,rgba(12,13,17,.62) 0%,rgba(12,13,17,.72) 42%,rgba(12,13,17,.82) 100%),
+    url("https://images.pexels.com/photos/33830451/pexels-photo-33830451/free-photo-of-aerial-view-of-riga-latvia-s-historic-center.jpeg?auto=compress&dpr=1&w=1920");
+}
+@media(max-width:700px){
+  .sj-app{
+    background-image:
+      linear-gradient(180deg,rgba(12,13,17,.62) 0%,rgba(12,13,17,.72) 42%,rgba(12,13,17,.82) 100%),
+      url("https://images.pexels.com/photos/33830451/pexels-photo-33830451/free-photo-of-aerial-view-of-riga-latvia-s-historic-center.jpeg?auto=compress&dpr=1&w=1920");
+  }
+}
