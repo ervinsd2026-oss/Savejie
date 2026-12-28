@@ -187,7 +187,7 @@ async function fulfillCommunityRecipe(env,eventSession){
  const now=new Date(),expires=new Date(now.getTime()+Number(order.visibility_days)*86400000).toISOString(),created=now.toISOString();
  await env.DB.batch([
   env.DB.prepare("INSERT OR IGNORE INTO community_recipes (id,user_id,title,description,category,prep_minutes,servings,kcal,cost_cents,ingredients_json,steps_json,image_key,image_type,visibility_days,expires_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(order.recipe_id,order.user_id,payload.title,payload.description,payload.category,payload.prep_minutes,payload.servings,payload.kcal,payload.cost_cents,JSON.stringify(payload.ingredients),JSON.stringify(payload.steps),order.image_key,order.image_type,order.visibility_days,expires,created),
-  env.DB.prepare("UPDATE community_recipe_orders_live SET status='paid',checkout_session_id=?,payment_reference=?,paid_at=? WHERE id=? AND status='pending'").bind(session.id,String(session.payment_intent||session.id),created,orderId)
+  env.DB.prepare("UPDATE community_recipe_orders_live SET status='paid',checkout_session_id=?,payment_reference=?,paid_at=? WHERE id=? AND status!='paid'").bind(session.id,String(session.payment_intent||session.id),created,orderId)
  ]);
 }
 async function handleEvent(env,event){
