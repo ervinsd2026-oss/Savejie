@@ -3440,27 +3440,3 @@ html,body,.sj-app{
 @media(max-width:600px){.sj-admin-daily-row{min-width:800px;grid-template-columns:120px repeat(4,minmax(150px,1fr))}}
 
 
-/* Make the report emoji control unmistakably recognizable as an emoji button. */
-.sj-report-emoji-field .sj-quick-emoji-toggle{
-  width:38px;
-  height:38px;
-  right:9px;
-  bottom:9px;
-  border:1px solid #d5a65f;
-  border-radius:50%;
-  background:#33271e;
-  color:#fff0d6;
-  box-shadow:0 2px 8px #0006;
-}
-.sj-report-emoji-field .sj-quick-emoji-face{
-  display:block;
-  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
-  font-size:22px;
-  line-height:1;
-}
-.sj-report-emoji-field .sj-quick-emoji-toggle:hover,
-.sj-report-emoji-field .sj-quick-emoji-toggle[aria-expanded=true]{
-  background:#59402a;
-  border-color:#f3c77e;
-  transform:scale(1.06);
-}
