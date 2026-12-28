@@ -3587,3 +3587,31 @@ html,body,.sj-app{
 .ez-page .ez-crystal-card .ez-crystal-label small{color:#d7a15d}
 .ez-page .ez-crystal-card p{color:#b9b0a7}
 .ez-page .ez-crystal-card p.ez-tip{border-color:rgba(193,132,61,.2)}
+
+
+/* Welcome hero: bring the floating photo collage inward and give the center more visual weight. */
+.sj-welcome{justify-content:space-between;gap:12px}
+.sj-welcome-copy{flex:0 0 44%}
+.sj-welcome-people{flex:1 1 56%;width:56%;max-width:none;min-width:280px;height:188px;margin-right:22px;transform:translateX(-18px)}
+.sj-welcome-photo-main{left:23%;top:9%;width:47%;height:82%}
+.sj-welcome-photo-top{left:8%;top:1%;width:31%;height:43%}
+.sj-welcome-photo-side{right:10%;top:5%;width:33%;height:48%}
+.sj-welcome-photo-bottom{right:17%;bottom:0;width:35%;height:49%}
+.sj-welcome-people-note{right:10%;bottom:0}
+.sj-name-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sj-name-fields label{display:grid;gap:7px;font-size:11px;color:#ccc}
+@media(max-width:900px) and (min-width:701px){
+ .sj-welcome-copy{flex-basis:46%}
+ .sj-welcome-people{min-width:230px;margin-right:0;transform:translateX(-8px)}
+}
+@media(max-width:700px){
+ .sj-welcome{gap:8px}
+ .sj-welcome-copy{flex:1 1 58%}
+ .sj-welcome-people{flex:0 0 40%;width:40%;min-width:112px;height:135px;margin-right:0;transform:none}
+ .sj-welcome-photo-main{left:19%;width:56%;height:78%}
+ .sj-welcome-photo-top{left:5%;width:38%;height:39%}
+ .sj-welcome-photo-side{right:3%;width:42%;height:43%}
+ .sj-welcome-photo-bottom{right:10%;width:42%;height:44%}
+ .sj-welcome-people-note{right:0}
+ .sj-name-fields{grid-template-columns:1fr;gap:12px}
+}
