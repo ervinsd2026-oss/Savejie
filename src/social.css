@@ -3472,3 +3472,57 @@ html,body,.sj-app{
 .ez-detail-card-image i{position:absolute;right:7px;bottom:6px;font-style:normal;font-size:22px;text-shadow:0 2px 7px #000}
 .ez-image-credit{font-size:9px;color:#95889f;margin:10px 2px 0}
 @media(max-width:600px){.ez-tarot-art img{max-height:92px}.ez-detail-card-image{width:130px;height:210px}}
+
+
+/* Ezotērikas apakšnodaļu vizuālais slānis — saglabā sākuma ekrāna tumši violeto/lavandas paleti */
+.ez-crystal-symbol{position:relative;isolation:isolate;width:100%;height:118px;display:grid;place-items:center!important;margin-bottom:13px;border-radius:13px!important;border:1px solid rgba(218,190,242,.24);background:radial-gradient(ellipse at 50% 62%,rgba(190,151,225,.23),transparent 54%),linear-gradient(145deg,#32263f,#211d2b 68%,#191923)!important;font-size:54px!important;overflow:hidden}
+.ez-crystal-symbol:before,.ez-crystal-symbol:after{content:"";position:absolute;z-index:-1;width:90px;height:90px;border:1px solid rgba(219,192,241,.18);transform:rotate(45deg);border-radius:18px}
+.ez-crystal-symbol:after{width:62px;height:62px;transform:rotate(22deg);border-color:rgba(219,192,241,.3)}
+.ez-crystal-symbol i{position:absolute;right:13px;top:10px;font-style:normal;font-size:18px;color:#e5c9fa;text-shadow:0 0 15px #d8b8f5}
+.ez-crystal-label{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ez-crystal-label small{font-size:8px;letter-spacing:1.2px;color:#bda0d5}
+.ez-crystal-label h3{margin:0!important}
+.ez-zodiac-grid .ez-info-card:has(.ez-crystal-symbol){padding:12px;background:linear-gradient(145deg,#292336,#1b1a24);border-color:rgba(210,184,235,.2);transition:transform .18s,border-color .18s,box-shadow .18s}
+.ez-zodiac-grid .ez-info-card:has(.ez-crystal-symbol):hover{transform:translateY(-3px);border-color:#9c78bf;box-shadow:0 12px 26px #09071155}
+.ez-moon-orbit{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;padding:17px 13px 13px;margin:0 0 16px;border:1px solid rgba(211,185,235,.2);border-radius:17px;background:radial-gradient(ellipse at 50% 0%,rgba(120,92,155,.22),transparent 65%),linear-gradient(135deg,#242033,#1a1a25);overflow:hidden}
+.ez-moon-orbit-line{position:absolute;left:8%;right:8%;top:43px;height:1px;background:linear-gradient(90deg,transparent,#9f82b9aa,#d6b8ee,#9f82b9aa,transparent)}
+.ez-moon-phase{position:relative;z-index:1;display:grid;justify-items:center;gap:5px;min-width:0}
+.ez-moon-phase span{width:49px;height:49px;display:grid;place-items:center;border:1px solid rgba(214,190,238,.25);border-radius:50%;background:radial-gradient(circle at 50% 45%,#44344f,#211c2c 72%);font-size:27px;box-shadow:0 5px 15px #08071066}
+.ez-moon-phase small{font-size:9px;color:#e3d3f0;text-align:center}
+.ez-moon-phase i{font-size:8px;color:#9788a5;font-style:normal;letter-spacing:1px}
+.ez-moon-display{border:1px solid rgba(207,181,232,.16);background:radial-gradient(ellipse at 14% 50%,rgba(137,105,173,.23),transparent 45%),linear-gradient(100deg,#201d2d,#171b2c)}
+.ez-moon-display>span{width:82px;height:82px;display:grid;place-items:center;flex:none;border:1px solid rgba(219,195,242,.22);border-radius:50%;background:radial-gradient(circle at 40% 40%,#5b496b,#242033 70%);font-size:53px}
+.ez-moon-phase-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#292337,#1b1a24)}
+.ez-moon-phase-card:after{content:"";position:absolute;right:-20px;bottom:-37px;width:105px;height:105px;border:1px solid rgba(207,181,232,.12);border-radius:50%;box-shadow:0 0 0 11px rgba(207,181,232,.025),0 0 0 23px rgba(207,181,232,.02)}
+.ez-moon-phase-card .ez-info-symbol{width:58px;height:58px;border:1px solid rgba(218,193,240,.2);border-radius:50%;background:radial-gradient(circle at 35% 35%,#5b496b,#262033 75%);box-shadow:0 5px 18px #09071155}
+.ez-moon-phase-card>small{display:block;margin-top:12px;font-size:8px;letter-spacing:1.3px;color:#bda0d5}
+.ez-moon-phase-card h3{margin-top:5px}
+.ez-number-grid{gap:11px}
+.ez-number-card{position:relative;isolation:isolate;overflow:hidden;min-height:145px;padding:15px 15px 14px 18px;border:1px solid rgba(211,185,235,.18);border-radius:15px;background:linear-gradient(145deg,#292337,#1b1a25);transition:transform .18s,border-color .18s,box-shadow .18s}
+.ez-number-card:hover{transform:translateY(-3px);border-color:#9d7cba;box-shadow:0 10px 24px #08071055}
+.ez-number-card:after{content:"";position:absolute;z-index:-1;right:-26px;top:-28px;width:100px;height:100px;border:1px solid rgba(211,185,235,.15);border-radius:50%;box-shadow:0 0 0 12px rgba(211,185,235,.025),0 0 0 25px rgba(211,185,235,.018)}
+.ez-number-ornament{display:grid;place-items:center;width:34px;height:34px;margin-bottom:9px;border:1px solid rgba(215,190,238,.23);border-radius:11px;background:linear-gradient(145deg,#443451,#282235);color:#e2c6fa;font-size:18px}
+.ez-number-card>b{display:block;font-size:25px;line-height:1;color:#e5c8fa}
+.ez-number-card>small{display:block;margin-top:6px;font-size:7px;letter-spacing:1.3px;color:#a994bc}
+.ez-number-card p{margin-top:9px}
+.ez-chakra-list{position:relative;gap:11px}
+.ez-chakra-list:before{content:"";position:absolute;left:41px;top:35px;bottom:35px;width:1px;background:linear-gradient(180deg,transparent,#9e80b8,#c5a5df,#9e80b8,transparent)}
+.ez-chakra-card{position:relative;z-index:1;min-height:102px;padding:15px 18px;border:1px solid rgba(211,185,235,.18);border-radius:16px;background:linear-gradient(105deg,#292337,#1b1a25 75%);transition:transform .18s,border-color .18s}
+.ez-chakra-card:hover{transform:translateX(3px);border-color:#9e7dbb}
+.ez-chakra-emblem{position:relative;width:58px!important;height:58px!important;border:1px solid rgba(220,194,242,.26);background:radial-gradient(circle at 50% 42%,#51405f,#292235 72%)!important;box-shadow:0 5px 17px #09071166, inset 0 0 18px rgba(218,190,242,.08)}
+.ez-chakra-emblem:after{content:"";position:absolute;inset:5px;border:1px solid rgba(220,194,242,.2);border-radius:50%}
+.ez-chakra-emblem i{position:absolute;right:-3px;top:-4px;color:#e5c9fa;font-style:normal;font-size:13px}
+.ez-chakra-card small{letter-spacing:1.3px}
+.ez-chakra-card h3{font-size:15px}
+.ez-chakra-card p{font-size:11px;line-height:1.6}
+.ez-rune-grid{gap:11px}
+.ez-rune-card{position:relative;min-height:124px;padding:15px;border:1px solid rgba(211,185,235,.18);border-radius:15px;background:linear-gradient(135deg,#292337,#1b1a25);transition:transform .18s,border-color .18s,box-shadow .18s}
+.ez-rune-card:hover{transform:translateY(-3px);border-color:#a181bd;box-shadow:0 10px 22px #09071155}
+.ez-rune-emblem{position:relative;width:53px!important;height:60px!important;border:1px solid rgba(218,192,240,.23);border-radius:13px!important;background:radial-gradient(circle at 50% 35%,#51405f,#292235 72%)!important;color:#ead6fb!important;font-size:32px!important;box-shadow:inset 0 0 16px rgba(218,190,242,.08)}
+.ez-rune-emblem:after{content:"";position:absolute;inset:4px;border:1px solid rgba(220,194,242,.16);border-radius:9px}
+.ez-rune-emblem i{position:absolute;right:2px;top:1px;color:#e5c9fa;font-size:10px;font-style:normal}
+.ez-rune-card small{letter-spacing:1.3px}
+.ez-rune-card h3{font-size:15px}
+.ez-rune-card p{font-size:10px;line-height:1.6}
+@media(max-width:900px){.ez-moon-orbit{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:15px}.ez-moon-orbit-line{display:none}}
+@media(max-width:600px){.ez-moon-phase span{width:43px;height:43px;font-size:24px}.ez-crystal-symbol{height:94px;font-size:44px!important}.ez-chakra-list:before{left:34px}.ez-chakra-emblem{width:48px!important;height:48px!important}.ez-chakra-card{padding:12px;min-height:92px}.ez-number-card{min-height:135px;padding:12px}.ez-rune-card{min-height:135px;align-items:flex-start}.ez-rune-emblem{width:43px!important;height:50px!important;font-size:27px!important}}
