@@ -34,7 +34,7 @@ export default function Recipes(){
  const [recipeForm,setRecipeForm]=useState({title:'',description:'',category:'Vakariņas',prep_minutes:'25',servings:'2',kcal:'400',cost:'1.50',visibility_days:'7',ingredients:'',steps:''})
  const [recipeImage,setRecipeImage]=useState(null)
  const recipes=[...staticRecipes,...communityRecipes]
- useEffect(()=>{let live=true;fetch('/api/community-recipes',{credentials:'same-origin'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt kopienas receptes.');if(live){setCommunityRecipes(d.recipes||[])}}).catch(()=>{});return()=>{live=false}},[])
+ useEffect(()=>{let live=true;fetch('/api/community-recipes',{credentials:'same-origin'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt kopienas receptes.');if(live){setCommunityRecipes(d.recipes||[]);setPaymentsEnabled(!!d.paymentsEnabled)}}).catch(()=>{});return()=>{live=false}},[])
  const updateRecipeField=(key,value)=>setRecipeForm(v=>({...v,[key]:value}))
  const submitCommunityRecipe=async e=>{e.preventDefault();setFormError('');setFormSuccess('');if(!recipeImage){setFormError('Pievieno receptes fotoattēlu.');return}
   const parseLines=(value,ingredientsMode)=>value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{if(!ingredientsMode)return x;const p=x.includes(' - ')?x.split(/\s+-\s+/):x.split('|');return {name:(p[0]||'').trim(),amount:(p.slice(1).join(' - ')||'').trim()}})
@@ -67,11 +67,11 @@ export default function Recipes(){
    <label className="wide"><span className="sj-community-duration-label"><Eye size={16}/> Cik ilgi recepte būs redzama?</span>
     <select value={recipeForm.visibility_days} onChange={e=>updateRecipeField('visibility_days',e.target.value)}>
      <option value="7">7 dienas — bez maksas</option>
-     <option value="30">1 mēnesis — 2,99 €</option>
-     <option value="60">2 mēneši — 4,99 €</option>
-     <option value="180">6 mēneši — 9,99 €</option>
+     <option value="30" disabled={!paymentsEnabled}>1 mēnesis — 2,99 €</option>
+     <option value="60" disabled={!paymentsEnabled}>2 mēneši — 4,99 €</option>
+     <option value="180" disabled={!paymentsEnabled}>6 mēneši — 9,99 €</option>
     </select>
-    <small>7 dienas ir bez maksas. Par ilgāku redzamību maksā atsevišķi — tas nav atkarīgs no tava Free, Premium vai Premium Plus abonementa un nemaina to.</small>
+    <small>7 dienas ir bez maksas. Par ilgāku redzamību maksā atsevišķi — tas nav atkarīgs no tava Free, Premium vai Premium Plus abonementa un nemaina to.{!paymentsEnabled&&" Maksājumu testa režīms vēl tiek pieslēgts."}</small>
    </label>
    </div>
   {formError&&<p className="sj-community-form-error">{formError}</p>}
