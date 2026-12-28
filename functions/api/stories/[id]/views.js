@@ -21,10 +21,9 @@ export async function onRequest({request,env,params}){
   if(request.method==="POST"){
     if(story.user_id!==user.id){
       await env.DB.prepare("INSERT OR IGNORE INTO story_views (story_id,user_id) VALUES (?,?)").bind(params.id,user.id).run();
-      return json({recorded:true});
     }
     const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM story_views WHERE story_id=?").bind(params.id).first();
-    return json({viewCount:count?.total||0});
+    return json({recorded:story.user_id!==user.id,viewCount:count?.total||0});
   }
 
   if(request.method==="GET"){
