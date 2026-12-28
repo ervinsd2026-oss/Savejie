@@ -62,7 +62,7 @@ export async function onRequest({ request, env }) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) return json({ error: "Pieprasījums nav atļauts." }, 403);
 
-  const sessionUser = await currentUser(request, env);
+  const sessionUser = await currentUser(request, env, { allowBlocked: true });
   if (!sessionUser) return json({ error: "Tava sesija ir beigusies. Pieslēdzies vēlreiz." }, 401);
 
   const body = await request.json().catch(() => null);
