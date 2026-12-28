@@ -3307,9 +3307,9 @@ html,body,.sj-app{
     flex:0 0 104px!important;
     width:104px!important;
     min-width:104px!important;
-    height:450px!important;
-    min-height:450px!important;
-    max-height:450px!important;
+    height:600px!important;
+    min-height:600px!important;
+    max-height:600px!important;
   }
 }
 @media(max-width:700px){
