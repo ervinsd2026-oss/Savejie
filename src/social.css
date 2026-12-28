@@ -2930,7 +2930,7 @@ body{background-color:#101012;}
     height:36px;
     padding:0;
   }
-  .sj-top>.sj-mobile-back{display:none!important;}
+  .sj-top>.sj-mobile-back{display:grid!important;}
   .sj-top>.sj-brand{
     display:flex!important;
     align-items:center;
