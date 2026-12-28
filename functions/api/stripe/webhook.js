@@ -158,9 +158,42 @@ async function fulfillBirthdayGift(env,session){
  }
  await env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,post_id) VALUES(?,?,?,'birthday_gift',?)").bind(crypto.randomUUID(),order.recipient_id,order.sender_id,postId).run().catch(()=>{});
 }
+
+async function fulfillCommunityRecipe(env,eventSession){
+ if(eventSession.payment_status!=="paid")return;
+ const secret=String(env.STRIPE_SECRET_KEY||"").trim();
+ if(!/^sk_live_/.test(secret))throw new Error("COMMUNITY_RECIPE_LIVE_SECRET_MISSING");
+ const response=await fetch("https://api.stripe.com/v1/checkout/sessions/"+encodeURIComponent(eventSession.id),{headers:{authorization:"Bearer "+secret},signal:AbortSignal.timeout(12000)});
+ if(!response.ok)throw new Error("COMMUNITY_RECIPE_SESSION_LOOKUP_FAILED");
+ const session=await response.json();
+ if(session.livemode!==true||session.mode!=="payment"||session.payment_status!=="paid")return;
+ const orderId=String(session.metadata?.order_id||session.client_reference_id||"");
+ if(!orderId||session.metadata?.order_type!=="community_recipe_visibility")return;
+ await env.DB.prepare(`CREATE TABLE IF NOT EXISTS community_recipe_orders_live (
+  id TEXT PRIMARY KEY, recipe_id TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  payload_json TEXT NOT NULL, image_key TEXT NOT NULL, image_type TEXT NOT NULL,
+  visibility_days INTEGER NOT NULL, amount_cents INTEGER NOT NULL,
+  checkout_session_id TEXT, checkout_url TEXT, status TEXT NOT NULL DEFAULT 'pending',
+  payment_reference TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), paid_at TEXT
+ )`).run();
+ const order=await env.DB.prepare("SELECT * FROM community_recipe_orders_live WHERE id=?").bind(orderId).first();
+ if(!order)throw new Error("COMMUNITY_RECIPE_ORDER_NOT_FOUND");
+ if(order.status==="paid")return;
+ if(order.checkout_session_id&&order.checkout_session_id!==session.id)throw new Error("COMMUNITY_RECIPE_SESSION_MISMATCH");
+ if(String(session.metadata?.recipe_id||"")!==order.recipe_id||String(session.metadata?.user_id||"")!==order.user_id||Number(session.metadata?.visibility_days)!==Number(order.visibility_days))throw new Error("COMMUNITY_RECIPE_METADATA_MISMATCH");
+ if(Number(session.amount_total)!==Number(order.amount_cents)||String(session.currency||"").toLowerCase()!=="eur")throw new Error("COMMUNITY_RECIPE_AMOUNT_MISMATCH");
+ const payload=JSON.parse(order.payload_json||"{}");
+ if(!payload.title||!Array.isArray(payload.ingredients)||!Array.isArray(payload.steps))throw new Error("COMMUNITY_RECIPE_PAYLOAD_INVALID");
+ const now=new Date(),expires=new Date(now.getTime()+Number(order.visibility_days)*86400000).toISOString(),created=now.toISOString();
+ await env.DB.batch([
+  env.DB.prepare("INSERT OR IGNORE INTO community_recipes (id,user_id,title,description,category,prep_minutes,servings,kcal,cost_cents,ingredients_json,steps_json,image_key,image_type,visibility_days,expires_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(order.recipe_id,order.user_id,payload.title,payload.description,payload.category,payload.prep_minutes,payload.servings,payload.kcal,payload.cost_cents,JSON.stringify(payload.ingredients),JSON.stringify(payload.steps),order.image_key,order.image_type,order.visibility_days,expires,created),
+  env.DB.prepare("UPDATE community_recipe_orders_live SET status='paid',checkout_session_id=?,payment_reference=?,paid_at=? WHERE id=? AND status='pending'").bind(session.id,String(session.payment_intent||session.id),created,orderId)
+ ]);
+}
 async function handleEvent(env,event){
  const object=event.data?.object||{};
  if(event.type==="checkout.session.completed"||event.type==="checkout.session.async_payment_succeeded"){
+  if(object.mode==="payment"&&object.metadata?.order_type==="community_recipe_visibility")await fulfillCommunityRecipe(env,object);
   if(object.mode==="payment")await activateAdFromSession(env,object);
   if(object.mode==="payment"&&object.metadata?.order_type==="birthday_gift")await fulfillBirthdayGift(env,object);
   if(object.mode==="subscription")await activateSubscription(env,object);
