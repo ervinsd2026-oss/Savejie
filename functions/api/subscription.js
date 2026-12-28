@@ -7,5 +7,5 @@ export async function onRequest({request,env}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  const allowance=await storageAllowance(user.id,env);
- return json({plan:allowance.plan,usedBytes:allowance.used,limitBytes:allowance.limit,availableBytes:allowance.available,usedLabel:formatBytes(allowance.used),limitLabel:formatBytes(allowance.limit),availableLabel:formatBytes(allowance.available),usagePercent:Math.min(100,Math.round(allowance.used/allowance.limit*100)),paymentReady:hasLiveStripeKey(env)&&!!env.STRIPE_WEBHOOK_SECRET,isActive:user.subscription_status==='active',canManage:!!user.stripe_customer_id&&hasLiveStripeKey(env)});
+ return json({plan:allowance.plan,usedBytes:allowance.used,limitBytes:allowance.limit,availableBytes:allowance.available,usedLabel:formatBytes(allowance.used),limitLabel:formatBytes(allowance.limit),availableLabel:formatBytes(allowance.available),usagePercent:Math.min(100,Math.round(allowance.used/allowance.limit*100)),paymentReady:hasLiveStripeKey(env)&&!!env.STRIPE_WEBHOOK_SECRET,isActive:user.subscription_status==='active',canManage:!!user.stripe_customer_id&&!!user.stripe_subscription_id&&hasLiveStripeKey(env),hasStripeSubscription:!!user.stripe_subscription_id});
 }
