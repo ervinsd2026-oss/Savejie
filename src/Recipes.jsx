@@ -37,7 +37,7 @@ export default function Recipes(){
  useEffect(()=>{let live=true;fetch('/api/community-recipes',{credentials:'same-origin'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt kopienas receptes.');if(live)setCommunityRecipes(d.recipes||[])}).catch(()=>{});fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.json()).then(d=>{if(live&&d.user){const p=d.user.subscription_plan;setPlan(d.user.subscription_status==='active'&&['premium','premium_plus'].includes(p)?p:'free')}}).catch(()=>{});return()=>{live=false}},[])
  const updateRecipeField=(key,value)=>setRecipeForm(v=>({...v,[key]:value}))
  const submitCommunityRecipe=async e=>{e.preventDefault();setFormError('');setFormSuccess('');if(!recipeImage){setFormError('Pievieno receptes fotoattēlu.');return}
-  const parseLines=(value,ingredientsMode)=>value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).map(x=>{if(!ingredientsMode)return x;const p=x.split('|');return {name:(p[0]||'').trim(),amount:(p.slice(1).join('|')||'').trim()}})
+  const parseLines=(value,ingredientsMode)=>value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{if(!ingredientsMode)return x;const p=x.split('|');return {name:(p[0]||'').trim(),amount:(p.slice(1).join('|')||'').trim()}})
   const ingredients=parseLines(recipeForm.ingredients,true),steps=parseLines(recipeForm.steps,false)
   if(ingredients.some(x=>!x.name||!x.amount)){setFormError('Sastāvdaļas raksti formā: Produkts | daudzums.');return}
   const fd=new FormData();Object.entries(recipeForm).forEach(([k,v])=>fd.append(k,v));fd.set('ingredients',JSON.stringify(ingredients));fd.set('steps',JSON.stringify(steps));fd.set('image',recipeImage)
