@@ -53,7 +53,7 @@ export default function Ads({ user, guest = false }) {
     if(!form.business.trim())e.business='Norādi uzņēmuma vai zīmola nosaukumu.'
     if(!form.title.trim())e.title='Ievadi reklāmas virsrakstu.'
     if(!form.description.trim())e.description='Pievieno īsu un saprotamu aprakstu.'
-    if(guest&&(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.contactEmail.trim())))e.contactEmail='Ievadi derīgu e-pasta adresi pasūtījuma apstiprinājumam.'
+    if(guest&&(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contactEmail.trim())))e.contactEmail='Ievadi derīgu e-pasta adresi pasūtījuma apstiprinājumam.'
     if(!file)e.file='Pievieno reklāmas attēlu vai video.'
     if(form.website.trim()&&!/^https?:\/\//i.test(form.website.trim()))e.website='Saitei jāsākas ar https:// vai http://.'
     setErrors(e)
