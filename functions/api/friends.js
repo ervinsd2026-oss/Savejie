@@ -16,16 +16,16 @@ async function isBlocked(db, a, b) {
 
 async function loadLists(db, userId) {
   const [friends, incoming, outgoing] = await Promise.all([
-    db.prepare(`SELECT u.id,u.username,u.display_name,u.avatar_url,fr.created_at AS friends_since
+    db.prepare(`SELECT u.id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,u.subscription_ends_at,fr.created_at AS friends_since
       FROM friend_requests fr
       JOIN users u ON u.id=CASE WHEN fr.sender_id=? THEN fr.recipient_id ELSE fr.sender_id END
       WHERE fr.status='accepted' AND (fr.sender_id=? OR fr.recipient_id=?)
       ORDER BY u.display_name COLLATE NOCASE LIMIT 500`).bind(userId,userId,userId).all(),
-    db.prepare(`SELECT fr.id AS request_id,fr.created_at,u.id,u.username,u.display_name,u.avatar_url
+    db.prepare(`SELECT fr.id AS request_id,fr.created_at,u.id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,u.subscription_ends_at
       FROM friend_requests fr JOIN users u ON u.id=fr.sender_id
       WHERE fr.recipient_id=? AND fr.status='pending'
       ORDER BY fr.created_at DESC LIMIT 200`).bind(userId).all(),
-    db.prepare(`SELECT fr.id AS request_id,fr.created_at,u.id,u.username,u.display_name,u.avatar_url
+    db.prepare(`SELECT fr.id AS request_id,fr.created_at,u.id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,u.subscription_ends_at
       FROM friend_requests fr JOIN users u ON u.id=fr.recipient_id
       WHERE fr.sender_id=? AND fr.status='pending'
       ORDER BY fr.created_at DESC LIMIT 200`).bind(userId).all()
@@ -48,7 +48,7 @@ export async function onRequest({ request, env }) {
       const q = (url.searchParams.get("q") || "").trim().replace(/\s+/g, " ").slice(0, 60);
       if (q.length >= 2) {
         const pattern = "%" + q + "%";
-        const result = await env.DB.prepare(`SELECT u.id,u.username,u.display_name,u.avatar_url,
+        const result = await env.DB.prepare(`SELECT u.id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,u.subscription_ends_at,
           CASE
             WHEN EXISTS(SELECT 1 FROM friend_requests f WHERE f.status='accepted' AND ((f.sender_id=? AND f.recipient_id=u.id) OR (f.sender_id=u.id AND f.recipient_id=?))) THEN 'friends'
             WHEN EXISTS(SELECT 1 FROM friend_requests f WHERE f.status='pending' AND f.sender_id=? AND f.recipient_id=u.id) THEN 'sent'
