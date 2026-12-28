@@ -3420,7 +3420,11 @@ html,body,.sj-app{
 @media(max-width:700px){.sj-sidebar nav button.sj-admin-desktop-only{display:none!important}.sj-admin-page{display:none!important}}
 
 
-/* Allow the daily admin report to be browsed horizontally on narrow screens. */
-.sj-admin-daily-list{overflow-x:auto;overflow-y:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin}
+/* Keep a clearly visible horizontal scrollbar on the 30-day admin report. */
+.sj-admin-daily-list{display:block;width:100%;max-width:100%;box-sizing:border-box;overflow-x:scroll;overflow-y:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:auto;scrollbar-color:#d49a4d #25252b}
+.sj-admin-daily-list::-webkit-scrollbar{height:12px;width:9px}
+.sj-admin-daily-list::-webkit-scrollbar-track{background:#25252b;border-radius:10px}
+.sj-admin-daily-list::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#a96c32,#f0b65f);border:2px solid #25252b;border-radius:10px}
+.sj-admin-daily-list::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#c9853e,#ffd17c)}
 .sj-admin-daily-row{min-width:560px;grid-template-columns:100px repeat(4,minmax(100px,1fr))}
 @media(max-width:600px){.sj-admin-daily-row{min-width:560px;grid-template-columns:100px repeat(4,minmax(100px,1fr));gap:10px}.sj-admin-daily-row>div{flex-direction:row;align-items:center;justify-content:space-between}.sj-admin-daily-row>div span{font-size:10px}.sj-admin-daily-row>div b{font-size:12px}.sj-admin-daily-row time{font-size:11px}}
