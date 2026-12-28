@@ -3292,33 +3292,33 @@ html,body,.sj-app{
 }
 
 
-/* Mirkļu josla lielāka un vizuāli plašāka par ieraksta rakstīšanas lauku. */
+/* Mirkļu josla paplašināta tikai horizontāli; kartīšu augstums saglabāts. */
 @media(min-width:701px){
   .sj-stories{
-    margin-left:-22px!important;
-    margin-right:-22px!important;
-    padding:20px 22px 22px!important;
+    margin-left:-32px!important;
+    margin-right:-32px!important;
+    padding:15px 32px 16px!important;
   }
   .sj-stories-row{
     gap:14px!important;
     padding:4px 2px 8px!important;
   }
   .sj-stories-row .sj-story-card{
-    flex:0 0 148px!important;
-    width:148px!important;
-    height:204px!important;
+    flex:0 0 164px!important;
+    width:164px!important;
+    height:142px!important;
   }
 }
 @media(max-width:700px){
   .sj-stories{
-    padding:16px 14px 18px!important;
+    padding:12px 10px 13px!important;
   }
   .sj-stories-row{
     gap:12px!important;
   }
   .sj-stories-row .sj-story-card{
-    flex:0 0 116px!important;
-    width:116px!important;
-    height:164px!important;
+    flex:0 0 108px!important;
+    width:108px!important;
+    height:126px!important;
   }
 }
