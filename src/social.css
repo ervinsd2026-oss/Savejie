@@ -3615,3 +3615,8 @@ html,body,.sj-app{
  .sj-welcome-people-note{right:0}
  .sj-name-fields{grid-template-columns:1fr;gap:12px}
 }
+
+
+/* Welcome hero: move the floating photos a little farther toward the page center. */
+@media(min-width:901px){.sj-welcome-people{transform:translateX(-56px)}}
+@media(max-width:900px) and (min-width:701px){.sj-welcome-people{transform:translateX(-46px)}}
