@@ -194,6 +194,8 @@ export default function AuthGate({ children }) {
           </div>
           <form onSubmit={submit}>
             {resetMode==='request' ? <>
+              <label>{t('E-pasts')}<input type="email" value={form.email} onChange={e=>change('email',e.target.value)} placeholder="tavs@epasts.lv" autoComplete="email" required autoFocus/></label>
+              <p className="auth-subtitle">Uz norādīto e-pastu nosūtīsim drošu, vienreiz izmantojamu saiti. Tā būs derīga 30 minūtes.</p>
             </> : resetMode==='confirm' ? <>
               <label>{t('Jaunā parole')}<input type="password" value={resetPassword} onChange={e=>setResetPassword(e.target.value)} placeholder="Vismaz 10 rakstzīmes" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
               <label>{t('Atkārto jauno paroli')}<input type="password" value={resetPasswordConfirm} onChange={e=>setResetPasswordConfirm(e.target.value)} placeholder="Ievadi paroli vēlreiz" autoComplete="new-password" required minLength={10} maxLength={128}/></label>
