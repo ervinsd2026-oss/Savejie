@@ -3303,10 +3303,13 @@ html,body,.sj-app{
     gap:10px!important;
     padding:4px 1px 8px!important;
   }
-  .sj-stories-row .sj-story-card{
+  .sj-app .sj-layout .sj-main .sj-stories .sj-stories-row > .sj-story-card{
     flex:0 0 104px!important;
     width:104px!important;
+    min-width:104px!important;
     height:450px!important;
+    min-height:450px!important;
+    max-height:450px!important;
   }
 }
 @media(max-width:700px){
@@ -3316,9 +3319,12 @@ html,body,.sj-app{
   .sj-stories-row{
     gap:10px!important;
   }
-  .sj-stories-row .sj-story-card{
+  .sj-app .sj-layout .sj-main .sj-stories .sj-stories-row > .sj-story-card{
     flex:0 0 92px!important;
     width:92px!important;
+    min-width:92px!important;
     height:260px!important;
+    min-height:260px!important;
+    max-height:260px!important;
   }
 }
