@@ -17,7 +17,7 @@ export async function onRequest({request,env,params}){
   const conversation=await env.DB.prepare("SELECT c.id,c.title,c.is_group,c.created_by,gd.description,CASE WHEN gd.cover_key IS NOT NULL THEN '/api/group-media/'||c.id ELSE NULL END AS cover_url FROM conversations c LEFT JOIN group_details gd ON gd.group_id=c.id WHERE c.id=?").bind(id).first();
   if(!conversation)return json({error:"Saruna nav atrasta."},404);
   const isGroup=!!conversation.is_group;
-  const other=isGroup?null:await env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url FROM conversation_members cm JOIN users u ON u.id=cm.user_id WHERE cm.conversation_id=? AND cm.user_id<>? LIMIT 1").bind(id,me.id).first();
+  const other=isGroup?null:await env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url,u.subscription_plan,u.subscription_status,u.subscription_ends_at FROM conversation_members cm JOIN users u ON u.id=cm.user_id WHERE cm.conversation_id=? AND cm.user_id<>? LIMIT 1").bind(id,me.id).first();
   if(!isGroup&&!other)return json({error:"Sarunas dalībnieks nav atrasts."},404);
   if(request.method==="GET"){
    await env.DB.prepare("INSERT OR IGNORE INTO message_reads(message_id,user_id) SELECT m.id,? FROM messages m WHERE m.conversation_id=? AND m.sender_id<>? AND NOT EXISTS(SELECT 1 FROM message_deletions d WHERE d.message_id=m.id AND d.user_id=?)").bind(me.id,id,me.id,me.id).run();
