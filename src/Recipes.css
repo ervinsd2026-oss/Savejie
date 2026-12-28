@@ -115,3 +115,9 @@
 .sj-community-recipe-dropdown{position:absolute;right:13px;top:254px;z-index:5;min-width:145px;padding:5px;border:1px solid #765532;border-radius:10px;background:#211c19;box-shadow:0 10px 24px #0008}
 .sj-community-recipe-dropdown button{width:100%;padding:10px 12px;border:0;border-radius:7px;background:transparent;color:#f0c58e;text-align:left;font-size:11px;font-weight:700;cursor:pointer}
 .sj-community-recipe-dropdown button:hover{background:#49321f}
+
+.sj-community-checkout-preview{display:grid;gap:6px;margin-top:8px;padding:13px 14px;border:1px solid #765532;border-radius:11px;background:linear-gradient(120deg,#30251d,#201c1a)}
+.sj-community-checkout-preview>span{color:#d9a65f;font-size:9px;font-weight:800;letter-spacing:1.4px}
+.sj-community-checkout-preview>strong{display:flex;justify-content:space-between;gap:12px;color:#f5e8d8;font-size:12px}
+.sj-community-checkout-preview>strong b{color:#f0c17b;font-size:14px}
+.sj-community-checkout-preview>small{color:#b9aa9b;font-size:10px;line-height:1.55}
