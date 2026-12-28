@@ -27,7 +27,7 @@ export async function sendVerificationEmail(DB, env, user) {
   const token = b64(tokenBytes).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
   const tokenHash = await hashToken(token);
   const expiresAt = new Date(Date.now()+24*60*60*1000).toISOString();
-  await DB.prepare("DELETE FROM email_verification_tokens WHERE user_id=?").bind(user.id).run();
+  await DB.prepare("DELETE FROM email_verification_tokens WHERE expires_at<=?").bind(new Date().toISOString()).run();
   await DB.prepare("INSERT INTO email_verification_tokens(token_hash,user_id,expires_at) VALUES(?,?,?)").bind(tokenHash,user.id,expiresAt).run();
   const link = "https://www.xn--savjie-r3a.id.lv/?verify="+encodeURIComponent(token);
   const from = env.SAVIEJIE_FROM_EMAIL || "Savējie <noreply@savejie.id.lv>";
