@@ -44,7 +44,7 @@ export async function onRequest({request,env}){
  const options=DEFAULT_OPTIONS;
  if(request.method==="GET"){
   const rows=await env.DB.prepare("SELECT r.id,r.user_id,r.title,r.description,r.category,r.prep_minutes,r.servings,r.kcal,r.cost_cents,r.ingredients_json,r.steps_json,r.visibility_days,r.expires_at,r.created_at,u.display_name,u.username,u.avatar_url FROM community_recipes r JOIN users u ON u.id=r.user_id WHERE r.expires_at>? ORDER BY r.created_at DESC LIMIT 100").bind(new Date().toISOString()).all();
-  return json({paymentsEnabled:/^sk_live_/.test(String(env.STRIPE_SECRET_KEY||"").trim())&&!!String(env.STRIPE_WEBHOOK_SECRET||"").trim(),isAdmin:isAdminUser(user),currentUserId:user.id,visibilityOptions:options,recipes:(rows.results||[]).map(r=>({...r,time:r.prep_minutes,ingredients:JSON.parse(r.ingredients_json||"[]").map(x=>[x.name,x.amount,""]),steps:JSON.parse(r.steps_json||"[]"),image:"/api/community-recipe-media/"+r.id,intro:r.description,protein:0,difficulty:"Kopienas recepte",tag:"Lietotāja recepte",cost:"~"+(r.cost_cents/100).toFixed(2).replace(".",",")+" €",image_url:"/api/community-recipe-media/"+r.id,community:true}))});
+  return json({paymentsEnabled:/^(sk|rk)_live_/.test(String(env.STRIPE_SECRET_KEY||"").trim())&&!!String(env.STRIPE_WEBHOOK_SECRET||"").trim(),isAdmin:isAdminUser(user),currentUserId:user.id,visibilityOptions:options,recipes:(rows.results||[]).map(r=>({...r,time:r.prep_minutes,ingredients:JSON.parse(r.ingredients_json||"[]").map(x=>[x.name,x.amount,""]),steps:JSON.parse(r.steps_json||"[]"),image:"/api/community-recipe-media/"+r.id,intro:r.description,protein:0,difficulty:"Kopienas recepte",tag:"Lietotāja recepte",cost:"~"+(r.cost_cents/100).toFixed(2).replace(".",",")+" €",image_url:"/api/community-recipe-media/"+r.id,community:true}))});
  }
  if(request.method==="DELETE"){
   const id=String(new URL(request.url).searchParams.get("id")||"").trim();
@@ -84,7 +84,7 @@ export async function onRequest({request,env}){
   }catch(error){await env.MEDIA.delete(key).catch(()=>{});throw error}
  }
  const stripeSecret=String(env.STRIPE_SECRET_KEY||"").trim();
- if(!/^sk_live_/.test(stripeSecret)||!String(env.STRIPE_WEBHOOK_SECRET||"").trim()){await env.MEDIA.delete(key).catch(()=>{});return json({error:"Stripe Live maksājumi vēl nav pilnībā konfigurēti. Pārbaudi Live API un webhook atslēgas."},503)}
+ if(!/^(sk|rk)_live_/.test(stripeSecret)||!String(env.STRIPE_WEBHOOK_SECRET||"").trim()){await env.MEDIA.delete(key).catch(()=>{});return json({error:"Stripe Live maksājumi vēl nav pilnībā konfigurēti. Pārbaudi Live API un webhook atslēgas."},503)}
  const orderId=crypto.randomUUID(),amount=option.price_cents;
  try{
   await env.DB.prepare("INSERT INTO community_recipe_orders_live (id,recipe_id,user_id,payload_json,image_key,image_type,visibility_days,amount_cents) VALUES (?,?,?,?,?,?,?,?)").bind(orderId,recipeId,user.id,JSON.stringify(payload),key,image.type,days,amount).run();
