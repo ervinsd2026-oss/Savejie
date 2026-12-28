@@ -60,7 +60,7 @@ function rawTag(item, name) {
 }
 
 function attribute(item, tagName, attributeName) {
-  const match = item.match(new RegExp("<" + tagName + "\\b[^>]*\\b" + attributeName + "=\\"([^\\"]+)\\"[^>]*>", "i"));
+  const match = item.match(new RegExp('<' + tagName + '\\b[^>]*\\b' + attributeName + '="([^"]+)"', 'i'));
   return match ? decodeXml(match[1]) : '';
 }
 
