@@ -2,7 +2,7 @@ import { currentUser, isAdminUser } from "./_auth.js";
 import { getPlan } from "./_premium.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 
-const GIFTS=[
+export const GIFTS=[
 {id:"rose",name:"Sarkana roze",price:250,art:"https://mint.gg/free-3d-models/png/red-rose-flower.png",category:"flowers"},
 {id:"bouquet",name:"Rozā rožu pušķis",price:250,art:"https://mint.gg/free-3d-models/png/pink-rose-bouquet.png",category:"flowers"},
 {id:"tulips",name:"Sarkano tulpju pušķis",price:250,art:"https://mint.gg/free-3d-models/png/red-tulip-bouquet.png",category:"flowers"},
