@@ -14,8 +14,6 @@ export async function onRequest({request,env}){
  const origin=new URL(request.url).origin;
  const form=new URLSearchParams();
  form.set("mode","subscription");
- const integrationSuffix=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>"abcdefghijklmnopqrstuvwxyz"[b%26]).join("");
- form.set("integration_identifier","savejie_sub_"+integrationSuffix);
  form.set("success_url",origin+"/?subscription=success");
  form.set("cancel_url",origin+"/?subscription=cancelled");
  form.set("client_reference_id",user.id);
@@ -30,7 +28,7 @@ export async function onRequest({request,env}){
  let response,result;
  try{response=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{authorization:"Bearer "+env.STRIPE_SECRET_KEY,"content-type":"application/x-www-form-urlencoded"},body:form});result=await response.json().catch(()=>({}));}
  catch(error){console.error("Savējie subscription checkout network error:",error?.message);return json({error:"Neizdevās savienoties ar Stripe. Pārbaudi interneta savienojumu un mēģini vēlreiz."},502)}
- if(!response.ok)return json({error:result?.error?.message||"Neizdevās izveidot maksājumu."},502);
+ if(!response.ok){console.error("Savējie subscription Stripe checkout error:",result?.error?.type,result?.error?.code,result?.error?.message);return json({error:result?.error?.message||"Neizdevās izveidot maksājumu."},502)}
  if(result.customer)await env.DB.prepare("UPDATE users SET stripe_customer_id=? WHERE id=?").bind(result.customer,user.id).run();
  return json({url:result.url});
 }
