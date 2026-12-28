@@ -14,7 +14,7 @@ async function stripe(env,path,method="GET",params){
 async function targetPrice(env,product,plan){
  const amount=plan==="premium_plus"?499:299;
  const list=await stripe(env,"prices?product="+encodeURIComponent(product)+"&active=true&limit=100");
- const existing=(list.data||[]).find(p=>p.currency==="eur"&&p.unit_amount===amount&&p.recurring?.interval==="month"&&!p.recurring?.interval_count);
+ const existing=(list.data||[]).find(p=>p.currency==="eur"&&p.unit_amount===amount&&p.recurring?.interval==="month"&&(p.recurring?.interval_count||1)===1);
  if(existing)return existing.id;
  const form=new URLSearchParams({product,currency:"eur",unit_amount:String(amount),"recurring[interval]":"month",nickname:plan==="premium_plus"?"Savējie Premium Plus":"Savējie Premium"});
  return (await stripe(env,"prices","POST",form)).id;
