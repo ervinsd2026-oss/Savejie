@@ -34,7 +34,7 @@ export default function Recipes(){
  const [recipeForm,setRecipeForm]=useState({title:'',description:'',category:'Vakariņas',prep_minutes:'25',servings:'2',kcal:'400',cost:'1.50',visibility_days:'7',ingredients:'',steps:''})
  const [recipeImage,setRecipeImage]=useState(null)
  const recipes=[...staticRecipes,...communityRecipes]
- useEffect(()=>{let live=true;fetch('/api/community-recipes',{credentials:'same-origin'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt kopienas receptes.');if(live)setCommunityRecipes(d.recipes||[])}).catch(()=>{});fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.json()).then(d=>{if(live&&d.user){const p=d.user.subscription_plan;setPlan(d.user.subscription_status==='active'&&['premium','premium_plus'].includes(p)?p:'free')}}).catch(()=>{});return()=>{live=false}},[])
+ useEffect(()=>{let live=true;fetch('/api/community-recipes',{credentials:'same-origin'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt kopienas receptes.');if(live){setCommunityRecipes(d.recipes||[]);setPlan(d.plan||'free')}}).catch(()=>{});return()=>{live=false}},[])
  const updateRecipeField=(key,value)=>setRecipeForm(v=>({...v,[key]:value}))
  const submitCommunityRecipe=async e=>{e.preventDefault();setFormError('');setFormSuccess('');if(!recipeImage){setFormError('Pievieno receptes fotoattēlu.');return}
   const parseLines=(value,ingredientsMode)=>value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{if(!ingredientsMode)return x;const p=x.split('|');return {name:(p[0]||'').trim(),amount:(p.slice(1).join('|')||'').trim()}})
