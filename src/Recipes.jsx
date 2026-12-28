@@ -90,6 +90,7 @@ export default function Recipes(){
      {visibilityOptions.map(option=><option key={option.days} value={String(option.days)} disabled={option.price_cents>0&&!paymentsEnabled}>{option.days} dienas — {option.price_cents===0?'bez maksas':(option.price_cents/100).toFixed(2).replace('.',',')+' €'}</option>)}
     </select>
     <small>Redzamības termiņu izvēlies atsevišķi no abonementa — tas nemaina Free, Premium vai Premium Plus plānu.{!paymentsEnabled&&" Maksājumi pašlaik nav pieejami."}</small>
+    {visibilityOptions.find(option=>option.days===Number(recipeForm.visibility_days))?.price_cents>0&&<div className="sj-community-checkout-preview"><span>MAKSĀJUMA KOPSAVILKUMS</span><strong>{visibilityOptions.find(option=>option.days===Number(recipeForm.visibility_days))?.days} dienu redzamība <b>{(visibilityOptions.find(option=>option.days===Number(recipeForm.visibility_days))?.price_cents/100).toFixed(2).replace('.',',')} €</b></strong><small>Vienreizējs maksājums. Turpinot, atvērsies droša Stripe Checkout maksājuma lapa. Recepte tiks publicēta tikai pēc maksājuma apstiprināšanas.</small></div>}
    </label>
    </div>
   {formError&&<p className="sj-community-form-error">{formError}</p>}
