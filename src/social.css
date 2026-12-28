@@ -3261,3 +3261,21 @@ html,body,.sj-app{
   background:linear-gradient(135deg,#30251c,#19191b);
   color:#ffc477;
 }
+
+
+/* Lasītavas virsraksti balti; paplašināts kopējais darbvirsmas izkārtojums. */
+.sj-app .sj-reading-room .sj-reading-article-body h3,
+.sj-app .sj-reading-room .sj-reading-article-body h3 a,
+.sj-app .sj-reading-room .sj-reading-article-body h3 a:visited,
+.sj-app .sj-reading-room .sj-reading-article-body h3 a:hover,
+.sj-app .sj-reading-room .sj-reading-article-body h3 a:focus{
+  color:#fff!important;
+}
+@media(min-width:1101px){
+  .sj-layout{
+    max-width:1360px;
+  }
+  .sj-reading-room{
+    max-width:1080px;
+  }
+}
