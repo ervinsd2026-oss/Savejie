@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Search, Clock3, Users, Flame, ChefHat, ArrowLeft, Leaf, Heart, Utensils, X, Plus, ImagePlus, CalendarDays } from 'lucide-react'
+import { Search, Clock3, Users, Flame, ChefHat, ArrowLeft, Leaf, Heart, Utensils, X, Plus, ImagePlus, CalendarDays, Eye } from 'lucide-react'
 import './Recipes.css'
 
 const baseRecipes = [
@@ -34,14 +34,14 @@ export default function Recipes(){
  const [recipeForm,setRecipeForm]=useState({title:'',description:'',category:'Vakariņas',prep_minutes:'25',servings:'2',kcal:'400',cost:'1.50',visibility_days:'7',ingredients:'',steps:''})
  const [recipeImage,setRecipeImage]=useState(null)
  const recipes=[...staticRecipes,...communityRecipes]
- useEffect(()=>{let live=true;fetch('/api/community-recipes',{credentials:'same-origin'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt kopienas receptes.');if(live){setCommunityRecipes(d.recipes||[]);setPlan(d.plan||'free')}}).catch(()=>{});return()=>{live=false}},[])
+ useEffect(()=>{let live=true;fetch('/api/community-recipes',{credentials:'same-origin'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt kopienas receptes.');if(live){setCommunityRecipes(d.recipes||[])}}).catch(()=>{});return()=>{live=false}},[])
  const updateRecipeField=(key,value)=>setRecipeForm(v=>({...v,[key]:value}))
  const submitCommunityRecipe=async e=>{e.preventDefault();setFormError('');setFormSuccess('');if(!recipeImage){setFormError('Pievieno receptes fotoattēlu.');return}
   const parseLines=(value,ingredientsMode)=>value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{if(!ingredientsMode)return x;const p=x.includes(' - ')?x.split(/\s+-\s+/):x.split('|');return {name:(p[0]||'').trim(),amount:(p.slice(1).join(' - ')||'').trim()}})
   const ingredients=parseLines(recipeForm.ingredients,true),steps=parseLines(recipeForm.steps,false)
   if(ingredients.some(x=>!x.name||!x.amount)){setFormError('Sastāvdaļas raksti formā: Produkts - daudzums.');return}
   const fd=new FormData();Object.entries(recipeForm).forEach(([k,v])=>fd.append(k,v));fd.set('ingredients',JSON.stringify(ingredients));fd.set('steps',JSON.stringify(steps));fd.set('image',recipeImage)
-  setSending(true);try{const response=await fetch('/api/community-recipes',{method:'POST',credentials:'same-origin',body:fd});const data=await response.json();if(!response.ok)throw new Error(data.error||'Neizdevās publicēt recepti.');setFormSuccess('Recepte publicēta! Tā tagad ir redzama arī citiem Savējie lietotājiem.');setRecipeForm({title:'',description:'',category:'Vakariņas',prep_minutes:'25',servings:'2',kcal:'400',cost:'1.50',visibility_days:'7',ingredients:'',steps:''});setRecipeImage(null);const list=await fetch('/api/community-recipes',{credentials:'same-origin'}).then(r=>r.json());setCommunityRecipes(list.recipes||[]);setShowForm(false)}catch(err){setFormError(err.message)}finally{setSending(false)}
+  setSending(true);try{const response=await fetch('/api/community-recipes',{method:'POST',credentials:'same-origin',body:fd});const data=await response.json();if(!response.ok)throw new Error(data.error||'Neizdevās publicēt recepti.');if(data.url){window.location.assign(data.url);return}setFormSuccess('Recepte publicēta bez maksas! Tā būs redzama 7 dienas un pieejama citiem Savējie lietotājiem.');setRecipeForm({title:'',description:'',category:'Vakariņas',prep_minutes:'25',servings:'2',kcal:'400',cost:'1.50',visibility_days:'7',ingredients:'',steps:''});setRecipeImage(null);const list=await fetch('/api/community-recipes',{credentials:'same-origin'}).then(r=>r.json());setCommunityRecipes(list.recipes||[]);setShowForm(false)}catch(err){setFormError(err.message)}finally{setSending(false)}
  }
  const filtered=useMemo(()=>recipes.filter(r=>(category==='Visas receptes'||r.category===category||(category==='Pusdienas'&&['Lēti','Veselīgi'].includes(r.category)))&&(r.title+' '+r.intro+' '+r.category+' '+r.ingredients.map(x=>x[0]).join(' ')).toLocaleLowerCase('lv-LV').includes(query.toLocaleLowerCase('lv-LV'))),[category,query,communityRecipes])
  const openRecipe=r=>{setSelected(r);setServings(r.servings)}
@@ -64,7 +64,7 @@ export default function Recipes(){
    <label className="wide">Sastāvdaļas un daudzumi<textarea required rows="5" value={recipeForm.ingredients} onChange={e=>updateRecipeField('ingredients',e.target.value)} placeholder={'Kartupeļi - 300 g\nSīpols - 1 gab.\nEļļa - 1 ēdamkarote'}/><small>Katra sastāvdaļa atsevišķā rindā: produkts - daudzums.</small></label>
    <label className="wide">Pagatavošana soli pa solim<textarea required rows="6" value={recipeForm.steps} onChange={e=>updateRecipeField('steps',e.target.value)} placeholder={'Nomazgā un sagriez dārzeņus.\nUzkarsē pannu un pievieno eļļu.\nCep, līdz dārzeņi kļūst mīksti.'}/><small>Katru pagatavošanas soli raksti jaunā rindā.</small></label>
    <label className="wide sj-community-upload"><span><ImagePlus/> Receptes fotoattēls</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setRecipeImage(e.target.files?.[0]||null)}/><small>{recipeImage?recipeImage.name:'Pievieno ēdiena fotoattēlu (JPG, PNG vai WEBP, līdz 8 MB).'}</small></label>
-   <label className="wide">Cik ilgi recepte būs redzama?
+   <label className="wide"><span className="sj-community-duration-label"><Eye size={16}/> Cik ilgi recepte būs redzama?</span>
     <select value={recipeForm.visibility_days} onChange={e=>updateRecipeField('visibility_days',e.target.value)}>
      <option value="7">7 dienas</option>
      {plan!=='free'&&<option value="30">1 mēnesi</option>}
