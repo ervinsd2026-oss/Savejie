@@ -1,6 +1,7 @@
 import { currentUser } from "./_auth.js";
 import { sendPushToUser } from "./_push.js";
 import { storageAllowance, formatBytes } from "./_premium.js";
+import { validateVideoDuration } from "./_media.js";
 async function ensureMarketplaceLink(db){
  await db.prepare(`CREATE TABLE IF NOT EXISTS marketplace_listings(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,description TEXT NOT NULL,category TEXT NOT NULL,price REAL,price_type TEXT NOT NULL DEFAULT 'fixed',condition TEXT NOT NULL,brand TEXT NOT NULL DEFAULT '',location TEXT NOT NULL DEFAULT '',delivery TEXT NOT NULL DEFAULT 'agreement',phone TEXT NOT NULL DEFAULT '',media_keys TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),expires_at TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','sold','removed')))`).run();
  try{await db.prepare("ALTER TABLE marketplace_listings ADD COLUMN phone TEXT NOT NULL DEFAULT ''").run()}catch(e){}
@@ -121,6 +122,7 @@ export async function onRequest({request,env}){
   }
 
   if(body.length>2000)return json({error:"Ieraksts nedrīkst pārsniegt 2000 rakstzīmes."},400);
+  if(file&&String(file.type||"").startsWith("video/")){const durationCheck=await validateVideoDuration(file,60);if(!durationCheck.ok)return json({error:durationCheck.error},400)}
   let commercialProbability=0;
   try{
    commercialProbability=await classifyCommercialContent(env,body,file,moderationFiles);
