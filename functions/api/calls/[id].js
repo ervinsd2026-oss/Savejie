@@ -45,7 +45,7 @@ export async function onRequest({request,env,params}){
    if(callerPlan?.subscription_status!=="active"||callerPlan?.subscription_plan!=="premium_plus"||(callerPlan.subscription_ends_at&&callerPlan.subscription_ends_at<=new Date().toISOString()))return json({error:"Zvani pieejami tikai tad, ja zvanu sāk aktīvs Premium Plus abonents."},403);
    const rows=await env.DB.prepare("SELECT id,signal_type,payload,created_at FROM call_signals WHERE call_id=? AND recipient_id=? ORDER BY created_at,id LIMIT 100").bind(callId,me.id).all();
    const signals=(rows.results||[]).map(x=>({...x,payload:JSON.parse(x.payload)}));
-   if(rows.results?.length)await env.DB.prepare("DELETE FROM call_signals WHERE call_id=? AND recipient_id=?").bind(callId,me.id).run();
+   if(rows.results?.length)await env.DB.prepare("DELETE FROM call_signals WHERE call_id=? AND recipient_id=? AND signal_type<>'offer'").bind(callId,me.id).run();
    return json({signals,other});
   }
   return json({error:"Nepareiza metode."},405);
