@@ -63,7 +63,7 @@ function rawTag(item, name) {
 
 function attributeFromTag(tagText, attributeName) {
   const wanted = attributeName.toLowerCase();
-  const matches = tagText.matchAll(/([:\\w-]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g);
+  const matches = tagText.matchAll(/([:\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g);
   for (const match of matches) {
     if (match[1].toLowerCase() === wanted) {
       return decodeXml(match[2] ?? match[3] ?? '');
