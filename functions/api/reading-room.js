@@ -61,7 +61,8 @@ function rawTag(item, name) {
 }
 
 function attributeFromTag(tagText, attributeName) {
-  const match = tagText.match(new RegExp('(?:^|\\\\s)' + attributeName + '\\\\s*=\\\\s*(?:"([^"]*)"|\\\\'([^\\\\']*)\\\\')', 'i'));
+  const pattern = new RegExp("(?:^|\\\\s)" + attributeName + "\\\\s*=\\\\s*(?:\"([^\"]*)\"|'([^']*)')", "i");
+  const match = tagText.match(pattern);
   return match ? decodeXml(match[1] ?? match[2] ?? '') : '';
 }
 
