@@ -3023,3 +3023,7 @@ body{background-color:#101012;}
   .sj-thread-head>div{min-width:0}
   .sj-message-composer{flex:none}
 }
+
+/* Mobile-only shortcuts in the hamburger menu; desktop navigation remains unchanged. */
+.sj-mobile-menu-only{display:none!important}
+@media(max-width:700px){.sj-sidebar nav button.sj-mobile-menu-only{display:flex!important}}
