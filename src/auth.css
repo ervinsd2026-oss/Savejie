@@ -113,3 +113,8 @@
 .auth-advertise-link a:hover{text-decoration:underline}
 .auth-advertise-link a:focus-visible{outline:2px solid #e8bd79;outline-offset:3px}
 @media(max-width:600px){.auth-advertise-link{justify-content:space-between;font-size:11px;padding:11px}}
+
+/* Country of residence field added without replacing the existing registration layout. */
+.auth-card .auth-country-select{width:100%;height:44px;min-width:0;padding:0 12px;border:1px solid #494147;border-radius:10px;background:#242124;color:#f5eee5;font:12px 'Shantell Sans',sans-serif;outline:none}
+.auth-card .auth-country-select:focus{border-color:#e5ad5c;box-shadow:0 0 0 3px rgba(255,174,53,.15)}
+.auth-card .auth-country-select option{background:#17171b;color:#f5eee5}
