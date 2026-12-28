@@ -1,12 +1,15 @@
 const FEEDS = {
-  latvija: [{ name: 'LSM · Latvijā', url: 'https://www.lsm.lv/rss/?lang=lv&catid=20' }, { name: 'LSM · Reģioni', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22679' }],
+  latvija: [{ name: 'LSM · Latvijā', url: 'https://www.lsm.lv/rss/?lang=lv&catid=20' }, { name: 'LSM · Rīga', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22695' }, { name: 'LSM · Reģioni', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22679' }],
   pasaule: [{ name: 'LSM · Pasaulē', url: 'https://www.lsm.lv/rss/?lang=lv&catid=21' }],
   sports: [
     { name: 'LSM · Sports', url: 'https://www.lsm.lv/rss/?lang=lv&catid=15' },
     { name: 'LSM · Futbols', url: 'https://www.lsm.lv/rss/?lang=lv&catid=54' },
     { name: 'LSM · Hokejs', url: 'https://www.lsm.lv/rss/?lang=lv&catid=32' },
     { name: 'LSM · Basketbols', url: 'https://www.lsm.lv/rss/?lang=lv&catid=33' },
-    { name: 'LSM · Teniss', url: 'https://www.lsm.lv/rss/?lang=lv&catid=101' }
+    { name: 'LSM · Teniss', url: 'https://www.lsm.lv/rss/?lang=lv&catid=101' },
+    { name: 'LSM · Volejbols', url: 'https://www.lsm.lv/rss/?lang=lv&catid=102' },
+    { name: 'LSM · Vieglatlētika', url: 'https://www.lsm.lv/rss/?lang=lv&catid=78' },
+    { name: 'LSM · Ziemas sports', url: 'https://www.lsm.lv/rss/?lang=lv&catid=12673' }
   ],
   izklaide: [{ name: 'LSM · Izklaide', url: 'https://www.lsm.lv/rss/?lang=lv&catid=23' }, { name: 'LSM · Kultūra', url: 'https://www.lsm.lv/rss/?lang=lv&catid=67' }],
   kultura: [{ name: 'LSM · Kultūra', url: 'https://www.lsm.lv/rss/?lang=lv&catid=67' }],
@@ -18,6 +21,7 @@ const FEEDS = {
     { name: 'LSM · Pasaulē', url: 'https://www.lsm.lv/rss/?lang=lv&catid=21' },
     { name: 'LSM · Ekonomika', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22' },
     { name: 'LSM · Reģioni', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22679' },
+    { name: 'LSM · Rīga', url: 'https://www.lsm.lv/rss/?lang=lv&catid=22695' },
     { name: 'LSM · Sports', url: 'https://www.lsm.lv/rss/?lang=lv&catid=15' },
     { name: 'LSM · Kultūra', url: 'https://www.lsm.lv/rss/?lang=lv&catid=67' },
     { name: 'LSM · Izklaide', url: 'https://www.lsm.lv/rss/?lang=lv&catid=23' },
@@ -42,19 +46,43 @@ function tag(item, name) {
   return match ? decodeXml(match[1].replace(/<[^>]+>/g, '')) : '';
 }
 
+function safeMediaUrl(value) {
+  if (!value) return '';
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' && (parsed.hostname === 'lsm.lv' || parsed.hostname.endsWith('.lsm.lv')) ? parsed.href : '';
+  } catch { return ''; }
+}
+
+function attribute(item, tagName, attributeName) {
+  const match = item.match(new RegExp('<' + tagName + '\\b[^>]*\\b' + attributeName + '=["\\']([^"\\']+)["\\'][^>]*>', 'i'));
+  return match ? decodeXml(match[1]) : '';
+}
+
 function parseFeed(xml, source) {
   const items = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
   return items.map(item => {
     const title = tag(item, 'title');
     const link = tag(item, 'link');
     const published = tag(item, 'pubDate') || tag(item, 'dc:date');
+    const description = tag(item, 'description');
+    const encoded = tag(item, 'content:encoded');
+    const enclosureUrl = attribute(item, 'enclosure', 'url');
+    const enclosureType = attribute(item, 'enclosure', 'type');
+    const mediaContentUrl = attribute(item, 'media:content', 'url');
+    const mediaThumbnailUrl = attribute(item, 'media:thumbnail', 'url');
+    const htmlImage = (encoded || description).match(/<img[^>]+src=["']([^"']+)["']/i);
+    const imageUrl = safeMediaUrl(mediaContentUrl) || safeMediaUrl(mediaThumbnailUrl) ||
+      safeMediaUrl(enclosureType.startsWith('image/') ? enclosureUrl : '') ||
+      safeMediaUrl(htmlImage?.[1] || '');
+    const videoUrl = enclosureType.startsWith('video/') ? safeMediaUrl(enclosureUrl) : '';
     const date = published && !Number.isNaN(Date.parse(published)) ? new Date(published).toISOString() : null;
     let safeUrl = '';
     try {
       const parsed = new URL(link);
       if (parsed.protocol === 'https:' && (parsed.hostname === 'www.lsm.lv' || parsed.hostname === 'lsm.lv')) safeUrl = parsed.href;
     } catch {}
-    return title && safeUrl ? { title, url: safeUrl, publishedAt: date, source } : null;
+    return title && safeUrl ? { title, url: safeUrl, publishedAt: date, source, imageUrl: imageUrl || null, videoUrl: videoUrl || null, description: description.replace(/<[^>]+>/g, '').slice(0, 280) || null } : null;
   }).filter(Boolean);
 }
 
