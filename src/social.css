@@ -3376,3 +3376,6 @@ html,body,.sj-app{
 .sj-story-menu button:hover{background:#ffffff10}
 .sj-story-controls .sj-story-views{cursor:pointer}
 .sj-story-controls .sj-story-views:disabled{opacity:.82;cursor:default}
+
+/* Show the explicit Home entry only in the mobile menu */
+.sj-sidebar nav button.sj-mobile-home-nav{display:none}@media(max-width:700px){.sj-sidebar nav button.sj-mobile-home-nav{display:flex}}
