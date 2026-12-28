@@ -14,9 +14,9 @@ function validHttpUrl(value){
 
 export async function onRequest({request,env}){
   if(!env.DB)return json({error:"Datubāze nav pieslēgta."},503);
-  const me=await currentUser(request,env);
-  if(!me)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
   try{
+    const me=await currentUser(request,env);
+    if(!me)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
     await ensureAds(env.DB);
     await expireAds(env);
     if(request.method==="GET"){
