@@ -71,7 +71,7 @@ export default function InfoPage({page='noteikumi'}){
      <p><b>Sīkdatnes un tehniskie dati.</b> Platforma izmanto tehniskos datus, kas nepieciešami konta sesijai, drošībai un pakalpojuma darbībai. Sīkdatņu un tehnisko žurnālu izmantošana tiek ierobežota ar platformas darbībai, drošībai un funkciju nodrošināšanai nepieciešamajiem mērķiem. Ja vēlies uzzināt vairāk par datu apstrādi, raksti uz savejie.id@gmail.com.</p>
     </section>}
     {data.note&&<p className="sj-info-note"><Clock3 size={16}/>{data.note}</p>}
-    <div className="sj-info-bottom-nav"><a href="/reklama">Reklāma <ExternalLink size={13}/></a>{links.filter(([id])=>id!==page).map(([id,label])=><a key={id} href={'/'+(id==='par'?'par-mums':id)}>{label} <ExternalLink size={13}/></a>)}</div>
+    <div className="sj-info-bottom-nav"><a href="/reklama">Reklāma <ExternalLink size={13}/></a><a href="mailto:savejie.id@gmail.com">Sazināties: savejie.id@gmail.com <ExternalLink size={13}/></a>{links.filter(([id])=>id!==page).map(([id,label])=><a key={id} href={'/'+(id==='par'?'par-mums':id)}>{label} <ExternalLink size={13}/></a>)}</div>
    </article>
   </div><footer className="sj-info-footer"><span>© {new Date().getFullYear()} Savējie</span><span>Vieta savējiem.</span></footer>
  </main>
