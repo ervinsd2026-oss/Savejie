@@ -97,3 +97,17 @@
 .sj-community-submit{margin-top:18px;min-width:190px}.sj-community-submit:disabled{opacity:.55;cursor:wait}
 .sj-community-form-error{margin:14px 0 0;color:#ffaaa0;font-size:12px}.sj-community-recipe-success{margin:0 0 16px;padding:12px 15px;border:1px solid #56724b;border-radius:10px;background:#263022;color:#d5edc7;font-size:12px}
 @media(max-width:650px){.sj-community-recipe-cta{align-items:flex-start;flex-direction:column;padding:20px}.sj-community-recipe-cta>button{width:100%}.sj-community-recipe-form{padding:17px}.sj-community-form-grid{grid-template-columns:1fr}.sj-community-form-grid label.wide{grid-column:auto}.sj-community-submit{width:100%}}
+
+/* Community recipe administration and owner actions */
+.sj-community-admin-settings{margin:0 0 22px;padding:20px;border:1px solid #765532;border-radius:16px;background:linear-gradient(145deg,#29221f,#19191b);color:#f3e5d4}
+.sj-community-admin-settings h3{margin:6px 0;color:#f8ecdf;font-size:17px}.sj-community-admin-settings p{margin:0 0 14px;color:#b9aa9b;font-size:11px}
+.sj-community-admin-row{display:flex;align-items:end;gap:12px;margin:9px 0;padding:10px;border:1px solid #45362b;border-radius:10px;background:#1d1a19}
+.sj-community-admin-row label{display:grid;gap:5px;flex:1;color:#e4d4c3;font-size:10px;font-weight:700}
+.sj-community-admin-row input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #514033;border-radius:8px;background:#141313;color:#f4e8d9}
+.sj-community-admin-row button,.sj-community-admin-actions button{padding:9px 12px;border:1px solid #765532;border-radius:8px;background:#2c241e;color:#edc58e;font-size:10px;font-weight:700;cursor:pointer}
+.sj-community-admin-actions{display:flex;gap:9px;margin-top:12px}.sj-community-admin-actions button:last-child{background:linear-gradient(135deg,#a8753c,#76502c);color:#fff3df}
+.sj-community-admin-settings>small{display:block;margin-top:10px;color:#eac18a;font-size:11px}
+.sj-recipe-card{position:relative}
+.sj-community-recipe-menu{position:absolute;right:13px;top:216px;z-index:3;width:34px;height:34px;display:grid;place-items:center;border:1px solid #725333;border-radius:10px;background:#211c19eF;color:#efc17d;cursor:pointer}
+.sj-community-recipe-menu:hover{background:#49321f}
+@media(max-width:650px){.sj-community-admin-row{flex-wrap:wrap}.sj-community-admin-row label{min-width:40%}.sj-community-admin-row button{width:100%}.sj-community-admin-actions{flex-direction:column}.sj-community-admin-actions button{width:100%}}
