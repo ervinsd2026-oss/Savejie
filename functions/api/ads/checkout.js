@@ -11,7 +11,7 @@ async function stripeRequest(path,secret,body){
 }
 export async function onRequest({request,env}){
  if(request.method!=="POST")return json({error:"Nepareiza pieprasījuma metode."},405);
- if(!env.DB||!env.STRIPE_SECRET_KEY)return json({error:"Maksājumu sistēma vēl nav konfigurēta."},503);
+ if(!env.DB||!env.STRIPE_SECRET_KEY||!env.STRIPE_WEBHOOK_SECRET)return json({error:"Maksājumu sistēma nav pilnībā konfigurēta."},503);
  let body;try{body=await request.json()}catch{return json({error:"Nepareizs pieprasījums."},400)}
  const id=String(body.id||"").trim(),guest=body.guest===true,email=String(body.contactEmail||"").trim().toLowerCase();
  if(!id)return json({error:"Pasūtījums nav norādīts."},400);
