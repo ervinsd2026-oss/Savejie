@@ -19,12 +19,14 @@ export async function onRequest({request,env}){
     await ensureAds(env.DB);
     await expireAds(env);
     if(request.method==="GET"){
-      const [active,own]=await Promise.all([
-        env.DB.prepare("SELECT a.id,a.plan_id,a.plan_name,a.duration_days,a.business,a.title,a.category,a.description,a.website,a.contact,a.cta,a.media_type,a.created_at,a.expires_at,u.display_name,u.username,u.avatar_url FROM ads a JOIN users u ON u.id=a.user_id WHERE a.status='active' AND a.payment_status='paid' AND a.expires_at>? ORDER BY a.created_at DESC LIMIT 100").bind(new Date().toISOString()).all(),
+      const [active,guestActive,own]=await Promise.all([
+        env.DB.prepare("SELECT a.id,a.plan_id,a.plan_name,a.duration_days,a.business,a.title,a.category,a.description,a.website,a.contact,a.cta,a.media_type,a.created_at,a.expires_at,u.display_name,u.username,u.avatar_url,0 AS is_guest FROM ads a JOIN users u ON u.id=a.user_id WHERE a.status='active' AND a.payment_status='paid' AND a.expires_at>? ORDER BY a.created_at DESC LIMIT 100").bind(new Date().toISOString()).all(),
+        env.DB.prepare("SELECT id,plan_id,plan_name,duration_days,business,title,category,description,website,contact,cta,media_type,created_at,expires_at,business AS display_name,'' AS username,'' AS avatar_url,1 AS is_guest FROM guest_ads WHERE status='active' AND payment_status='paid' AND expires_at>? ORDER BY created_at DESC LIMIT 100").bind(new Date().toISOString()).all(),
         env.DB.prepare("SELECT id,plan_id,plan_name,duration_days,price_cents,business,title,category,description,website,contact,cta,media_type,status,payment_status,paid_at,expires_at,created_at FROM ads WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(me.id).all()
       ]);
+      const publicAds=[...(active.results||[]),...(guestActive.results||[])].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,100);
       return json({
-        ads:(active.results||[]).map(ad=>({...ad,media_url:"/api/ads-media/"+ad.id})),
+        ads:publicAds.map(ad=>({...ad,media_url:"/api/ads-media/"+ad.id})),
         my_ads:(own.results||[]).map(ad=>({...ad,price:(ad.price_cents/100).toFixed(2),media_url:ad.status==="active"?"/api/ads-media/"+ad.id:null}))
       });
     }
