@@ -3086,3 +3086,35 @@ html,body,.sj-app{
 .sj-delete-account-dialog input[placeholder="dzēst"]{text-transform:none!important;letter-spacing:normal!important;text-align:left;}
 .sj-delete-account-dialog .sj-delete-password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--text-secondary,#9aa0aa);cursor:pointer}
 .sj-delete-account-dialog .sj-delete-password-toggle:hover{background:rgba(127,127,127,.12);color:inherit}
+
+
+/* Desktop account-deletion dialog: keep password visibility control unmistakable. */
+@media(min-width:701px){
+  .sj-delete-account-dialog .sj-delete-password-wrap{width:100%;min-width:0}
+  .sj-delete-account-dialog .sj-delete-password-wrap .sj-delete-password-input{width:100%;min-width:0;padding-right:52px!important}
+  .sj-delete-account-dialog .sj-delete-password-wrap .sj-delete-password-toggle{
+    z-index:2!important;
+    display:grid!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+    right:8px;
+    width:36px;
+    height:36px;
+    border:1px solid #79634f!important;
+    border-radius:9px;
+    background:#302923!important;
+    color:#ffd28a!important;
+  }
+  .sj-delete-account-dialog .sj-delete-password-wrap .sj-delete-password-toggle svg{
+    display:block!important;
+    width:18px;
+    height:18px;
+    stroke:currentColor;
+  }
+  .sj-delete-account-dialog input[placeholder="dzēst"]{
+    text-transform:lowercase!important;
+    letter-spacing:normal!important;
+    text-align:left;
+  }
+}
