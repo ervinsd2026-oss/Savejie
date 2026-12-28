@@ -3007,3 +3007,19 @@ body{background-color:#101012;}
 
 /* Highlight the exact comment or reply opened from an activity notification. */
 .sj-notification-target-highlight{outline:2px solid rgba(224,184,103,.9);outline-offset:5px;border-radius:12px;background:rgba(224,184,103,.09);transition:background .25s ease,outline-color .25s ease}
+
+
+/* Mobile private chat: switch cleanly between inbox and the selected conversation. */
+.sj-chat-back{display:none}
+@media(max-width:760px){
+  .sj-messages-layout.has-selected-conversation .sj-message-inbox{display:none}
+  .sj-messages-layout:not(.has-selected-conversation) .sj-message-thread{display:none}
+  .sj-messages-layout{display:block;min-height:0}
+  .sj-message-thread{min-height:calc(100dvh - 190px);height:calc(100dvh - 190px);max-height:calc(100dvh - 190px)}
+  .sj-message-history{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}
+  .sj-thread-head{gap:8px;min-height:60px}
+  .sj-thread-head .sj-chat-back{display:inline-flex;align-items:center;justify-content:center;gap:2px;flex:none;min-height:36px;padding:5px 7px;border:1px solid #72513a;border-radius:9px;background:#30251e;color:#e6bc7e;font-size:10px;font-weight:750}
+  .sj-thread-head .sj-chat-back span{display:inline}
+  .sj-thread-head>div{min-width:0}
+  .sj-message-composer{flex:none}
+}
