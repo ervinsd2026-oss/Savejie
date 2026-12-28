@@ -148,7 +148,7 @@ export async function onRequestGet({ request }) {
   const url = new URL(request.url);
   const category = url.searchParams.get('category') || 'visi';
   const feeds = FEEDS[category] || FEEDS.visi;
-  const cacheKey = new Request(url.origin + '/api/reading-room?category=' + encodeURIComponent(category));
+  const cacheKey = new Request(url.origin + '/api/reading-room?category=' + encodeURIComponent(category) + '&v=2');
   const cache = caches.default;
   try {
     const cached = await cache.match(cacheKey);
