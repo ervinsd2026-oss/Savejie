@@ -111,7 +111,7 @@ export async function onRequest({request,env}){
     return json({ok:true,birthday:value});
    }
    if(body.action==="checkout"){
-    if(!env.STRIPE_SECRET_KEY)return json({error:"Maksājumu sistēma vēl nav konfigurēta. Pasūtījums netika izveidots."},503);
+    if(!env.STRIPE_SECRET_KEY||!env.STRIPE_WEBHOOK_SECRET)return json({error:"Maksājumu sistēma nav pilnībā konfigurēta. Pasūtījums netika izveidots."},503);
     const gift=GIFTS.find(g=>g.id===String(body.giftId||""));
     const recipientId=String(body.recipientId||"");
     const visibility=body.visibility==="private"?"private":"public";
