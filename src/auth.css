@@ -125,3 +125,7 @@
 .auth-verification-resend button{border:1px solid rgba(255,209,125,.45);border-radius:9px;padding:10px 12px;background:rgba(246,185,79,.1);color:#ffd17d;font:700 11px 'Shantell Sans',sans-serif;cursor:pointer}
 .auth-verification-resend button:disabled{opacity:.55;cursor:wait}
 .auth-verification-resend button:hover:not(:disabled){background:rgba(246,185,79,.2)}
+
+
+/* Friendly, clear 24-hour content reminder beneath the sign-in tagline. */
+.auth-expiry-note{max-width:390px;margin:10px auto 0;padding:10px 12px;border:1px solid rgba(232,190,130,.22);border-radius:11px;background:linear-gradient(110deg,rgba(195,143,72,.10),rgba(53,47,58,.38));color:#d7c7b2;font-size:10px;line-height:1.6;text-align:center}
