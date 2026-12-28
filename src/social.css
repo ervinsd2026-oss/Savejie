@@ -3617,9 +3617,9 @@ html,body,.sj-app{
 }
 
 
-/* Welcome hero: move the floating photos a little farther toward the page center. */
-@media(min-width:901px){.sj-welcome-people{transform:translateX(-68px)}}
-@media(max-width:900px) and (min-width:701px){.sj-welcome-people{transform:translateX(-54px)}}
+/* Welcome hero: final 2 mm nudge of the floating photos toward the page center. */
+@media(min-width:901px){.sj-welcome-people{transform:translateX(-76px)}}
+@media(max-width:900px) and (min-width:701px){.sj-welcome-people{transform:translateX(-62px)}}
 
 
 /* Welcome note: keep the photo collage clear and place the caption at the far right. */
