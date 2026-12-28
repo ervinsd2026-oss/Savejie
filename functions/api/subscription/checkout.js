@@ -25,7 +25,7 @@ export async function onRequest({request,env}){
  form.set("line_items[0][price_data][product_data][name]",name);
  form.set("metadata[user_id]",user.id);form.set("metadata[plan]",plan);
  form.set("subscription_data[metadata][user_id]",user.id);form.set("subscription_data[metadata][plan]",plan);
- if(user.stripe_customer_id)form.set("customer",user.stripe_customer_id);else form.set("customer_email",user.email);
+ form.set("customer_email",user.email);
  let response,result;
  try{response=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{authorization:"Bearer "+stripeKey(env),"content-type":"application/x-www-form-urlencoded"},body:form,signal:AbortSignal.timeout(12000)});result=await response.json().catch(()=>({}));}
  catch(error){console.error("Savējie subscription checkout network error:",error?.message);return json({error:"Neizdevās savienoties ar Stripe. Pārbaudi interneta savienojumu un mēģini vēlreiz."},502)}
