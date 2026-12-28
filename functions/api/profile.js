@@ -32,11 +32,15 @@ export async function onRequest({ request, env }) {
   if (request.method === "PUT") {
     let body;
     try { body = await request.json(); } catch { return json({ error: "Nepareizi ievadīti dati." }, 400); }
-    const displayName = String(body.displayName ?? sessionUser.display_name).trim();
+    // Vārds un uzvārds ir nemaināmi profila identitātes dati; lietotājs drīkst mainīt tikai lietotājvārdu.
+    const displayName = sessionUser.display_name;
+    const username = String(body.username ?? sessionUser.username).trim().toLowerCase();
     const bio = String(body.bio ?? sessionUser.bio ?? "").trim();
     const avatarUrl = String(body.avatarUrl ?? sessionUser.avatar_url ?? "").trim();
     const interests = cleanInterests(body.interests);
-    if (displayName.length < 2 || displayName.length > 48) return json({ error: "Vārdam un uzvārdam jābūt 2–48 rakstzīmes garam." }, 400);
+    if (!/^[a-z0-9_.]{3,24}$/.test(username)) return json({ error: "Lietotājvārdam jābūt 3–24 rakstzīmēm. Atļauti mazie burti, cipari, punkts un _." }, 400);
+    const usernameTaken = await env.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE AND id<>? LIMIT 1").bind(username,sessionUser.id).first();
+    if (usernameTaken) return json({ error: "Šis lietotājvārds jau ir aizņemts. Izvēlies citu." }, 409);
     if (bio.length > 500) return json({ error: "Apraksts nedrīkst pārsniegt 500 rakstzīmes." }, 400);
     if (avatarUrl && (!(/^(https:\/\/|\/api\/avatar\/)/i.test(avatarUrl)) || avatarUrl.length > 1000)) return json({ error: "Profila attēla adrese nav derīga." }, 400);
     const plusThemes = ["aurora","sapphire","rose","obsidian"];
@@ -48,7 +52,7 @@ export async function onRequest({ request, env }) {
     const activePlan = subscription?.subscription_status === "active" && ["premium","premium_plus"].includes(subscription.subscription_plan) && (!subscription.subscription_ends_at || subscription.subscription_ends_at > new Date().toISOString());
     if (!activePlan && requestedTheme !== "default") return json({ error: "Profila noformējuma tēmas pieejamas Premium abonentiem." }, 403);
     if (plusThemes.includes(requestedTheme) && sessionUser.subscription_plan !== "premium_plus") return json({ error: "Šī profila tēma pieejama tikai Premium Plus." }, 403);
-    await env.DB.prepare("UPDATE users SET display_name=?, bio=?, avatar_url=?, interests=?, profile_theme=? WHERE id=?").bind(displayName, bio, avatarUrl || null, JSON.stringify(interests), requestedTheme, sessionUser.id).run();
+    await env.DB.prepare("UPDATE users SET username=?, bio=?, avatar_url=?, interests=?, profile_theme=? WHERE id=?").bind(username, bio, avatarUrl || null, JSON.stringify(interests), requestedTheme, sessionUser.id).run();
     const updated = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests,profile_theme,subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(sessionUser.id).first();
     try { updated.interests = JSON.parse(updated.interests || "[]"); } catch { updated.interests = []; }
     return json({ user: updated });
