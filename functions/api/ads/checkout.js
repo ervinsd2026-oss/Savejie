@@ -3,9 +3,9 @@ import { ensureAds, ensureGuestAds } from "../_ads.js";
 
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 function integrationId(prefix){const alphabet="abcdefghijklmnopqrstuvwxyz";const bytes=crypto.getRandomValues(new Uint8Array(8));return prefix+"_"+Array.from(bytes,b=>alphabet[b%alphabet.length]).join("")}
-function hasLiveStripeKey(env){return typeof env.STRIPE_SECRET_KEY==="string"&&/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY)}
+function hasLiveStripeKey(env){return typeof env.STRIPE_SECRET_KEY==="string"&&/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY.trim())}
 async function stripeRequest(path,secret,body){
- const response=await fetch("https://api.stripe.com"+path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+secret,...(body?{"content-type":"application/x-www-form-urlencoded"}:{})},body:body?.toString()});
+ const response=await fetch("https://api.stripe.com"+path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+secret.trim(),...(body?{"content-type":"application/x-www-form-urlencoded"}:{})},body:body?.toString()});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error?.message||"Stripe pieprasījums neizdevās.");
  return data;
@@ -53,7 +53,7 @@ export async function onRequest({request,env}){
   form.set("integration_identifier",integrationId("savejie_ads"));
   if(guest){form.set("customer_email",ad.guest_email);form.set("metadata[customer_type]","guest")}
   else{form.set("metadata[user_id]",me.id);if(me.stripe_customer_id)form.set("customer",me.stripe_customer_id);else form.set("customer_email",me.email)}
-  const session=await stripeRequest("/v1/checkout/sessions",env.STRIPE_SECRET_KEY,form);
+  const session=await stripeRequest("/v1/checkout/sessions",env.STRIPE_SECRET_KEY.trim(),form);
   if(!session.id||!session.url)throw new Error("Stripe neatgrieza Checkout saiti.");
   const table=guest?"guest_ads":"ads";
   await env.DB.prepare("UPDATE "+table+" SET checkout_session_id=?,checkout_url=? WHERE id=? AND status='pending_payment' AND payment_status='unpaid'").bind(session.id,session.url,id).run();
