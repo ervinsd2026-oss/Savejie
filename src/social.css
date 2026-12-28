@@ -3072,3 +3072,11 @@ html,body,.sj-app{
     margin-left:auto;
   }
 }
+
+
+/* Owner self-service account deletion */
+.sj-profile-actions .sj-delete-profile,.sj-delete-account-dialog .sj-delete-profile{border-color:#79413b;background:#351f20;color:#ffb5a9}
+.sj-profile-actions .sj-delete-profile:hover,.sj-delete-account-dialog .sj-delete-profile:hover{border-color:#b65a50;background:#482425;color:#ffd2ca}
+.sj-delete-account-dialog .sj-delete-account-warning{margin:0;padding:12px 14px;border:1px solid #79413b;border-radius:11px;background:#351f20;color:#f0c0ba;font-size:12px;line-height:1.65}
+.sj-delete-account-dialog .sj-delete-confirm{justify-content:center}
+.sj-delete-account-dialog .sj-delete-confirm:disabled{opacity:.45;cursor:not-allowed}
