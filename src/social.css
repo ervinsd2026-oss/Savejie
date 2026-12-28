@@ -2791,3 +2791,39 @@
 .sj-install-app-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:13px;padding:11px 13px;border:1px solid #80613a;border-radius:12px;background:linear-gradient(135deg,#3a2b1d,#24201c);color:#f4c778;font-size:12px;font-weight:750;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}.sj-install-app-button:hover{background:linear-gradient(135deg,#51391f,#30251d);border-color:#d6a45c;transform:translateY(-1px)}.sj-install-app-ready{display:block;margin-top:10px;color:#b9a17c;font-size:11px}
 
 .sj-install-app-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:13px;padding:11px 13px;border:1px solid #80613a;border-radius:12px;background:linear-gradient(135deg,#3a2b1d,#24201c);color:#f4c778;font-size:12px;font-weight:750;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}.sj-install-app-button:hover{background:linear-gradient(135deg,#51391f,#30251d);border-color:#d6a45c;transform:translateY(-1px)}.sj-install-app-ready{display:block;margin-top:10px;color:#b9a17c;font-size:11px}
+
+
+/* Mobile navigation: keep the complete drawer reachable on short phone screens. */
+@media (max-width:700px){
+  .sj-sidebar.open{
+    position:fixed;
+    top:62px;
+    right:auto;
+    bottom:0;
+    left:0;
+    display:flex;
+    flex-direction:column;
+    width:min(300px,86vw);
+    height:auto;
+    max-height:calc(100dvh - 62px);
+    min-height:0;
+    padding:15px 15px calc(18px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+  }
+  .sj-sidebar.open .sj-side-bottom{margin-top:24px;padding-bottom:4px;}
+  .sj-clock-widget{display:none!important;}
+}
+
+/* Prevent sideways rubber-band scrolling from exposing a black strip beside the feed. */
+html,body,#root,.sj-app{
+  max-width:100%;
+  overflow-x:clip;
+}
+html,body{overscroll-behavior-x:none;}
+body{background-color:#101012;}
+.sj-app{width:100%;min-width:0;overscroll-behavior-x:none;}
+.sj-layout,.sj-main{min-width:0;max-width:100%;}
