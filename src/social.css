@@ -3216,3 +3216,23 @@ html,body,.sj-app{
 .sj-horoscope-topics p{margin-top:7px;font-size:12px}
 .sj-horoscope-disclaimer{display:block;color:var(--sj-muted,#888);font-size:10px;margin-top:15px}
 @media(max-width:700px){.sj-reading-hero{padding:19px;gap:13px}.sj-reading-hero-icon{width:48px;height:48px}.sj-reading-hero h1{font-size:25px}.sj-reading-content,.sj-horoscope-layout{padding:14px}.sj-horoscope-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sj-reading-list-heading{align-items:flex-start}.sj-reading-list-heading button{padding:8px 9px}.sj-reading-article{gap:9px}.sj-reading-article h3{font-size:14px}.sj-horoscope-topics{grid-template-columns:1fr}}
+
+
+/* Lasītavas vizuālās ziņu kartītes un LSM attēli */
+.sj-reading-articles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-top:16px}
+.sj-reading-article-card{min-width:0;overflow:hidden;border:1px solid var(--sj-border,rgba(255,255,255,.09));border-radius:16px;background:var(--sj-card,rgba(255,255,255,.025));display:flex;flex-direction:column;transition:transform .18s ease,border-color .18s ease}
+.sj-reading-article-card:hover{transform:translateY(-2px);border-color:rgba(169,143,229,.4)}
+.sj-reading-article-card.featured{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.sj-reading-image{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,rgba(104,82,151,.22),rgba(65,82,110,.18))}
+.sj-reading-article-card.featured .sj-reading-image{height:100%;min-height:230px;aspect-ratio:auto}
+.sj-reading-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.sj-reading-article-card:hover .sj-reading-image img{transform:scale(1.025)}
+.sj-reading-image-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#c5b4ee;text-decoration:none}
+.sj-reading-image-placeholder span{font-size:11px;font-weight:700;letter-spacing:.5px}
+.sj-reading-video-tag{position:absolute;left:12px;bottom:12px;background:rgba(10,10,16,.82);color:white;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:750}
+.sj-reading-article-card .sj-reading-article-body{padding:14px 15px 15px}
+.sj-reading-article-card .sj-reading-article-body h3{font-size:15px;line-height:1.45;margin:7px 0}
+.sj-reading-summary{font-size:12px;line-height:1.55;color:var(--sj-muted,#aaa);margin:7px 0 11px}
+.sj-reading-article-card .sj-reading-article-body>small{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sj-reading-video-link{display:inline-flex;align-items:center;gap:4px;margin-left:auto;color:#c7b5ff;text-decoration:none;font-weight:700}
+@media(max-width:680px){.sj-reading-articles{grid-template-columns:1fr;gap:12px}.sj-reading-article-card.featured{grid-column:auto;display:flex}.sj-reading-article-card.featured .sj-reading-image{min-height:0;aspect-ratio:16/9}.sj-reading-article-card .sj-reading-article-body h3{font-size:14px}}
