@@ -132,9 +132,9 @@ export async function onRequest({request,env}){
   await env.DB.prepare("UPDATE community_recipe_orders_live SET checkout_session_id=?,checkout_url=? WHERE id=? AND status='pending'").bind(session.id,session.url,orderId).run();
   return json({ok:true,checkout:true,url:session.url,amount_cents:amount},200);
  }catch(error){
-  await env.DB.prepare("UPDATE community_recipe_orders_live SET status='failed' WHERE id=? AND status='pending'").bind(orderId).run().catch(()=>{});
-  await env.MEDIA.delete(key).catch(()=>{});
-  console.error("Community recipe Live checkout failed:",error.message);
-  return json({error:"Neizdevās sagatavot maksājumu. Mēģini vēlreiz."},502);
+  // Keep the pending order and its image: a network timeout can happen after Stripe
+  // has created the live Checkout Session, in which case its webhook must still fulfill it.
+  console.error("Community recipe Live checkout outcome requires webhook/retry reconciliation:",error.message);
+  return json({error:"Neizdevās saņemt maksājuma saites apstiprinājumu. Ja maksājums tomēr tika izveidots, recepte tiks aktivizēta tikai pēc Stripe apstiprinājuma."},502);
  }
 }
