@@ -203,27 +203,21 @@ export async function onRequest({ request, env }) {
       }
     }
 
-    // Remove rows that directly reference this user before deleting the account.
-    // This avoids a foreign-key failure leaving the admin action button unusable.
-    const tableResult = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
-    const tables = (tableResult.results || []).map(row => row.name).filter(name => /^[A-Za-z0-9_]+$/.test(name) && name !== "users");
-    for (const table of tables) {
-      const foreignKeys = await env.DB.prepare('PRAGMA foreign_key_list("' + table + '")').all();
-      for (const fk of foreignKeys.results || []) {
-        if (String(fk.table).toLowerCase() !== "users" || !fk.from) continue;
-        const column = String(fk.from);
-        if (!/^[A-Za-z0-9_]+$/.test(column)) continue;
-        await env.DB.prepare('DELETE FROM "' + table + '" WHERE "' + column + '"=?').bind(targetId).run();
-      }
-    }
-    await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(targetId).run().catch(() => {});
+    // D1 schema already defines ON DELETE CASCADE / SET NULL for user-owned
+    // records. Do not manually delete every referencing table: that can break
+    // dependent rows (for example notifications linked to comments/replies)
+    // and abort the whole operation before the user row is removed.
+    // Delete sessions explicitly, then let SQLite apply the declared FK actions.
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(targetId).run();
     const deleted = await env.DB.prepare("DELETE FROM users WHERE id=?").bind(targetId).run();
-    if (!deleted.meta?.changes) return json({ error: "Konts netika dzēsts: lietotājs datubāzē vairs nav atrasts." }, 404);
+    if (!deleted.meta?.changes) return json({ error: "Konts netika dzēsts: lietotāja ieraksts datubāzē nav atrasts." }, 404);
+    const remaining = await env.DB.prepare("SELECT id FROM users WHERE id=? LIMIT 1").bind(targetId).first();
+    if (remaining) throw new Error("Lietotāja ieraksts pēc dzēšanas joprojām atrodas datubāzē.");
     await env.DB.prepare("UPDATE user_admin_actions SET target_user_id=?,target_email='',target_username='dzēsts lietotājs',reason='Lietotāja konts neatgriezeniski dzēsts.' WHERE target_user_id=?").bind("deleted:" + targetId, targetId).run();
     await env.DB.prepare("INSERT INTO user_admin_actions (id,actor_id,target_user_id,target_email,target_username,action,reason) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), admin.id, "deleted:" + targetId, "", "dzēsts lietotājs", action, "Lietotāja konts neatgriezeniski dzēsts.").run();
     return json({ success: true, action, message: "Lietotāja konts, ar to saistītie dati un mākoņa faili ir neatgriezeniski izdzēsti." });
   } catch (error) {
     console.error("admin users API:", error);
-    return json({ error: "Neizdevās izpildīt administratīvo darbību. Konta dati nav apstiprināti kā dzēsti." }, 500);
+    return json({ error: "Neizdevās izpildīt administratīvo darbību. Konta dati nav apstiprināti kā dzēsti. " + String(error?.message || error).slice(0, 240) }, 500);
   }
 }
