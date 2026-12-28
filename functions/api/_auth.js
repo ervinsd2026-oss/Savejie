@@ -86,7 +86,7 @@ export async function createSession(userId, env) {
   await env.DB.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)").bind(tokenHash,userId,expires).run();
   return `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`;
 }
-export async function currentUser(request, env) {
+export async function currentUser(request, env, options = {}) {
   await ensureUserModerationSchema(env.DB);
   await ensureAdminSchema(env.DB);
   const token = cookieValue(request, COOKIE);
@@ -95,7 +95,7 @@ export async function currentUser(request, env) {
   const row = await env.DB.prepare(
     "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.blocked_until,u.created_at,u.welcome_dismissed_at,u.country_code FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(tokenHash,new Date().toISOString()).first();
-  if (row?.blocked_until && row.blocked_until > new Date().toISOString()) return null;
+  if (!options.allowBlocked && row?.blocked_until && row.blocked_until > new Date().toISOString()) return null;
   if (row) row.is_admin = await hasAdminEmail(row.email, env.DB);
   return row || null;
 }
