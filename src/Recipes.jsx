@@ -31,6 +31,7 @@ export default function Recipes(){
  const [formError,setFormError]=useState('')
  const [formSuccess,setFormSuccess]=useState('')
  const [plan,setPlan]=useState('free')
+ const [paymentsEnabled,setPaymentsEnabled]=useState(false)
  const [recipeForm,setRecipeForm]=useState({title:'',description:'',category:'Vakariņas',prep_minutes:'25',servings:'2',kcal:'400',cost:'1.50',visibility_days:'7',ingredients:'',steps:''})
  const [recipeImage,setRecipeImage]=useState(null)
  const recipes=[...staticRecipes,...communityRecipes]
