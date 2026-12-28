@@ -29,6 +29,7 @@ async function ensureUserModerationSchema(db) {
     const columns = await db.prepare("PRAGMA table_info(users)").all();
     if (!(columns.results || []).some(column => column.name === "blocked_until")) await db.prepare("ALTER TABLE users ADD COLUMN blocked_until TEXT").run();
     if (!(columns.results || []).some(column => column.name === "welcome_dismissed_at")) await db.prepare("ALTER TABLE users ADD COLUMN welcome_dismissed_at TEXT").run();
+    if (!(columns.results || []).some(column => column.name === "country_code")) await db.prepare("ALTER TABLE users ADD COLUMN country_code TEXT").run();
   })();
   try { await userModerationSchemaPromise; } catch (error) { userModerationSchemaPromise = null; throw error; }
 }
@@ -92,7 +93,7 @@ export async function currentUser(request, env) {
   if (!token) return null;
   const tokenHash = await sha256(token);
   const row = await env.DB.prepare(
-    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.blocked_until,u.created_at,u.welcome_dismissed_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+    "SELECT u.id,u.email,u.username,u.display_name,u.avatar_url,u.bio,u.subscription_plan,u.subscription_status,u.subscription_ends_at,u.stripe_customer_id,u.blocked_until,u.created_at,u.welcome_dismissed_at,u.country_code FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(tokenHash,new Date().toISOString()).first();
   if (row?.blocked_until && row.blocked_until > new Date().toISOString()) return null;
   if (row) row.is_admin = await hasAdminEmail(row.email, env.DB);
@@ -126,6 +127,7 @@ async function handleAuthInternal(request, env, action) {
     const lastName = String(body.lastName || "").trim();
     const displayName = `${firstName} ${lastName}`.trim();
     const phoneNumber = String(body.phoneNumber || "").trim();
+    const countryCode = String(body.countryCode || "").trim().toUpperCase();
     const gender = String(body.gender || "");
     const dateOfBirth = `${String(body.birthYear||'')}-${String(body.birthMonth||'').padStart(2,'0')}-${String(body.birthDay||'').padStart(2,'0')}`;
     const termsAccepted = body.termsAccepted === true;
@@ -138,34 +140,36 @@ async function handleAuthInternal(request, env, action) {
     if (!/^[a-z0-9_.]{3,24}$/.test(username) || firstName.length < 1 || firstName.length > 24 || lastName.length < 1 || lastName.length > 24 || displayName.length > 48) {
       return json({ error: "Pārbaudi vārdu, uzvārdu un lietotājvārdu. Lietotājvārdam jābūt 3–24 rakstzīmes." }, 400);
     }
+    const europeanCountryCodes = new Set("AL AD AM AT AZ BY BE BA BG CZ DK FR GR GE HR EE IE IS IT KZ CY XK RU LV LI LT LU MT MD MC ME NL NO PL PT RO SM RS SK SI FI ES CH TR UA HU GB DE VA SE MK".split(" "));
+    if (!europeanCountryCodes.has(countryCode)) return json({ error: "Izvēlies derīgu Eiropas valsti." }, 400);
     if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber) || !['male','female'].includes(gender) || !validDate || age < 10) {
       return json({ error: "Ievadi derīgu starptautisko tālruņa numuru, dzimumu un dzimšanas datumu. Minimālais reģistrācijas vecums ir 10 gadi." }, 400);
     }
     if (!termsAccepted || !privacyAccepted) return json({ error: "Lai izveidotu kontu, jāpiekrīt Lietošanas noteikumiem un Privātuma politikai." }, 400);
     const columns = await env.DB.prepare("PRAGMA table_info(users)").all();
     const existing = new Set((columns.results || []).map(column => column.name));
-    for (const [name,type] of [['phone_number','TEXT'],['gender','TEXT'],['date_of_birth','TEXT'],['birthday','TEXT'],['terms_accepted_at','TEXT'],['privacy_accepted_at','TEXT']]) {
+    for (const [name,type] of [['phone_number','TEXT'],['gender','TEXT'],['date_of_birth','TEXT'],['birthday','TEXT'],['country_code','TEXT'],['terms_accepted_at','TEXT'],['privacy_accepted_at','TEXT']]) {
       if (!existing.has(name)) await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${name} ${type}`).run();
     }
     const acceptedAt = new Date().toISOString();
     const passwordDigest = await passwordHash(password);
     const id = crypto.randomUUID();
     try {
-      await env.DB.prepare("INSERT INTO users (id,email,username,display_name,password_hash,phone_number,gender,date_of_birth,birthday,terms_accepted_at,privacy_accepted_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(id,email,username,displayName,passwordDigest,phoneNumber,gender,dateOfBirth,dateOfBirth,acceptedAt,acceptedAt).run();
+      await env.DB.prepare("INSERT INTO users (id,email,username,display_name,password_hash,phone_number,gender,date_of_birth,birthday,country_code,terms_accepted_at,privacy_accepted_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(id,email,username,displayName,passwordDigest,phoneNumber,gender,dateOfBirth,dateOfBirth,countryCode,acceptedAt,acceptedAt).run();
     } catch (error) {
       const message = String(error);
       if (message.includes("UNIQUE")) return json({ error: "Šis e-pasts vai lietotājvārds jau ir reģistrēts." }, 409);
       throw error;
     }
-    return json({ user: { id,email,username,display_name:displayName,created_at:acceptedAt,is_admin:await hasAdminEmail(email,env.DB) } }, 201, { "set-cookie": await createSession(id,env) });
+    return json({ user: { id,email,username,display_name:displayName,country_code:countryCode,created_at:acceptedAt,is_admin:await hasAdminEmail(email,env.DB) } }, 201, { "set-cookie": await createSession(id,env) });
   }
   if (action === "login") {
     await ensureUserModerationSchema(env.DB);
-    const user = await env.DB.prepare("SELECT id,email,username,display_name,password_hash,blocked_until,created_at FROM users WHERE email=?").bind(email).first();
+    const user = await env.DB.prepare("SELECT id,email,username,display_name,password_hash,blocked_until,created_at,country_code FROM users WHERE email=?").bind(email).first();
     if (!user || !(await verifyPassword(password,user.password_hash))) return json({ error: "E-pasts vai parole nav pareiza." }, 401);
     if (user.blocked_until && user.blocked_until > new Date().toISOString()) return json({ error: "Tavs Savējie konts ir īslaicīgi bloķēts līdz " + new Date(user.blocked_until).toLocaleString("lv-LV", { timeZone: "Europe/Riga" }) + ". Ja uzskati, ka tā ir kļūda, sazinies ar atbalstu." , blocked_until: user.blocked_until }, 403);
-    return json({ user: { id:user.id,email:user.email,username:user.username,display_name:user.display_name,created_at:user.created_at,is_admin:await hasAdminEmail(user.email,env.DB) } }, 200, { "set-cookie": await createSession(user.id,env) });
+    return json({ user: { id:user.id,email:user.email,username:user.username,display_name:user.display_name,country_code:user.country_code||null,created_at:user.created_at,is_admin:await hasAdminEmail(user.email,env.DB) } }, 200, { "set-cookie": await createSession(user.id,env) });
   }
   return json({ error: "Neatrasta darbība." }, 404);
 }
