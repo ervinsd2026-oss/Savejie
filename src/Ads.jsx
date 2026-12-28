@@ -40,12 +40,22 @@ export default function Ads({ user, guest = false }) {
       data.append('media',file)
       const endpoint=guest?'/api/ads/guest':'/api/ads'
       if(fileDuration)data.append('durationSeconds',String(fileDuration))
+      const readApiResponse=async(response,stage)=>{
+        const raw=await response.text()
+        let parsed
+        try{parsed=raw?JSON.parse(raw):{}}catch{
+          console.error('Savējie API returned non-JSON response:',{stage,status:response.status,url:response.url,contentType:response.headers.get('content-type')})
+          throw new Error(stage+' serveris atgrieza nederīgu atbildi (HTTP '+response.status+'). Lūdzu, mēģini vēlreiz.')
+        }
+        if(!response.ok)throw new Error(parsed.error||stage+' pieprasījums neizdevās (HTTP '+response.status+').')
+        return parsed
+      }
       const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',body:data})
-      const result=await response.json()
-      if(!response.ok)throw new Error(result.error||'Neizdevās saglabāt reklāmas pasūtījumu.')
+      const result=await readApiResponse(response,'Reklāmas saglabāšanas')
+      if(!result.ad?.id)throw new Error('Serveris nesaglabāja reklāmas pasūtījumu.')
       const checkoutResponse=await fetch('/api/ads/checkout',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({id:result.ad.id,guest,contactEmail:guest?form.contactEmail:''})})
-      const checkout=await checkoutResponse.json()
-      if(!checkoutResponse.ok||!checkout.url)throw new Error(checkout.error||'Neizdevās atvērt maksājumu.')
+      const checkout=await readApiResponse(checkoutResponse,'Stripe maksājuma sagatavošanas')
+      if(!checkout.url)throw new Error('Stripe neatgrieza maksājuma saiti. Maksājums netika veikts.')
       window.location.assign(checkout.url)
     }catch(error){setErrors(v=>({...v,submit:error.message}))}
     finally{setSubmitting(false)}
