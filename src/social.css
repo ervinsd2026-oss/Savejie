@@ -3164,3 +3164,55 @@ html,body,.sj-app{
 .sj-message-search-results button>.sj-avatar .sj-avatar-crown{
   flex:none;
 }
+
+
+/* Lasītava */
+.sj-reading-room{width:100%;max-width:1040px;margin:0 auto;padding:4px 0 42px;color:var(--sj-text,#f4f4f5)}
+.sj-reading-hero{display:flex;align-items:center;gap:18px;padding:26px 28px;border:1px solid var(--sj-border,rgba(255,255,255,.09));border-radius:22px;background:linear-gradient(120deg,rgba(108,83,180,.20),rgba(40,52,75,.16));margin-bottom:20px}
+.sj-reading-hero-icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:rgba(151,126,222,.18);color:#c6b5ff;flex:none}
+.sj-reading-hero span,.sj-horoscope-heading span,.sj-reading-list-heading span{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#b8a5ee}
+.sj-reading-hero h1{font-size:30px;line-height:1.15;margin:5px 0}
+.sj-reading-hero p{margin:0;color:var(--sj-muted,#a5a5b0);font-size:13px}
+.sj-reading-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 14px;margin-bottom:8px;scrollbar-width:thin}
+.sj-reading-tabs button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid var(--sj-border,rgba(255,255,255,.1));border-radius:999px;padding:9px 13px;background:var(--sj-card,rgba(255,255,255,.035));color:var(--sj-text,#eee);font-size:12px;font-weight:650;cursor:pointer}
+.sj-reading-tabs button.active{background:rgba(142,116,211,.2);border-color:rgba(171,145,239,.55);color:#d5c7ff}
+.sj-reading-content,.sj-horoscope-layout{border:1px solid var(--sj-border,rgba(255,255,255,.09));border-radius:20px;background:var(--sj-card,rgba(255,255,255,.025));padding:20px}
+.sj-reading-list-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:15px;border-bottom:1px solid var(--sj-border,rgba(255,255,255,.08))}
+.sj-reading-list-heading h2,.sj-horoscope-heading h2{font-size:22px;margin:4px 0}
+.sj-reading-list-heading small{font-size:11px;color:var(--sj-muted,#a5a5b0)}
+.sj-reading-list-heading button,.sj-reading-state button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--sj-border,rgba(255,255,255,.12));border-radius:12px;background:transparent;color:inherit;padding:9px 12px;font-size:12px;cursor:pointer}
+.sj-reading-articles{display:flex;flex-direction:column}
+.sj-reading-article{display:flex;gap:14px;padding:17px 0;border-bottom:1px solid var(--sj-border,rgba(255,255,255,.07))}
+.sj-reading-article:last-child{border-bottom:0}
+.sj-reading-article-number{font-size:17px;font-weight:800;color:#9e8bcf;opacity:.85;padding-top:1px;min-width:28px}
+.sj-reading-article-body{min-width:0;flex:1}
+.sj-reading-article-body>span{font-size:10px;color:#b7a3ed;font-weight:750;letter-spacing:.3px}
+.sj-reading-article h3{font-size:15px;line-height:1.45;margin:5px 0 7px;font-weight:650}
+.sj-reading-article h3 a{color:inherit;text-decoration:none;display:inline}
+.sj-reading-article h3 a:hover{color:#c7b5ff}
+.sj-reading-article h3 svg{margin-left:7px;vertical-align:-2px;opacity:.6}
+.sj-reading-article-body small{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--sj-muted,#a5a5b0)}
+.sj-reading-credit{font-size:10px;color:var(--sj-muted,#92929d);margin:14px 0 0}
+.sj-reading-state{min-height:130px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--sj-muted,#aaa);font-size:13px;flex-wrap:wrap;text-align:center}
+.sj-reading-state.error{color:#ffaaaa}
+.sj-horoscope-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.sj-horoscope-heading p{margin:3px 0 0;color:var(--sj-muted,#aaa);font-size:12px;text-transform:capitalize}
+.sj-horoscope-moon{font-size:42px;color:#c5b0ff;padding:0 12px}
+.sj-horoscope-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.sj-horoscope-sign{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 5px;border:1px solid var(--sj-border,rgba(255,255,255,.09));border-radius:14px;background:transparent;color:inherit;cursor:pointer}
+.sj-horoscope-sign>span{font-size:25px;color:#c4b1f5}
+.sj-horoscope-sign b{font-size:12px}
+.sj-horoscope-sign small{font-size:9px;color:var(--sj-muted,#aaa)}
+.sj-horoscope-sign.active{background:rgba(143,115,208,.16);border-color:rgba(173,146,238,.55)}
+.sj-horoscope-reading{margin-top:16px;padding:19px;border-radius:16px;background:linear-gradient(135deg,rgba(104,82,151,.17),rgba(255,255,255,.025));border:1px solid var(--sj-border,rgba(255,255,255,.08))}
+.sj-horoscope-reading-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#c8b7f4;font-size:13px;font-weight:750}
+.sj-horoscope-reading-top small{font-size:9px;letter-spacing:.7px;color:var(--sj-muted,#aaa)}
+.sj-horoscope-reading h3{font-size:19px;margin:13px 0 7px}
+.sj-horoscope-reading>p,.sj-horoscope-topics p{font-size:13px;line-height:1.65;color:var(--sj-muted,#c2c2ca);margin:0}
+.sj-horoscope-topics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}
+.sj-horoscope-topics>div{padding:13px;border-radius:12px;background:rgba(255,255,255,.035)}
+.sj-horoscope-topics svg{color:#c4b1f5;vertical-align:middle;margin-right:6px}
+.sj-horoscope-topics b{font-size:12px}
+.sj-horoscope-topics p{margin-top:7px;font-size:12px}
+.sj-horoscope-disclaimer{display:block;color:var(--sj-muted,#888);font-size:10px;margin-top:15px}
+@media(max-width:700px){.sj-reading-hero{padding:19px;gap:13px}.sj-reading-hero-icon{width:48px;height:48px}.sj-reading-hero h1{font-size:25px}.sj-reading-content,.sj-horoscope-layout{padding:14px}.sj-horoscope-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sj-reading-list-heading{align-items:flex-start}.sj-reading-list-heading button{padding:8px 9px}.sj-reading-article{gap:9px}.sj-reading-article h3{font-size:14px}.sj-horoscope-topics{grid-template-columns:1fr}}
