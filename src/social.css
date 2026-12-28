@@ -3125,3 +3125,42 @@ html,body,.sj-app{
     text-align:left;
   }
 }
+
+
+/* Direct-message people search: keep avatar badges circular and prevent the
+   text-column span rule from stretching the avatar into an oval. */
+.sj-message-search-results button>.sj-avatar{
+  display:inline-flex!important;
+  position:relative;
+  flex:0 0 36px!important;
+  width:36px!important;
+  min-width:36px!important;
+  max-width:36px!important;
+  height:36px!important;
+  min-height:36px!important;
+  max-height:36px!important;
+  aspect-ratio:1/1;
+  box-sizing:border-box;
+  border-radius:50%!important;
+  overflow:visible;
+}
+.sj-message-search-results button>.sj-avatar>img{
+  display:block;
+  flex:none;
+  width:100%!important;
+  min-width:100%;
+  height:100%!important;
+  min-height:100%;
+  border-radius:50%!important;
+  object-fit:cover;
+  object-position:center;
+}
+.sj-message-search-results button>span:not(.sj-avatar){
+  display:grid;
+  flex:1 1 0%;
+  min-width:0;
+  gap:3px;
+}
+.sj-message-search-results button>.sj-avatar .sj-avatar-crown{
+  flex:none;
+}
