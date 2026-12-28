@@ -39,10 +39,105 @@ async function updateSubscription(env,subscription,deleted=false){
  const periodEnd=subscription.current_period_end?new Date(subscription.current_period_end*1000).toISOString():null;
  await env.DB.prepare("UPDATE users SET subscription_plan=?,subscription_status=?,subscription_ends_at=? WHERE id=?").bind(active?(subscription.metadata?.plan==="premium_plus"?"premium_plus":"premium"):"free",active?"active":"inactive",active?periodEnd:null,row.id).run();
 }
+async function fulfillBirthdayGift(env,session){
+ if(session.payment_status!=="paid")return;
+ const id=String(session.metadata?.order_id||session.client_reference_id||"");
+ if(!id||session.metadata?.order_type!=="birthday_gift")return;
+ const order=await env.DB.prepare("SELECT * FROM birthday_gift_orders WHERE id=?").bind(id).first();
+ if(!order)throw new Error("BIRTHDAY_GIFT_ORDER_NOT_FOUND");
+ if(Number(session.amount_total)!==Number(order.amount_cents)||String(session.currency||"").toLowerCase()!=="eur")throw new Error("BIRTHDAY_GIFT_AMOUNT_MISMATCH");
+ if(order.checkout_session_id&&order.checkout_session_id!==session.id)throw new Error("BIRTHDAY_GIFT_SESSION_MISMATCH");
+ if(order.status==="paid")return;
+ const catalog={
+ rose:["Sarkana roze","flowers","https://mint.gg/free-3d-models/png/red-rose-flower.png"],
+ bouquet:["Rozā rožu pušķis","flowers","https://mint.gg/free-3d-models/png/pink-rose-bouquet.png"],
+ tulips:["Sarkano tulpju pušķis","flowers","https://mint.gg/free-3d-models/png/red-tulip-bouquet.png"],
+ teddy:["Plīša lācītis","toys","https://mint.gg/free-3d-models/png/brown-teddy-bear.png?v=2026-12-08"],
+ cake:["Dzimšanas dienas kūka","sweets","https://mint.gg/free-3d-models/png/birthday-cake-with-candles.png"],
+ cupcake_birthday:["Svētku kēksiņš ar svecīti","sweets","https://mint.gg/free-3d-models/png/birthday-cupcake-with-candle.png"],
+ choc_cupcake:["Šokolādes kēksiņš","sweets","https://mint.gg/free-3d-models/png/chocolate-cupcake.png"],
+ choc_cake:["Šokolādes kūkas šķēle","sweets","https://mint.gg/free-3d-models/png/chocolate-cake-slice.png"],
+ cheesecake:["Siera kūkas šķēle","sweets","https://mint.gg/free-3d-models/png/cheesecake-slice.png"],
+ brownie:["Šokolādes braunijs","sweets","https://mint.gg/free-3d-models/png/chocolate-brownie.png"],
+ truffle:["Šokolādes trifeles konfekte","sweets","https://mint.gg/free-3d-models/png/chocolate-truffle.png"],
+ macarons:["Franču makarūnu tornītis","sweets","https://mint.gg/free-3d-models/png/macaron-stack.png"],
+ donut_pink:["Rozā glazūras virtulis","sweets","https://mint.gg/free-3d-models/png/pink-glazed-donut.png"],
+ donut_sprinkle:["Virtulis ar dekoratīvām skaidiņām","sweets","https://mint.gg/free-3d-models/png/sprinkle-donut.png"],
+ eclair:["Šokolādes eklērs","sweets","https://mint.gg/free-3d-models/png/chocolate-eclair.png"],
+ icecream:["Saldējuma deserts","sweets","https://mint.gg/free-3d-models/png/ice-cream-sundae.png"],
+ strawberry_ice:["Zemeņu saldējuma konuss","sweets","https://mint.gg/free-3d-models/png/strawberry-ice-cream-cone.png"],
+ cotton_candy:["Rozā cukurvate","sweets","https://mint.gg/free-3d-models/png/cotton-candy.png"],
+ fruit_tart:["Augļu tartalete","sweets","https://mint.gg/free-3d-models/png/fruit-tart.png"],
+ heart_cake:["Sirds formas kūka","sweets","https://mint.gg/free-3d-models/png/heart-shaped-cake.png"],
+ heart_cookie:["Sirds formas cepums","sweets","https://mint.gg/free-3d-models/png/heart-shaped-cookie.png"],
+ heart_lollipop:["Sirds formas ledene","sweets","https://mint.gg/free-3d-models/png/heart-lollipop.png"],
+ gummy_bear:["Krāsainais želejlācītis","sweets","https://mint.gg/free-3d-models/png/gummy-bear.png"],
+ orchid:["Orhidejas zieds","flowers","https://mint.gg/free-3d-models/png/cattleya-orchid-flower.png"],
+ dahlia:["Dālijas zieds","flowers","https://mint.gg/free-3d-models/png/dahlia-flower.png"],
+ peony:["Rozā peonija","flowers","https://mint.gg/free-3d-models/png/pink-peony-flower.png"],
+ hydrangea:["Zilā hortenzija","flowers","https://mint.gg/free-3d-models/png/blue-hydrangea-flower.png"],
+ white_rose:["Balta roze","flowers","https://mint.gg/free-3d-models/png/white-rose-flower.png"],
+ yellow_rose:["Dzeltena roze","flowers","https://mint.gg/free-3d-models/png/yellow-rose-flower.png"],
+ white_hydrangea_bouquet:["Balto hortenziju pušķis","flowers","https://mint.gg/free-3d-models/png/white-hydrangea-bouquet.png?v=2026-12-18"],
+ wildflower_bouquet:["Pļavas ziedu pušķis","flowers","https://mint.gg/free-3d-models/png/wildflower-bouquet.png?v=2026-12-18"],
+ flower_vase:["Rožu pušķis zilā vāzē","flowers","https://mint.gg/free-3d-models/png/flower-bouquet-in-vase.png?v=2026-12-08"],
+ plush_bunny:["Mīkstais zaķītis","toys","https://mint.gg/free-3d-models/png/plush-bunny-toy.png?v=2026-12-08"],
+ plush_dino:["Plīša dinozauriņš","toys","https://mint.gg/free-3d-models/png/plush-dinosaur-toy.png?v=2026-12-18"],
+ plush_elephant:["Plīša zilonītis","toys","https://mint.gg/free-3d-models/png/plush-elephant-toy.png?v=2026-12-08"],
+ plush_giraffe:["Plīša žirafe","toys","https://mint.gg/free-3d-models/png/plush-giraffe-toy.png?v=2026-12-18"],
+ plush_panda:["Plīša panda","toys","https://mint.gg/free-3d-models/png/plush-panda-toy.png?v=2026-12-18"],
+ plush_puppy:["Plīša sunītis","toys","https://mint.gg/free-3d-models/png/plush-puppy-dog-toy.png?v=2026-12-18"],
+ plush_unicorn:["Plīša vienradzis","toys","https://mint.gg/free-3d-models/png/plush-unicorn-toy.png?v=2026-12-18"],
+ plush_white_bear:["Baltais plīša lācītis","toys","https://mint.gg/free-3d-models/png/plush-teddy-bear-white.png?v=2026-12-18"],
+ rubber_duck:["Dzeltenā gumijas pīlīte","toys","https://mint.gg/free-3d-models/png/rubber-duck.png?v=2026-12-18"],
+ plush_monkey:["Plīša mērkaķītis","toys","https://mint.gg/free-3d-models/png/plush-monkey-toy-clip-art.png?v=1"],
+ valentine_teddy:["Rozā lācītis ar sirdi","toys","https://mint.gg/free-3d-models/png/valentine-teddy-bear.png?v=2026-12-09"],
+ christmas_teddy:["Svētku lācītis ar sarkanu cepuri","toys","https://mint.gg/free-3d-models/png/christmas-teddy-bear.png?v=2026-12-08"],
+ cartoon_teddy:["Jautrais multfilmu lācītis","toys","https://mint.gg/free-3d-models/png/cartoon-teddy-bear.png?v=2026-12-18"],
+ lowpoly_teddy:["Mazais ģeometriskais lācītis","toys","https://mint.gg/free-3d-models/png/low-poly-teddy-bear.png?v=2026-12-18"],
+ rag_doll:["Lupatu lellīte ar bizēm","toys","https://mint.gg/free-3d-models/png/cloth-rag-doll.png?v=2026-12-08"],
+ dragon_puppet:["Zaļais pūķītis – rokas lelle","toys","https://mint.gg/free-3d-models/png/hand-puppet.png?v=2026-12-18"],
+ baby_doll:["Lellīte rozā tērpā","toys","https://mint.gg/free-3d-models/png/plastic-baby-doll.png?v=2026-12-18"],
+ plush_cat:["Plīša kaķēns","toys","https://mint.gg/free-3d-models/png/plush-cat-toy-clip-art.png?v=1"],
+ plush_penguin:["Plīša pingvīnēns","toys","https://mint.gg/free-3d-models/png/plush-penguin-toy-clip-art.png?v=1"],
+ plush_monkey_art:["Mīļais plīša mērkaķītis","toys","https://mint.gg/free-3d-models/png/plush-monkey-toy-clip-art.png?v=1"],
+ birthday_card_1:["Hibisku ziedu sveiciens","cards","https://www.publicdomainpictures.net/pictures/490000/velka/birthday-greeting-card.jpg"],
+ birthday_card_2:["Vintage ziedu kartīte","cards","https://www.publicdomainpictures.net/pictures/450000/nahled/vintage-blumen-geburtstag-karte.jpg"],
+ birthday_card_3:["Rozes un zilie ziedi","cards","https://www.publicdomainpictures.net/pictures/590000/velka/happy-birthday-vintage-flowers.png"],
+ birthday_card_4:["Krāšņs ziedu pušķis","cards","https://www.publicdomainpictures.net/pictures/710000/velka/best-wishes-flower-greeting.png"],
+ birthday_card_5:["Krāsainie dārza ziedi","cards","https://www.publicdomainpictures.net/pictures/590000/velka/happy-birthday-colorful-flowers.jpg"],
+ birthday_card_6:["Akvareļu sveiciens","cards","https://www.publicdomainpictures.net/pictures/680000/velka/happy-birthday-card-art-1743404414zKT.jpg"],
+ birthday_card_7:["Pavasara ziedu vainags","cards","https://www.publicdomainpictures.net/pictures/710000/nahled/happy-birthday-greeting-1751796416ud4.png"],
+ birthday_card_8:["Dārza ziedu vainags","cards","https://www.publicdomainpictures.net/pictures/710000/velka/happy-birthday-flowers-1753285610Gyc.png"],
+ birthday_card_9:["Pavasara ziedu pušķis","cards","https://www.publicdomainpictures.net/pictures/680000/velka/happy-birthday-flowers-1742741314IPZ.png"],
+ birthday_card_10:["Krāsainais ziedu sveiciens","cards","https://www.publicdomainpictures.net/pictures/610000/velka/happy-birthday-1714766419oMl.jpg"],
+ birthday_card_11:["Pasteļbalonu svētku kartīte","cards","https://www.publicdomainpictures.net/pictures/660000/velka/happy-birthday-postcard-1735544427eBG.jpg"],
+ birthday_card_12:["Teksturēts krāsu sveiciens","cards","https://www.publicdomainpictures.net/pictures/660000/velka/happy-birthday-postcard-1735545604ihq.jpg"],
+ birthday_card_13:["Vintage ziedu un rožu kartīte","cards","https://www.publicdomainpictures.net/pictures/750000/velka/happy-birthday-geburtstagskarte-1767569909sFv.jpg"],
+ birthday_card_14:["Vintage svētku kūka","cards","https://www.publicdomainpictures.net/pictures/690000/velka/image-1747208417csu.jpg"],
+ birthday_card_15:["Anemonu ziedu apsveikums","cards","https://www.publicdomainpictures.net/pictures/420000/nahled/vintage-flower-birthday-card.jpg"],
+ birthday_card_16:["Ziedu kartīte ar pasteļzilu fonu","cards","https://www.publicdomainpictures.net/pictures/770000/velka/floral-birthday-card-17739516339Tn.jpg"],
+ birthday_card_17:["Tumši zaļš ziedu sveiciens","cards","https://www.publicdomainpictures.net/pictures/770000/velka/happy-birthday-geburtstag-grusse.jpg"]
+ };
+ const gift=catalog[order.gift_id];if(!gift)throw new Error("BIRTHDAY_GIFT_NOT_FOUND");
+ const sender=await env.DB.prepare("SELECT display_name FROM users WHERE id=?").bind(order.sender_id).first();
+ const recipient=await env.DB.prepare("SELECT display_name FROM users WHERE id=?").bind(order.recipient_id).first();
+ if(!sender||!recipient)throw new Error("BIRTHDAY_GIFT_USER_NOT_FOUND");
+ const now=new Date().toISOString(),postId=order.visibility==="public"?crypto.randomUUID():null;
+ await env.DB.prepare("UPDATE birthday_gift_orders SET status='paid',payment_reference=?,paid_at=? WHERE id=? AND status='pending_payment'").bind(String(session.payment_intent||session.id),now,id).run();
+ await env.DB.prepare("INSERT OR IGNORE INTO birthday_gifts(id,sender_id,recipient_id,gift_id,visibility,created_at,message) VALUES(?,?,?,?,?,?,?)").bind(id,order.sender_id,order.recipient_id,order.gift_id,order.visibility,now,order.message||"").run();
+ if(postId){
+  const body="🎉 "+sender.display_name+" apsveic "+recipient.display_name+". Nosūtīja "+(gift[1]==="cards"?"apsveikuma kartīti":"dāvanu")+": "+gift[0]+". ";
+  const expiry=new Date(Date.now()+86400000).toISOString();
+  await env.DB.prepare("INSERT INTO posts(id,user_id,body,gift_image_url,gift_name,gift_category,gift_recipient_name,gift_message,expires_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(postId,order.sender_id,body,gift[2],gift[0],gift[1],recipient.display_name,order.message||"",expiry).run();
+ }
+ await env.DB.prepare("INSERT INTO notifications(id,recipient_id,actor_id,type,post_id) VALUES(?,?,?,'birthday_gift',?)").bind(crypto.randomUUID(),order.recipient_id,order.sender_id,postId).run().catch(()=>{});
+}
 async function handleEvent(env,event){
  const object=event.data?.object||{};
  if(event.type==="checkout.session.completed"||event.type==="checkout.session.async_payment_succeeded"){
   if(object.mode==="payment")await activateAdFromSession(env,object);
+  if(object.mode==="payment"&&object.metadata?.order_type==="birthday_gift")await fulfillBirthdayGift(env,object);
   if(object.mode==="subscription")await activateSubscription(env,object);
  }
  if(event.type==="customer.subscription.updated")await updateSubscription(env,object,false);
