@@ -30,7 +30,8 @@ export default function ReadingRoom() {
   const [error, setError] = useState('');
   const [updatedAt, setUpdatedAt] = useState(null);
   const [selectedSign, setSelectedSign] = useState(0);
-  const [refreshKey, setRefreshKey] = useState(0);\n  const [failedImages, setFailedImages] = useState({});
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [failedImages, setFailedImages] = useState({});
   const today = useMemo(() => new Date(), [refreshKey]);
   const day = dateKey(today);
 
