@@ -3,6 +3,7 @@ import { ensureAds, ensureGuestAds } from "../_ads.js";
 
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 function integrationId(prefix){const alphabet="abcdefghijklmnopqrstuvwxyz";const bytes=crypto.getRandomValues(new Uint8Array(8));return prefix+"_"+Array.from(bytes,b=>alphabet[b%alphabet.length]).join("")}
+function hasLiveStripeKey(env){return typeof env.STRIPE_SECRET_KEY==="string"&&/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY)}
 async function stripeRequest(path,secret,body){
  const response=await fetch("https://api.stripe.com"+path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+secret,...(body?{"content-type":"application/x-www-form-urlencoded"}:{})},body:body?.toString()});
  const data=await response.json().catch(()=>({}));
@@ -11,7 +12,7 @@ async function stripeRequest(path,secret,body){
 }
 export async function onRequest({request,env}){
  if(request.method!=="POST")return json({error:"Nepareiza pieprasījuma metode."},405);
- if(!env.DB||!env.STRIPE_SECRET_KEY||!env.STRIPE_WEBHOOK_SECRET)return json({error:"Maksājumu sistēma nav pilnībā konfigurēta."},503);
+ if(!env.DB||!hasLiveStripeKey(env)||!env.STRIPE_WEBHOOK_SECRET)return json({error:"Maksājumu sistēma nav pilnībā konfigurēta."},503);
  let body;try{body=await request.json()}catch{return json({error:"Nepareizs pieprasījums."},400)}
  const id=String(body.id||"").trim(),guest=body.guest===true,email=String(body.contactEmail||"").trim().toLowerCase();
  if(!id)return json({error:"Pasūtījums nav norādīts."},400);
