@@ -132,18 +132,23 @@ export async function onRequest({ request, env }) {
 
     const mediaKeys = await collectMediaKeys(env.DB, targetId);
     if (env.MEDIA) for (const key of mediaKeys) await env.MEDIA.delete(key).catch(error => console.error("admin user media cleanup", targetId, key, error));
-    const direct = await env.DB.prepare("SELECT c.id FROM conversations c JOIN conversation_members cm ON cm.conversation_id=c.id WHERE cm.user_id=? AND c.is_group=0").bind(targetId).all();
-    const directIds = (direct.results || []).map(row => row.id);
-    for (const id of directIds) {
-      await env.DB.prepare("DELETE FROM conversations WHERE id=?").bind(id).run();
+
+    // Remove rows that directly reference this user before deleting the account.
+    // This avoids a foreign-key failure leaving the admin action button unusable.
+    const tableResult = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
+    const tables = (tableResult.results || []).map(row => row.name).filter(name => /^[A-Za-z0-9_]+$/.test(name) && name !== "users");
+    for (const table of tables) {
+      const foreignKeys = await env.DB.prepare('PRAGMA foreign_key_list("' + table + '")').all();
+      for (const fk of foreignKeys.results || []) {
+        if (String(fk.table).toLowerCase() !== "users" || !fk.from) continue;
+        const column = String(fk.from);
+        if (!/^[A-Za-z0-9_]+$/.test(column)) continue;
+        await env.DB.prepare('DELETE FROM "' + table + '" WHERE "' + column + '"=?').bind(targetId).run();
+      }
     }
-    await env.DB.prepare("DELETE FROM post_moderation_reviews WHERE user_id=?").bind(targetId).run().catch(() => {});
-    const createdGroups = await env.DB.prepare("SELECT id FROM conversations WHERE created_by=? AND is_group=1").bind(targetId).all();
-    for (const group of createdGroups.results || []) await env.DB.prepare("DELETE FROM conversations WHERE id=?").bind(group.id).run();
-    await env.DB.prepare("DELETE FROM conversation_members WHERE user_id=?").bind(targetId).run();
-    await env.DB.prepare("DELETE FROM messages WHERE sender_id=?").bind(targetId).run();
-    await env.DB.prepare("INSERT INTO user_admin_actions (id,actor_id,target_user_id,target_email,target_username,action,reason) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), admin.id, target.id, target.email, target.username, action, reason).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(targetId).run().catch(() => {});
     await env.DB.prepare("DELETE FROM users WHERE id=?").bind(targetId).run();
+    await env.DB.prepare("INSERT INTO user_admin_actions (id,actor_id,target_user_id,target_email,target_username,action,reason) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), admin.id, target.id, target.email, target.username, action, reason).run();
     return json({ success: true, action, message: "Lietotāja konts ir neatgriezeniski izdzēsts." });
   } catch (error) {
     console.error("admin users API:", error);
