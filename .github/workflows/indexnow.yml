@@ -44,7 +44,8 @@ jobs:
 
           const currentXml = fs.readFileSync(sitemapPath, 'utf8');
           const currentUrls = urlsFromXml(currentXml);
-          const changedFiles = execFileSync('git', ['diff', '--name-only', base && !/^0+$/.test(base) ? base : head + '^', head], { encoding: 'utf8' })
+          const baseRef = base && !/^0+$/.test(base) ? base : head + '^';
+          const changedFiles = execFileSync('git', ['diff', '--name-only', baseRef, head], { encoding: 'utf8' })
             .split('\\n').filter(Boolean);
 
           let urls = new Set();
@@ -85,7 +86,7 @@ jobs:
           // If the public sitemap itself changes, notify only URLs added or removed.
           if (changedFiles.includes(sitemapPath)) {
             try {
-              const oldXml = execFileSync('git', ['show', base + ':' + sitemapPath], { encoding: 'utf8' });
+              const oldXml = execFileSync('git', ['show', baseRef + ':' + sitemapPath], { encoding: 'utf8' });
               const oldUrls = new Set(urlsFromXml(oldXml));
               const newUrls = new Set(currentUrls);
               for (const url of newUrls) if (!oldUrls.has(url)) urls.add(url);
@@ -95,13 +96,13 @@ jobs:
             }
           }
 
-          // Never send anything that is not present in the public sitemap,
-          // except a removed URL from the immediately previous sitemap.
+          // Keep submissions limited to URLs in the public sitemap,
+          // plus URLs just removed from the previous sitemap.
           const allowedCurrent = new Set(currentUrls);
           const removedUrls = new Set();
           if (changedFiles.includes(sitemapPath) && base && !/^0+$/.test(base)) {
             try {
-              const oldXml = execFileSync('git', ['show', base + ':' + sitemapPath], { encoding: 'utf8' });
+              const oldXml = execFileSync('git', ['show', baseRef + ':' + sitemapPath], { encoding: 'utf8' });
               for (const url of urlsFromXml(oldXml)) if (!allowedCurrent.has(url)) removedUrls.add(url);
             } catch {}
           }
