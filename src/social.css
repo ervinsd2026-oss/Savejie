@@ -2908,7 +2908,6 @@ body{background-color:#101012;}
 /* Responsive home shortcut: desktop keeps it in the header; phones place it in the menu. */
 .sj-sidebar nav button.sj-nav-home{display:none!important;}
 @media(max-width:700px){
-  .sj-brand{display:none!important;}
   .sj-sidebar nav button.sj-nav-home{display:flex!important;}
 }
 
