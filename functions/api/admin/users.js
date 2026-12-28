@@ -30,7 +30,7 @@ async function collectMediaKeys(db, userId) {
   };
   const tables = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
   for (const {name: table} of tables.results || []) {
-    if (!/^[A-Za-z0-9_]+$/.test(table) || table === "users") continue;
+    if (!/^[A-Za-z0-9_]+$/.test(table) || table === "users" || table.startsWith("_cf_")) continue;
     const [columnsResult, fkResult] = await Promise.all([
       db.prepare('PRAGMA table_info("' + table + '")').all(),
       db.prepare('PRAGMA foreign_key_list("' + table + '")').all()
