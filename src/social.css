@@ -3088,28 +3088,35 @@ html,body,.sj-app{
 .sj-delete-account-dialog .sj-delete-password-toggle:hover{background:rgba(127,127,127,.12);color:inherit}
 
 
-/* Desktop account-deletion dialog: keep password visibility control unmistakable. */
+/* Desktop account-deletion dialog: simple grey eye icon, without a frame. */
 @media(min-width:701px){
   .sj-delete-account-dialog .sj-delete-password-wrap{width:100%;min-width:0}
-  .sj-delete-account-dialog .sj-delete-password-wrap .sj-delete-password-input{width:100%;min-width:0;padding-right:52px!important}
+  .sj-delete-account-dialog .sj-delete-password-wrap .sj-delete-password-input{width:100%;min-width:0;padding-right:44px!important}
   .sj-delete-account-dialog .sj-delete-password-wrap .sj-delete-password-toggle{
     z-index:2!important;
     display:grid!important;
     visibility:visible!important;
     opacity:1!important;
     pointer-events:auto!important;
-    right:8px;
-    width:36px;
-    height:36px;
-    border:1px solid #79634f!important;
-    border-radius:9px;
-    background:#302923!important;
-    color:#ffd28a!important;
+    right:10px;
+    width:28px;
+    height:28px;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+    color:#a3a3a3!important;
+  }
+  .sj-delete-account-dialog .sj-delete-password-wrap .sj-delete-password-toggle:hover{
+    background:transparent!important;
+    color:#d1d5db!important;
   }
   .sj-delete-account-dialog .sj-delete-password-wrap .sj-delete-password-toggle svg{
     display:block!important;
-    width:18px;
-    height:18px;
+    width:19px;
+    height:19px;
     stroke:currentColor;
   }
   .sj-delete-account-dialog input[placeholder="dzēst"]{
