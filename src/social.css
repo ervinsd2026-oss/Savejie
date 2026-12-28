@@ -3032,3 +3032,43 @@ html,body,.sj-app{
 
 
 /* Hide the gold brand/home tile only in the mobile private-messages view. */
+
+/* Keep the private-message writing field inside the chat frame on phones. */
+@media(max-width:700px){
+  .sj-messages-layout.has-selected-conversation,
+  .sj-messages-layout.has-selected-conversation .sj-message-thread{
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    box-sizing:border-box;
+    overflow:hidden;
+  }
+  .sj-messages-layout.has-selected-conversation .sj-message-composer{
+    display:flex!important;
+    flex-flow:row wrap!important;
+    align-items:center;
+    width:calc(100% - 16px)!important;
+    max-width:calc(100% - 16px)!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    margin:8px!important;
+    overflow:hidden;
+  }
+  .sj-messages-layout.has-selected-conversation .sj-message-composer .sj-message-editor{
+    order:5;
+    display:block;
+    position:relative;
+    inset:auto;
+    transform:none;
+    flex:1 1 100%!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+  }
+  .sj-messages-layout.has-selected-conversation .sj-message-composer>button[type=submit]{
+    order:6;
+    margin-left:auto;
+  }
+}
