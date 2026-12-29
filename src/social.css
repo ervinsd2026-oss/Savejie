@@ -3961,3 +3961,22 @@ html,body,.sj-app{
  .sj-right-radio{display:block!important}
 }
 @media(max-width:700px){.sj-right-radio{display:none!important}}
+
+
+/* Desktop right rail: preserve the original daily-question card size and add radio beside it. */
+@media(min-width:1200px){
+ .sj-layout{grid-template-columns:210px minmax(0,1fr) 520px}
+ .sj-right-top-widgets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:12px}
+ .sj-right-top-widgets>.sj-right-card{min-width:0;height:100%;padding:18px}
+ .sj-right-top-widgets .sj-right-card h3{font-size:15px;line-height:1.4}
+ .sj-right-top-widgets .sj-right-card p{font-size:11px;line-height:1.7}
+ .sj-right-top-widgets .sj-quick-post-actions{flex-wrap:wrap;gap:7px}
+ .sj-right-top-widgets .sj-quick-post-actions button{font-size:11px;padding:9px 10px}
+ .sj-right-top-widgets .sj-quick-emoji-field textarea{font-size:12px}
+ .sj-right-top-widgets .sj-radio-audio{height:42px}
+}
+.sj-radio-select{background:linear-gradient(145deg,#292321,#191719)!important;color:#f5e8d5!important;border-color:#705337!important;color-scheme:dark}
+.sj-radio-select option{background:#211d1b;color:#f5e8d5}
+.sj-radio-audio{color-scheme:dark;accent-color:#d6a35c;filter:none!important;background:#211d1b;border:1px solid #59432e;border-radius:10px;padding:2px}
+.sj-radio-audio::-webkit-media-controls-panel{background:linear-gradient(110deg,#34271e,#1d1b1b)}
+.sj-radio-audio::-webkit-media-controls-current-time-display,.sj-radio-audio::-webkit-media-controls-time-remaining-display{color:#f2dfc5}
