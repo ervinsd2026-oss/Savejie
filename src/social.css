@@ -3748,3 +3748,21 @@ html,body,.sj-app{
  .sj-emoji-picker{width:min(280px,calc(100vw - 30px))!important;height:min(260px,45vh)!important;max-height:min(260px,45vh)!important}
  .sj-reaction-library{width:min(290px,calc(100vw - 30px))!important;height:min(290px,48vh)!important;max-height:min(290px,48vh)!important}
 }
+
+
+/* Emoji menus stay compact and scrollable instead of expanding into a large panel. */
+.sj-post-emoji-picker,.sj-emoji-picker,.sj-reaction-library-grid{
+  max-height:190px!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#777 #252528;
+}
+@media(max-width:700px){
+  .sj-post-comments .sj-composer-wrap>button.sj-emoji-toggle,
+  .sj-post-comments .sj-reply-form .sj-composer-wrap>button.sj-emoji-toggle{
+    display:none!important;
+  }
+  .sj-post-comments .sj-composer-wrap>input{padding-right:10px!important}
+}
