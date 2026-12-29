@@ -100,3 +100,8 @@
 .sj-quiz-card-image.art-lv,.sj-quiz-card-image.art-geo,.sj-quiz-card-image.art-hist,.sj-quiz-card-image.art-science,.sj-quiz-card-image.art-culture{background:#242424}
 .sj-quiz-scene{display:none!important}
 @media(max-width:700px){.sj-quiz-card-image{height:140px;min-height:140px}}
+
+/* Completed daily categories are visibly locked until the next Riga calendar day. */
+.sj-quiz-category-card:disabled{cursor:not-allowed;opacity:.72;filter:saturate(.72)}
+.sj-quiz-category-card:disabled:hover{transform:none;box-shadow:none}
+.sj-quiz-category-card:disabled .sj-quiz-card-copy strong{color:#d8b779}
