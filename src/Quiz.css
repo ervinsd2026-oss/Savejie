@@ -70,3 +70,21 @@
 .sj-quiz-completed{top:11px;right:11px}
 @media(max-width:700px){.sj-quiz-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sj-quiz-card-image{height:122px;min-height:122px}.sj-quiz-image-symbol{font-size:54px}.sj-quiz-card-copy{padding:12px;min-height:150px}.sj-quiz-card-copy h3{font-size:16px}.sj-quiz-card-copy p{font-size:9px}}
 @media(max-width:430px){.sj-quiz-category-grid{grid-template-columns:1fr}.sj-quiz-card-image{height:145px;min-height:145px}}
+
+/* Separate challenge heading from the theme cards; remove the large dark wrapper */
+.sj-quiz-main{border:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}
+.sj-quiz-pick-panel{margin-bottom:16px;padding:17px 20px;border:1px solid #73532f;border-radius:15px;background:linear-gradient(105deg,#30251d,#211e1d 70%);box-shadow:0 8px 22px #0002}
+.sj-quiz-pick-panel .sj-quiz-section-head{margin:0}
+.sj-quiz-category-grid{padding:0;background:transparent;border:0;box-shadow:none}
+.sj-quiz-category-card{background:linear-gradient(145deg,#282629,#1d1b1e);border-color:#544331}
+.sj-quiz-card-image{height:170px;min-height:170px;border:0;border-bottom:1px solid #6b5438}
+.sj-quiz-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sj-quiz-image-label{left:14px;bottom:12px;padding:6px 10px;background:#151515b8;border-color:#ffffff40;color:#fff4df}
+.sj-quiz-card-copy{background:linear-gradient(180deg,#282629,#201e20);min-height:145px}
+.sj-quiz-category-card:hover .sj-quiz-card-image .sj-quiz-scene{transform:scale(1.035);transition:transform .35s ease}
+.sj-quiz-card-image.art-lv{--scene-a:#a64e4a;--scene-b:#264e56}
+.sj-quiz-card-image.art-geo{--scene-a:#65a7c0;--scene-b:#203c50}
+.sj-quiz-card-image.art-hist{--scene-a:#b58a57;--scene-b:#443126}
+.sj-quiz-card-image.art-science{--scene-a:#286f6a;--scene-b:#142b36}
+.sj-quiz-card-image.art-culture{--scene-a:#8e557e;--scene-b:#302746}
+@media(max-width:700px){.sj-quiz-pick-panel{padding:14px}.sj-quiz-card-image{height:140px;min-height:140px}}
