@@ -3771,3 +3771,60 @@ html,body,.sj-app{
 .sj-post-actions .sj-post-views{margin-left:auto;margin-right:0;gap:4px;padding-left:5px;padding-right:5px}
 .sj-post-actions .sj-post-more{margin-left:0;flex:0 0 auto}
 .sj-post-actions .sj-post-more>button{display:inline-flex;align-items:center;justify-content:center}
+
+
+/* Unified Savējie gift shop and birthday pages — charcoal, warm gold and photographic heroes. */
+.sj-birthdays-page{color:#f3eee8;background:transparent}
+.sj-birthdays-page .sj-birthday-hero.sj-birthday-hero-photo{
+ display:grid;grid-template-columns:1.05fr .95fr;min-height:290px;gap:0;align-items:stretch;
+ overflow:hidden;padding:0;border:1px solid #49372b;border-radius:22px;
+ background:radial-gradient(ellipse at 12% 0%,#6a452d55,transparent 55%),linear-gradient(115deg,#28211f,#19191c 72%);
+ box-shadow:0 18px 45px #0003
+}
+.sj-birthday-hero-copy{position:relative;z-index:1;align-self:center;padding:35px 38px;min-width:0}
+.sj-birthday-hero-copy>span,.sj-birthday-shop-head>div>span{font-size:9px;letter-spacing:2px;font-weight:800;color:#d9a65f}
+.sj-birthday-hero-copy h1{font-size:clamp(30px,4vw,47px);line-height:1.08;letter-spacing:-1.6px;margin:12px 0;color:#fff4e5}
+.sj-birthday-hero-copy h1 em{font-style:normal;color:#e6b66e}
+.sj-birthday-hero-copy p{max-width:470px;color:#c4b8ac;font-size:14px;line-height:1.75;margin:0}
+.sj-birthday-hero-copy>button{margin-top:22px;padding:12px 16px;border:1px solid #8b6947;border-radius:12px;background:linear-gradient(110deg,#8a6038,#624326);color:#fff4e5;font-size:12px;font-weight:750;cursor:pointer}
+.sj-birthday-hero-image{position:relative;min-height:290px;overflow:hidden}
+.sj-birthday-hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#211c1c 0%,transparent 42%),linear-gradient(0deg,#17171922,#17171922)}
+.sj-birthday-hero-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sj-birthdays-page .sj-birthday-panel,
+.sj-birthdays-page .sj-birthday-shop{
+ border:1px solid #49372b;border-radius:17px;
+ background:linear-gradient(145deg,#211e1d,#151516);
+ box-shadow:0 10px 28px #0003
+}
+.sj-birthdays-page .sj-birthday-panel h2,.sj-birthdays-page .sj-birthday-shop-head h2{color:#fff1df}
+.sj-birthdays-page .sj-birthday-muted,.sj-birthdays-page .sj-birthday-shop-head p{color:#bdb2a6}
+.sj-birthdays-page .sj-birthday-person small,.sj-birthdays-page .sj-birthday-gift-tag{color:#d9a65f}
+.sj-birthdays-page .sj-birthday-person>button,
+.sj-birthdays-page .sj-birthday-upcoming>button,
+.sj-birthdays-page .sj-birthday-gift>button:not(.sj-birthday-gift-preview),
+.sj-birthdays-page .sj-birthday-settings form button,
+.sj-birthdays-page .sj-birthday-preview-modal .sj-birthday-primary,
+.sj-birthdays-page .sj-birthday-send-modal>button:last-child{
+ background:linear-gradient(110deg,#9a6b3d,#674629);color:#fff4e5;border:1px solid #a77a4d66
+}
+.sj-birthdays-page .sj-birthday-filters button{border:1px solid #554331;background:#211e1d;color:#d7c7b5}
+.sj-birthdays-page .sj-birthday-filters button.active{border-color:#d0a064;background:linear-gradient(120deg,#5b4029,#3b2b20);color:#fff0d9;box-shadow:0 4px 14px #0003}
+.sj-birthdays-page .sj-birthday-gift{border:1px solid #49372b;background:linear-gradient(150deg,#25211e,#19191a)}
+.sj-birthdays-page .sj-birthday-gift-art,
+.sj-birthdays-page .sj-birthday-card-gift .sj-birthday-gift-art{background:linear-gradient(145deg,#33291f,#211d1a)!important;border:1px solid #705438aa;box-shadow:inset 0 1px 0 #ffffff12,0 8px 22px #0003}
+.sj-birthdays-page .sj-birthday-gift-art img{filter:drop-shadow(0 8px 12px #0008)!important}
+.sj-birthdays-page .sj-birthday-gift h3{color:#f4eadf}
+.sj-birthdays-page .sj-birthday-gift>b{color:#e6b66e}
+.sj-birthdays-page .sj-birthday-settings input,.sj-birthdays-page .sj-birthday-modal select,.sj-birthdays-page .sj-birthday-modal input,.sj-birthdays-page .sj-birthday-modal textarea{border-color:#554331;background:#191817;color:#f4eadf}
+.sj-birthdays-page .sj-birthday-preview-modal,.sj-birthdays-page .sj-birthday-send-modal{border-color:#5b4430;background:#1b1918;color:#f4eadf}
+.sj-birthdays-page .sj-birthday-preview-art{background:#121212}
+@media(max-width:850px){
+ .sj-birthdays-page .sj-birthday-hero.sj-birthday-hero-photo{grid-template-columns:1fr}
+ .sj-birthday-hero-image{min-height:220px}
+ .sj-birthday-hero-image:after{background:linear-gradient(0deg,#211c1c 0%,transparent 42%)}
+}
+@media(max-width:600px){
+ .sj-birthday-hero-copy{padding:24px 20px}
+ .sj-birthday-hero-copy h1{font-size:32px}
+ .sj-birthday-hero-image{min-height:185px}
+}
