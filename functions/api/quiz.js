@@ -11,6 +11,12 @@ const BANK = [
   ['lv','Kurā datumā Latvijā svin Lāčplēša dienu?',['11. novembrī','18. novembrī','4. maijā','23. jūnijā'],0],
   ['lv','Kura ir lielākā Latvijas sala?',['Ķīpsala','Roņu sala','Dole','Mērsrags'],1],
   ['lv','Kā sauc Latvijas nacionālo putnu?',['Stārķis','Baltā cielava','Dzērve','Lakstīgala'],1],
+
+  ['lv','Kurā Latvijas novadā atrodas Turaidas pils?',['Vidzemē','Kurzemē','Latgalē','Zemgalē'],0],
+  ['lv','Kā sauc Latvijas lielāko ezeru pēc platības?',['Rāznas ezers','Lubāns','Burtnieks','Engures ezers'],1],
+  ['lv','Kurā pilsētā atrodas Latvijas Nacionālā opera?',['Liepājā','Rīgā','Cēsīs','Jelgavā'],1],
+  ['lv','Kā sauc tradicionālo latviešu vasaras saulgriežu svētku vakaru?',['Mārtiņvakars','Lieldienu vakars','Jāņu vakars','Meteņu vakars'],2],
+  ['lv','Kura Latvijas pilsēta ir pazīstama ar porcelāna un keramikas tradīcijām?',['Daugavpils','Līvāni','Valmiera','Tukums'],1],
   ['geo','Kura ir lielākā planēta Saules sistēmā?',['Zeme','Saturns','Jupiters','Neptūns'],2],
   ['geo','Kurš okeāns ir lielākais?',['Indijas','Atlantijas','Ziemeļu Ledus','Klusais'],3],
   ['geo','Kura valsts pēc platības ir lielākā pasaulē?',['Kanāda','Ķīna','Krievija','ASV'],2],
