@@ -73,6 +73,8 @@ async function createPostModerationFrames(file){
 }
 
 const SAVEJIE_RADIO_STATIONS = [
+ {id:'lr1',name:'Latvijas Radio 1',stream:'https://muste.latvijasradio.lv/shoutcast/mp4:lr1a.stream/playlist.m3u8'},
+ {id:'lr2',name:'Latvijas Radio 2',stream:'https://muste.latvijasradio.lv/shoutcast/mp4:lr2a.stream/playlist.m3u8'},
  {id:'swh',name:'Radio SWH',stream:'https://live.radioswh.lv:8443/swh_lv'},
  {id:'starfm',name:'Star FM',stream:'https://live.advailo.com/audio/mp3/icecast.audio'},
  {id:'ehr',name:'European Hit Radio',stream:'https://stream.ehrhiti.lv:8000/ehr.aac'},
