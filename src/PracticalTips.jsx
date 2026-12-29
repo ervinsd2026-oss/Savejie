@@ -219,10 +219,9 @@ export default function PracticalTips(){
    <label className="sj-practical-search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Meklēt padomus, darbus vai tēmas…"/></label>
    <div className="sj-practical-categories"><button className={category==='all'?'active':''} onClick={()=>setCategory('all')}>Visi padomi</button>{categories.map(c=><button key={c.id} className={category===c.id?'active':''} onClick={()=>{setCategory(c.id);setQuery('')}}>{c.title}</button>)}</div>
    <div className="sj-practical-heading"><div><span>IDEJAS UN PAMĀCĪBAS</span><h2>{category==='all'?'Noderīgi padomi':categories.find(c=>c.id===category)?.title}</h2></div><small>{filtered.length} pamācības</small></div>
-   <div className="sj-practical-grid" key={category}>{filtered.map(g=>{const c=categories.find(x=>x.id===g.category);return <article className="sj-practical-card" key={\`\${g.category}-\${g.id}\`}><button className="sj-practical-card-photo" onClick={()=>openTip(g)}><img src={g.image} alt={g.title} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=c?.image || pexelsPhoto(7728921)}}/><span>{c?.title}</span></button><button className="sj-practical-card-copy" onClick={()=>openTip(g)}><small>{c?.title}</small><h3>{g.title}</h3><p>{g.intro}</p><b>Apskatīt pamācību <ChevronRight size={16}/></b></button></article>})}</div>
+   <div className="sj-practical-grid" key={category}>{filtered.map(g=>{const c=categories.find(x=>x.id===g.category);return <article className="sj-practical-card" key={String(g.category)+'-'+String(g.id)}><button className="sj-practical-card-photo" onClick={()=>openTip(g)}><img src={g.image} alt={g.title} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=c?.image || pexelsPhoto(7728921)}}/><span>{c?.title}</span></button><button className="sj-practical-card-copy" onClick={()=>openTip(g)}><small>{c?.title}</small><h3>{g.title}</h3><p>{g.intro}</p><b>Apskatīt pamācību <ChevronRight size={16}/></b></button></article>})}</div>
    {filtered.length===0&&<div className="sj-practical-empty">Šajā meklējumā pagaidām nav atrasta pamācība.</div>}
    <footer className="sj-practical-footer">Fotogrāfijas ir īsti fotoattēli no Pexels un Pixabay; attēli izmantoti saskaņā ar šo vietņu bezmaksas izmantošanas licencēm.</footer>
   </>}
  </main>
-}
 }
