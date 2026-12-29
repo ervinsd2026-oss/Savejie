@@ -4272,3 +4272,13 @@ html,body,.sj-app{
    white-space:nowrap!important;
  }
 }
+
+
+/* Move only the Sākums icon and label left by about 2 cm, away from the weather widget. */
+@media(min-width:1101px){
+ .sj-top>.sj-brand .sj-brand-home,
+ .sj-top>.sj-brand .sj-brand-home-label{
+   position:relative!important;
+   left:-76px!important;
+ }
+}
