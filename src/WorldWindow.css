@@ -120,3 +120,25 @@
 .sj-world-reaction-picker button.active,.sj-world-comment-emoji-picker button:hover{
  border:0!important;background:#39383d!important;box-shadow:none!important
 }
+
+
+/* World Window emoji pickers stay compact; scroll inside the picker. */
+.sj-world-emoji-picker{
+ width:min(230px,calc(100vw - 32px))!important;
+ max-height:min(250px,45vh)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain;scrollbar-width:thin;
+ grid-template-columns:repeat(6,minmax(0,1fr))!important
+}
+.sj-world-comment-emoji-picker{
+ width:min(210px,calc(100vw - 40px))!important;
+ max-height:min(210px,40vh)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain;scrollbar-width:thin;
+ grid-template-columns:repeat(6,minmax(0,1fr))!important
+}
+@media(max-width:760px){
+ .sj-world-inline-emoji{display:none!important}
+ .sj-world-emoji-picker{width:min(210px,calc(100vw - 28px))!important;max-height:min(220px,40vh)!important}
+ .sj-world-comment-emoji-picker{max-height:min(190px,36vh)!important}
+}
