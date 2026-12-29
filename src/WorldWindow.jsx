@@ -3,7 +3,7 @@ import {Globe2,MapPin,Plus,Image as ImageIcon,Video,Heart,MessageCircle,Send,Tra
 import './WorldWindow.css'
 
 const categories=[['Ikdiena','Ikdiena'],['Vieta','Skaista vieta'],['Tradīcijas','Tradīcijas'],['Fotoattēls','Fotogrāfija'],['Video','Video']]
-const reactionChoices=[['heart_bloom','❤️'],['love_eyes','😍'],['clap','👏'],['fire','🔥'],['earth','🌍']]
+const reactionChoices=[['heart_bloom','❤️'],['love_eyes','😍'],['clap','👏'],['fire','🔥'],['earth','🌍']]\nconst composeEmojis=['😀','😂','🥰','😍','😘','😊','😉','😎','🤗','😭','😮','🙏','👏','👍','❤️','💛','🔥','🌍','🌸','✨','🎉','☀️','🌈','🏞️']
 const emojiFor=key=>reactionChoices.find(x=>x[0]===key)?.[1]||'✨'
 const dateText=value=>{try{return new Intl.DateTimeFormat('lv-LV',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(value))}catch{return ''}}
 async function readJson(response){const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Pieprasījums neizdevās.');return data}
@@ -28,7 +28,7 @@ async function videoFrames(file){
 
 export default function WorldWindow({user}){
  const [posts,setPosts]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('')
- const [formOpen,setFormOpen]=useState(false),[body,setBody]=useState(''),[location,setLocation]=useState(''),[category,setCategory]=useState('Ikdiena'),[file,setFile]=useState(null),[publishing,setPublishing]=useState(false)
+ const [formOpen,setFormOpen]=useState(false),[body,setBody]=useState(''),[location,setLocation]=useState(''),[category,setCategory]=useState('Ikdiena'),[file,setFile]=useState(null),[publishing,setPublishing]=useState(false),[emojiOpen,setEmojiOpen]=useState(false)
  const [filter,setFilter]=useState('Visi'),[comments,setComments]=useState({}),[commentsOpen,setCommentsOpen]=useState({}),[commentDrafts,setCommentDrafts]=useState({}),[replyDrafts,setReplyDrafts]=useState({}),[replyTo,setReplyTo]=useState({}),[busy,setBusy]=useState({})
  const load=useCallback(async()=>{try{const data=await readJson(await fetch('/api/world-window',{credentials:'same-origin'}));setPosts(data.posts||[]);setError('')}catch(e){setError(e.message)}finally{setLoading(false)}},[])
  useEffect(()=>{load();const t=setInterval(load,45000);return()=>clearInterval(t)},[load])
@@ -75,9 +75,9 @@ export default function WorldWindow({user}){
   {notice&&<div className="sj-world-notice">{notice}</div>}{error&&<div className="sj-world-error">{error}</div>}
   {formOpen&&<form className="sj-world-compose" onSubmit={publish}>
    <div className="sj-world-compose-head"><div><span>DALIES AR SAVU PASAULI</span><h3>Pievieno jaunu mirkli</h3></div><button type="button" onClick={()=>setFormOpen(false)} aria-label="Aizvērt"><X size={18}/></button></div>
-   <textarea value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} placeholder="Ko vēlies parādīt pārējiem Savējiem?"/>
+   <div className="sj-world-compose-text-wrap"><textarea value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} placeholder="Ko vēlies parādīt pārējiem Savējiem?"/><button type="button" className="sj-world-emoji-toggle" onClick={()=>setEmojiOpen(v=>!v)} aria-expanded={emojiOpen} aria-label="Pievienot emocijzīmi">😊</button>{emojiOpen&&<div className="sj-world-emoji-picker">{composeEmojis.map(emoji=><button type="button" key={emoji} onClick={()=>{setBody(v=>(v+emoji).slice(0,2000));setEmojiOpen(false)}}>{emoji}</button>)}</div>}</div>
    <div className="sj-world-fields"><label><span>Vieta (pēc izvēles)</span><input value={location} onChange={e=>setLocation(e.target.value)} maxLength={100} placeholder="Piemēram, Rīga, Latvija"/></label><label><span>Kategorija</span><select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label></div>
-   <label className="sj-world-file"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onChange={e=>setFile(e.target.files?.[0]||null)}/><Camera size={19}/><span>{file?file.name:'Pievienot fotogrāfiju vai video'}</span><small>Foto līdz 12 MB, video līdz 50 MB un 60 sekundēm</small></label>
+   <label className="sj-world-file"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onChange={e=>setFile(e.target.files?.[0]||null)}/><Camera size={19}/><span>{file?file.name:'Pievienot fotogrāfiju vai video'}</span><small>Foto līdz 50 MB, video līdz 50 MB un 60 sekundēm</small></label>
    {file&&<div className="sj-world-file-preview">{file.type.startsWith('image/')?<img src={URL.createObjectURL(file)} alt="Izvēlētais attēls"/>:<span><Video size={24}/>{file.name}</span>}<button type="button" onClick={()=>setFile(null)}><X size={16}/> Noņemt</button></div>}
    <div className="sj-world-compose-foot"><small>Publikāciju redzēs visi reģistrētie Savējie lietotāji. Tā būs pieejama 30 dienas.</small><button type="submit" disabled={publishing||!file}>{publishing?<RefreshCw className="sj-world-spin" size={16}/>:<Send size={16}/>} Publicēt</button></div>
   </form>}
