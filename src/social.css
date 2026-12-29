@@ -3904,3 +3904,23 @@ html,body,.sj-app{
  .sj-birthdays-page .sj-birthday-hero-copy>button{margin-top:12px;padding:9px 10px;font-size:10px}
  .sj-birthdays-page .sj-birthday-hero-image{min-height:168px}
 }
+
+
+/* Align the desktop top bar to the same content width as the page columns.
+   This keeps the brand/search/actions visually grouped over the site content. */
+@media(min-width:1101px){
+ .sj-top{
+  padding-left:max(calc((100vw - 1474px)/2),24px);
+  padding-right:max(calc((100vw - 1474px)/2),24px);
+  gap:18px;
+ }
+ .sj-top-actions{
+  margin-left:auto;
+  flex:0 0 auto;
+  gap:9px;
+ }
+ .sj-top-people-search{
+  left:50%;
+  width:270px;
+ }
+}
