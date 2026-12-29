@@ -131,8 +131,15 @@ export async function onRequest({request,env}){
    commercialProbability=await classifyCommercialContent(env,body,file,moderationFiles);
   }catch(error){
    console.error("Savējie content safety check failed:",String(error));
-   const message=String(error).includes("AI_BINDING_MISSING")?"Automātiskā satura pārbaude vēl nav pieslēgta. Ieraksts netika publicēts.":String(error).includes("VIDEO_FRAME_MISSING")?"Neizdevās sagatavot video drošības pārbaudei. Lūdzu, mēģini vēlreiz.":"Automātiskā satura pārbaude pašlaik nav pieejama. Ieraksts netika publicēts; mēģini vēlāk.";
-   return json({error:message,code:"CONTENT_CHECK_UNAVAILABLE"},503);
+   // The World Window is a community photo/video space. If the optional AI
+   // advertising classifier is temporarily unavailable, do not block members
+   // from publishing there; the normal post reporting/moderation controls remain.
+   if(postType==="world_window"){
+    commercialProbability=0;
+   }else{
+    const message=String(error).includes("AI_BINDING_MISSING")?"Automātiskā satura pārbaude vēl nav pieslēgta. Ieraksts netika publicēts.":String(error).includes("VIDEO_FRAME_MISSING")?"Neizdevās sagatavot video drošības pārbaudei. Lūdzu, mēģini vēlreiz.":"Automātiskā satura pārbaude pašlaik nav pieejama. Ieraksts netika publicēts; mēģini vēlāk.";
+    return json({error:message,code:"CONTENT_CHECK_UNAVAILABLE"},503);
+   }
   }
   if(commercialProbability>=0.82){
    return json({error:"Savējie AI atpazina skaidras komerciālas reklāmas pazīmes. Šādam saturam izmanto sadaļu “Reklāmas” un izvēlies atbilstošu plānu.",code:"COMMERCIAL_CONTENT_DETECTED",confidence:commercialProbability},422);
