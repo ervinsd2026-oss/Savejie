@@ -34,15 +34,18 @@ export async function onRequest({ request, env }) {
     if (!file || typeof file.arrayBuffer !== "function") return json({ error: "Izvēlies banera attēlu no savas ierīces." }, 400);
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return json({ error: "Banerim atļauti JPG, PNG vai WEBP attēli." }, 400);
     if (file.size > 8 * 1024 * 1024) return json({ error: "Banera attēls nedrīkst būt lielāks par 8 MB." }, 413);
-    const allowance = await storageAllowance(user.id, env);
-    if (file.size > allowance.available) return json({ error: `Krātuves limits sasniegts. Tavs ${allowance.plan} plāns ļauj izmantot vēl ${formatBytes(allowance.available)}.` }, 413);
     const key = `profile-banners/${user.id}`;
     const previous = await env.DB.prepare("SELECT object_key FROM user_profile_banners WHERE user_id=?").bind(user.id).first();
-    await env.MEDIA.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type, cacheControl: "public, max-age=3600" } });
+    const previousObject = previous?.object_key ? await env.MEDIA.head(previous.object_key) : null;
+    const allowance = await storageAllowance(user.id, env);
+    // Replacing an existing banner must credit its current size back to the available quota.
+    const availableForReplacement = allowance.available + Number(previousObject?.size || 0);
+    if (file.size > availableForReplacement) return json({ error: `Krātuves limits sasniegts. Tavs ${allowance.plan} plāns ļauj izmantot vēl ${formatBytes(availableForReplacement)}.` }, 413);
+    await env.MEDIA.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type, cacheControl: "public, max-age=0, must-revalidate" } });
     const updatedAt = new Date().toISOString();
     await env.DB.prepare("INSERT INTO user_profile_banners (user_id, object_key, content_type, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET object_key=excluded.object_key, content_type=excluded.content_type, updated_at=excluded.updated_at").bind(user.id, key, file.type, updatedAt).run();
     if (previous?.object_key && previous.object_key !== key) await env.MEDIA.delete(previous.object_key);
-    return json({ bannerUrl: "/api/profile/banner?v=" + Date.now() });
+    return json({ bannerUrl: "/api/profile/banner?userId=" + encodeURIComponent(user.id) + "&v=" + encodeURIComponent(updatedAt), updatedAt });
   }
   return json({ error: "Nepareiza pieprasījuma metode." }, 405);
 }
