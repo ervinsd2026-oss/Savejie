@@ -152,7 +152,7 @@ export async function onRequest({request,env}){
   }
   const id=crypto.randomUUID();
   try{
-   const specialExpiry=needsAdminReview?null:new Date(Date.now()+(postType==='world_window'?30:1)*24*60*60*1000).toISOString();
+   const specialExpiry=needsAdminReview?null:new Date(Date.now()+24*60*60*1000).toISOString();
    await env.DB.prepare("INSERT INTO posts (id,user_id,body,media_key,media_type,moderation_status,post_type,visibility,recipient_id,expires_at,world_location,world_category) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,user.id,body,key,mediaType,needsAdminReview?"pending_review":"approved",postType,visibility,recipientId,specialExpiry,worldLocation,worldCategory).run();
    if(needsAdminReview){
     await env.DB.prepare("INSERT INTO post_moderation_reviews (id,post_id,user_id,confidence,reason) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),id,user.id,commercialProbability,"AI konstatēja iespējamas komerciālas reklāmas pazīmes, bet pārliecība nav pietiekama automātiskam lēmumam.").run();
