@@ -72,3 +72,10 @@
 .sj-world-spin{animation:sj-world-spin 1s linear infinite}@keyframes sj-world-spin{to{transform:rotate(360deg)}}
 @media(max-width:900px){.sj-world-hero{grid-template-columns:1fr .8fr;min-height:220px}.sj-world-hero-art{min-height:220px}.sj-world-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.sj-world-hero{grid-template-columns:1fr}.sj-world-hero-copy{padding:22px}.sj-world-hero-art{min-height:145px}.sj-world-fields{grid-template-columns:1fr}.sj-world-compose-foot{align-items:flex-start;flex-direction:column}.sj-world-compose-foot small{max-width:none}.sj-world-feed-head{align-items:flex-start}.sj-world-feed-head h3{font-size:17px}.sj-world-media{max-height:330px}.sj-world-grid{grid-template-columns:1fr}}
+
+.sj-world-compose-text-wrap{position:relative}
+.sj-world-compose-text-wrap textarea{display:block;width:100%;padding-right:48px}
+.sj-world-emoji-toggle{position:absolute;right:9px;top:9px;border:1px solid #554331;border-radius:9px;background:#30271f;color:#f5d19b;width:32px;height:32px;font-size:18px;cursor:pointer}
+.sj-world-emoji-picker{position:absolute;z-index:5;right:8px;top:48px;display:grid;grid-template-columns:repeat(6,34px);gap:4px;padding:8px;border:1px solid #6c5134;border-radius:12px;background:#211e1d;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.sj-world-emoji-picker button{width:34px;height:34px;border:0;border-radius:7px;background:#302b29;font-size:19px;cursor:pointer}
+.sj-world-emoji-picker button:hover{background:#59402a}
