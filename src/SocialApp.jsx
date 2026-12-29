@@ -1,5 +1,6 @@
 import Handmade from './Handmade'
 import PracticalTips from './PracticalTips'
+import WorldWindow from './WorldWindow'
 import React, { useEffect, useRef, useState } from 'react'
 import { Home, UserRound, Users, UsersRound, MessageCircle, Newspaper, Bell, Search, Plus, Heart, Compass, MessageSquare, Send, Image, Music, Mic, Square, Settings, LogOut, X, Camera, Pencil, Menu, Video, Phone, ChevronLeft, ChevronRight, Share2, Clock, Smile, MoreHorizontal, Download, Eye, EyeOff, Maximize2, Trash2, Sparkles, Check, ShoppingBag, Gift, Gamepad2, Trophy, Crown, Radio, Megaphone, ShieldCheck, RefreshCw, Clock3, AlertTriangle, Paperclip, ChefHat, Lightbulb } from 'lucide-react'
 import CallSystem from './CallSystem.jsx'
@@ -696,7 +697,7 @@ export default function SocialApp({ user: initialUser }) {
  useEffect(()=>{if(previousActive.current!==active){activeHistory.current.push(previousActive.current);previousActive.current=active}},[active])
  const goBackSection=()=>setActive(activeHistory.current.pop()||'home')
  const goHome=()=>{setMobileMenu(false);setActive('home');setSearch('');setViewedProfile(null);requestAnimationFrame(()=>{mainScrollRef.current?.scrollTo({top:0,behavior:'smooth'});document.querySelector('.sj-sidebar')?.scrollTo({top:0,behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'});document.querySelectorAll('.sj-main [data-scroll-region], .sj-main .sj-scrollable').forEach(el=>el.scrollTo({top:0,behavior:'smooth'}))})}
- const nav=[['home','Sākums',Home],['friends','Draugi',Users],['groups','Grupas',UsersRound],['discover','Atklāt',Compass],['birthdays','Dzimšanas dienas',Clock3],['gifts','Dāvanas',Gift],['profile','Mans profils',UserRound],['recipes','Ņam, ņam receptes',ChefHat],['handmade','Dāvanas pašu rokām',Gift],['practical-tips','Praktiskie padomi',Lightbulb],['gaming-world','Gaming pasaule',Gamepad2],['quiz','Savējo viktorīna',Trophy],['reading-room','Lasītava',Newspaper],['ezoterika','Ezotērika',Sparkles],['marketplace','Tirgus',ShoppingBag],['ads','Reklāmas',Megaphone],['messages','Ziņojumi',MessageCircle],['premium','Premium',Sparkles],...(isAdmin(user)?[['admin','Administrēšana',ShieldCheck]]:[]),['logout','Iziet no konta',LogOut]];
+ const nav=[['home','Sākums',Home],['friends','Draugi',Users],['groups','Grupas',UsersRound],['discover','Atklāt',Compass],['birthdays','Dzimšanas dienas',Clock3],['gifts','Dāvanas',Gift],['profile','Mans profils',UserRound],['recipes','Ņam, ņam receptes',ChefHat],['handmade','Dāvanas pašu rokām',Gift],['practical-tips','Praktiskie padomi',Lightbulb],['gaming-world','Gaming pasaule',Gamepad2],['quiz','Savējo viktorīna',Trophy],['world-window','Savējo logs uz pasauli',Compass],['reading-room','Lasītava',Newspaper],['ezoterika','Ezotērika',Sparkles],['marketplace','Tirgus',ShoppingBag],['ads','Reklāmas',Megaphone],['messages','Ziņojumi',MessageCircle],['premium','Premium',Sparkles],...(isAdmin(user)?[['admin','Administrēšana',ShieldCheck]]:[]),['logout','Iziet no konta',LogOut]];
  const filtered=posts.filter(p=>(p.body+' '+p.display_name+' '+p.username).toLowerCase().includes(search.toLowerCase()))
  useEffect(()=>{const params=new URLSearchParams(location.search);if(params.has('handmade')){setActive('handmade');return}if(params.get('birthday')==='1'){setActive('birthdays');window.history.replaceState({},'',location.pathname)}},[user?.id])
  useEffect(()=>{if(active==='discover'){setDiscoverLoading(true);api('/api/discover').then(d=>setDiscoverPeople(d.people||[])).catch(e=>setError(e.message)).finally(()=>setDiscoverLoading(false))}},[active])
@@ -727,6 +728,7 @@ export default function SocialApp({ user: initialUser }) {
     {active==='marketplace'&&<Marketplace user={user} focusListingId={marketplaceFocusId} onListingPublished={async()=>{try{const d=await api('/api/posts');setPosts(d.posts||[]);setStats(d.stats||{posts:0,friends:0,groups:0})}catch(e){setError(e.message)}}} onMessage={openDirectMessage} onPremium={()=>setActive('premium')} onNotice={setNotice} onError={setError}/>}
     {active==='ads'&&<Ads user={user}/>}
     {active==='quiz'&&<Quiz/>}
+    {active==='world-window'&&<WorldWindow user={user}/>}
     {active==='recipes'&&<Recipes/>}{active==='handmade'&&<Handmade/>}{active==='practical-tips'&&<PracticalTips/>}
      {active==='gaming-world'&&<GamingWorld/>}{active==='reading-room'&&<ReadingRoom/>}
      {active==='ezoterika'&&<Ezoterika/>}
