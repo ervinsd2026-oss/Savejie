@@ -4064,6 +4064,6 @@ html,body,.sj-app{
 
 /* Symmetric desktop gutters: align left and right content equally from the page edges. */
 @media(min-width:1200px){
- .sj-layout{padding-left:48px!important;padding-right:48px!important}
+ .sj-layout{padding-left:86px!important;padding-right:86px!important}
  .sj-right{padding-left:0!important;padding-right:0!important}
 }
