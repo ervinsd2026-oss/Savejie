@@ -4282,3 +4282,36 @@ html,body,.sj-app{
    left:-76px!important;
  }
 }
+
+
+/* Expand the people-search field into the available header space, leaving ~1 cm gaps
+   after the weather widget and before the messages/notifications buttons. */
+@media(min-width:1200px){
+ .sj-top>.sj-top-people-search{
+   position:relative!important;
+   left:auto!important;
+   right:auto!important;
+   top:auto!important;
+   transform:none!important;
+   order:2!important;
+   flex:1 1 360px!important;
+   width:auto!important;
+   min-width:180px!important;
+   max-width:none!important;
+   margin:0 26px!important;
+   box-sizing:border-box!important;
+ }
+ .sj-top>.sj-top-people-search .sj-top-people-field{
+   width:100%!important;
+   box-sizing:border-box!important;
+ }
+ .sj-top>.sj-top-actions{
+   order:3!important;
+   flex:0 0 auto!important;
+   margin:0!important;
+ }
+ .sj-top>.sj-clock-widget{
+   order:4!important;
+   flex:0 0 auto!important;
+ }
+}
