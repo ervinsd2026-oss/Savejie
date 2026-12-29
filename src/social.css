@@ -4135,3 +4135,19 @@ html,body,.sj-app{
 .sj-weather-pop-empty{font-size:12px;color:#c5c0ba}
 @media(max-width:1100px){.sj-top-weather-wrap{display:none}}
 @media(min-width:1101px) and (max-width:1350px){.sj-top{gap:14px}.sj-top-weather{min-width:100px;padding-inline:3px}.sj-top-weather-copy b{max-width:82px}}
+
+
+/* Final top-header alignment: keep the brand readable and place the clock beside the weather chip. */
+@media(min-width:1101px){
+ .sj-top>.sj-brand{flex:0 0 auto;min-width:max-content;margin-right:4px;gap:8px}
+ .sj-top-weather-wrap{margin-left:0;margin-right:8px}
+ .sj-top>.sj-clock-widget{flex:0 0 auto;margin-left:0;margin-right:8px;padding:4px 8px 4px 4px}
+ .sj-top>.sj-top-people-search{left:54%;width:250px}
+}
+@media(min-width:1101px) and (max-width:1450px){
+ .sj-top>.sj-brand{gap:6px}
+ .sj-top-weather-copy b{max-width:76px}
+ .sj-top>.sj-clock-widget{gap:5px}
+ .sj-clock-emblem{flex-basis:32px;width:32px;height:32px}
+ .sj-clock-time{font-size:13px}
+}
