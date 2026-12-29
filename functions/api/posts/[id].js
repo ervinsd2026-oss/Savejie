@@ -12,6 +12,9 @@ export async function onRequest({request,env,params}){
   env.DB.prepare("DELETE FROM post_comment_replies WHERE post_id=?").bind(params.id),
   env.DB.prepare("DELETE FROM post_comments WHERE post_id=?").bind(params.id),
   env.DB.prepare("DELETE FROM post_likes WHERE post_id=?").bind(params.id),
+  env.DB.prepare("DELETE FROM post_reactions WHERE post_id=?").bind(params.id),
+  env.DB.prepare("DELETE FROM post_views WHERE post_id=?").bind(params.id),
+  env.DB.prepare("DELETE FROM post_moderation_reviews WHERE post_id=?").bind(params.id),
   env.DB.prepare("DELETE FROM posts WHERE id=? AND user_id=?").bind(params.id,user.id)
  ]);
  if(post.media_key&&env.MEDIA)await env.MEDIA.delete(post.media_key);
