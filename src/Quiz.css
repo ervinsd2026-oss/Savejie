@@ -116,3 +116,16 @@
 .sj-quiz-hero-photo-caption span{font-size:9px;letter-spacing:1.6px;font-weight:850;color:#f3c477}
 .sj-quiz-hero-photo-caption b{font-size:17px;color:#fff4e5}
 @media(max-width:700px){.sj-quiz-hero{padding:0;display:flex;flex-direction:column;gap:0}.sj-quiz-hero-copy{padding:23px 20px 17px;max-width:none}.sj-quiz-hero-photo{width:100%;flex:0 0 auto;min-height:170px;height:170px;border-radius:0 0 21px 21px}.sj-quiz-hero-photo img{min-height:170px}.sj-quiz-hero-photo-caption{left:18px;bottom:14px}.sj-quiz-hero-photo-caption b{font-size:15px}}
+
+/* Match the compact split hero used by Recipes and Practical Tips */
+.sj-quiz-hero{display:grid;grid-template-columns:1.05fr .95fr;min-height:290px;padding:0;gap:0}
+.sj-quiz-hero-copy{align-self:center;max-width:none;padding:35px 38px}
+.sj-quiz-hero-photo{align-self:stretch;width:100%;height:100%;min-height:290px;max-height:290px;flex:none;border-radius:0 21px 21px 0}
+.sj-quiz-hero-photo img{width:100%;height:100%;min-height:290px;max-height:290px;object-fit:cover;object-position:center}
+.sj-quiz-hero-photo-caption{left:18px;bottom:17px}
+@media(max-width:700px){
+ .sj-quiz-hero{display:grid;grid-template-columns:1fr;min-height:0}
+ .sj-quiz-hero-copy{padding:24px 21px 20px}
+ .sj-quiz-hero-photo{width:100%;height:190px;min-height:190px;max-height:190px;border-radius:0 0 21px 21px}
+ .sj-quiz-hero-photo img{height:190px;min-height:190px;max-height:190px}
+}
