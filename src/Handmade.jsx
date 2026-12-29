@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Search, Gift, Clock3, Heart, Sparkles, Check } from 'lucide-react'
 import './Handmade.css'
 
@@ -535,6 +535,8 @@ export default function Handmade(){
  const [category,setCategory]=useState('Visas idejas')
  const [selected,setSelected]=useState(null)
  const [step,setStep]=useState(0)
+ const stepGalleryRef=useRef(null)
+ useEffect(()=>{const el=stepGalleryRef.current?.children?.[step];el?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})},[step,selected])
  const visible=useMemo(()=>crafts.filter(x=>(category==='Visas idejas'||x.category===category)&&(x.title+' '+x.description+' '+x.category).toLocaleLowerCase('lv').includes(query.toLocaleLowerCase('lv'))),[query,category])
  const open=x=>{setSelected(x);setStep(0);window.scrollTo({top:0,behavior:'smooth'})}
  const goStep=delta=>setStep(v=>Math.max(0,Math.min(selected.steps.length-1,v+delta)))
@@ -548,9 +550,11 @@ export default function Handmade(){
   </section>
   <section className="sj-handmade-tutorial">
    <div className="sj-handmade-tutorial-heading"><div><span className="sj-handmade-kicker">PAGATAVOŠANA SOLI PA SOLIM</span><h2>Kā pagatavot</h2></div><b>{String(step+1).padStart(2,'0')} <i>/ {String(selected.steps.length).padStart(2,'0')}</i></b></div>
-   <div className="sj-handmade-step-card">
-    {selected.stepImages?.[step]?<img className="sj-handmade-step-photo" src={selected.stepImages[step]} alt={selected.title+' — '+(step+1)+'. pagatavošanas solis'}/>:<div className="sj-handmade-step-photo-pending"><Gift size={25}/><span>Šī soļa reālā fotogrāfija vēl jāpievieno</span></div>}
-    <div className="sj-handmade-step-copy"><span> {selected.title.toLocaleUpperCase('lv')} · {step+1}. SOLIS</span><p>{selected.steps[step]}</p></div>
+   <div className="sj-handmade-step-gallery" ref={stepGalleryRef} onScroll={e=>{const el=e.currentTarget;const width=el.firstElementChild?.getBoundingClientRect().width||1;const index=Math.round(el.scrollLeft/width);if(index!==step&&index>=0&&index<selected.steps.length)setStep(index)}}>
+    {selected.steps.map((instruction,i)=><article className={'sj-handmade-step-card'+(step===i?' active':'')} key={i} onClick={()=>setStep(i)}>
+     {selected.stepImages?.[i]?<img className="sj-handmade-step-photo" src={selected.stepImages[i]} alt={selected.title+' — '+(i+1)+'. pagatavošanas solis'}/>:<div className="sj-handmade-step-photo-pending"><Gift size={25}/><span>Šī soļa fotogrāfija vēl jāpievieno</span></div>}
+     <div className="sj-handmade-step-copy"><span>{selected.title.toLocaleUpperCase('lv')} · {i+1}. SOLIS</span><p>{instruction}</p></div>
+    </article>)}
    </div>
    <div className="sj-handmade-step-progress"><span style={{width:((step+1)/selected.steps.length*100)+'%'}}/></div>
    <div className="sj-handmade-step-controls"><button type="button" onClick={()=>goStep(-1)} disabled={step===0}><ArrowLeft size={15}/> Iepriekšējais</button><div>{selected.steps.map((_,i)=><button type="button" key={i} className={i===step?'active':''} onClick={()=>setStep(i)} aria-label={'Atvērt '+(i+1)+'. soli'}>{i+1}</button>)}</div><button type="button" onClick={()=>goStep(1)} disabled={step===selected.steps.length-1}>Nākamais <ArrowRight size={15}/></button></div>
