@@ -143,6 +143,25 @@ guides.forEach(guide => {
   guide.gallery = [];
  }
 });
+// Īsti, tēmai atbilstoši Pexels fotoattēli piecām pagalma pamācībām.
+const yardGuidePhotos = {
+ 'Kā izveidot vienkāršu dārza celiņu': 'https://images.pexels.com/photos/34909165/pexels-photo-34909165.jpeg?auto=compress&cs=tinysrgb&w=1200',
+ 'Kā sagatavot āra mēbeles sezonai': 'https://images.pexels.com/photos/36140698/pexels-photo-36140698.jpeg?auto=compress&cs=tinysrgb&w=1200',
+ 'Kā novietot putnu barotavu pagalmā': 'https://images.pexels.com/photos/35487041/pexels-photo-35487041.jpeg?auto=compress&cs=tinysrgb&w=1200',
+ 'Kā pārbaudīt lietusūdens notekas': 'https://images.pexels.com/photos/25907259/pexels-photo-25907259.jpeg?auto=compress&cs=tinysrgb&w=1200',
+ 'Kā sakārtot dārza instrumentus': 'https://images.pexels.com/photos/3971211/pexels-photo-3971211.jpeg?auto=compress&cs=tinysrgb&w=1200'
+};
+guides.forEach(guide => {
+ const image = yardGuidePhotos[guide.title];
+ if (image) {
+  guide.image = image;
+  guide.gallery = [];
+ }
+});
+const yardCategoryImage = yardGuidePhotos['Kā izveidot vienkāršu dārza celiņu'];
+const yardCategory = categories.find(category => category.id === 'yard');
+if (yardCategory) yardCategory.image = yardCategoryImage;
+
 export default function PracticalTips(){
  const [category,setCategory]=useState('all')
  const [query,setQuery]=useState('')
