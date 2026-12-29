@@ -4173,3 +4173,19 @@ html,body,.sj-app{
  .sj-top>.sj-top-actions{gap:5px}
  .sj-top>.sj-clock-widget{padding-inline:3px}
 }
+
+
+/* Only align the Savējie brand and clock to the requested content edges.
+   Keep Sākums, weather, messages, notifications and search in their existing positions. */
+@media(min-width:1200px) and (max-width:1450px){
+ .sj-top>.sj-brand{transform:translateX(37px)!important}
+ .sj-top>.sj-clock-widget{transform:translateX(-100px)!important}
+}
+@media(min-width:1451px) and (max-width:1836px){
+ .sj-top>.sj-brand{transform:translateX(calc(721px - 50vw))!important}
+ .sj-top>.sj-clock-widget{transform:translateX(calc(50vw - 759px))!important}
+}
+@media(min-width:1837px){
+ .sj-top>.sj-brand{transform:translateX(-197px)!important}
+ .sj-top>.sj-clock-widget{transform:translateX(159px)!important}
+}
