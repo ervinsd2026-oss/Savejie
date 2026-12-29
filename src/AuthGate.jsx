@@ -138,6 +138,9 @@ export default function AuthGate({ children }) {
           setNotice(data.message||'Konts izveidots. Pārbaudi savu e-pastu un apstiprini adresi.')
         }else if(data.user){
           setNeedsVerification(false)
+          // After a successful login or direct registration, always start at the home feed.
+          // Remove stale deep-link parameters such as ?section=recipes&recipe=...
+          window.history.replaceState({},'',window.location.pathname)
           setUser(data.user)
         }else throw new Error('Serveris neapstiprināja pieprasījumu. Mēģini vēlreiz.')
       }
