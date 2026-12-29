@@ -883,6 +883,7 @@ export default function SocialApp({ user: initialUser }) {
      </section>}
    </main>
    <aside className="sj-right">
+    <div className="sj-right-top-widgets">
     <section className="sj-right-card sj-right-prompt">
      <div className="sj-right-card-kicker"><Sparkles size={15}/> DIENAS JAUTĀJUMS</div>
      <h3>{['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()]}</h3>
@@ -908,6 +909,7 @@ export default function SocialApp({ user: initialUser }) {
      </audio>
      <div className="sj-radio-status"><span className="sj-radio-live-dot"/> {radioStatus}</div>
     </section>
+    </div>
 
     <section className="sj-right-card sj-right-inspiration">
      <div className="sj-right-card-kicker"><Heart size={15}/> IDEJA SAVĒJIEM</div>
