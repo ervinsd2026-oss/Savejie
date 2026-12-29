@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Search, Gift, Clock3, Heart, Sparkles, Check } from 'lucide-react'
 import './Handmade.css'
 
+const commonsImage = file => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=1000'
+
 const crafts = [
   {
     "id": 1,
@@ -17,29 +19,9 @@ const crafts = [
       "Atkārto, līdz izveidots vēlamais rožu skaits. Sakārto ziedus dažādos augstumos, nostiprini kātiņus kopā un aptin pušķi ar dekoratīvo papīru."
     ],
     "description": "Izveido papīra ziedu pušķi: izgriez un veido ziedlapiņas, saliec tās rožu formā, piestiprini kātiņus un sakārto ziedus pušķī.",
-    "images": [
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Bouquet_di_Fiori_Finti.jpg",
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Collection_of_Paper_Flowers.jpg",
-      "https://commons.wikimedia.org/wiki/Special:FilePath/A_collection_of_paper_flowers_02.jpg"
-    ],
+    "images": [commonsImage("Collection of Paper Flowers.jpg")],
     "time": "60–90 min",
-    "imageCredits": [
-      {
-        "author": "Paolobros2000",
-        "license": "CC BY-SA 4.0",
-        "url": "https://commons.wikimedia.org/wiki/File:Bouquet_di_Fiori_Finti.jpg"
-      },
-      {
-        "author": "Olugold",
-        "license": "CC BY-SA 4.0",
-        "url": "https://commons.wikimedia.org/wiki/File:Collection_of_Paper_Flowers.jpg"
-      },
-      {
-        "author": "Olugold",
-        "license": "CC BY-SA 4.0",
-        "url": "https://commons.wikimedia.org/wiki/File:A_collection_of_paper_flowers_02.jpg"
-      }
-    ],
+    "imageCredits": [{"author":"Olugold","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Collection_of_Paper_Flowers.jpg"}],
     "stepImages": []
   },
   {
@@ -55,8 +37,8 @@ const crafts = [
       "ļauj līmei nožūt."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Handcrafted greeting card made by quilling red n white flowers.jpg")],
+    "imageCredits": [{"author":"Mahakmittal","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Handcrafted_greeting_card_made_by_quilling_red_n_white_flowers.jpg"}],
     "stepImages": []
   },
   {
@@ -72,8 +54,8 @@ const crafts = [
       "izmanto kā vāzi vai dāvanu trauku."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Mother's day gifts.jpg")],
+    "imageCredits": [{"author":"Durova","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Mother%27s_day_gifts.jpg"}],
     "stepImages": []
   },
   {
@@ -90,8 +72,8 @@ const crafts = [
       "paslēp mezglu pērlītē."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("A handmade beaded bracelets.jpg")],
+    "imageCredits": [{"author":"Ccfashion16","license":"GFDL 1.2 / CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:A_handmade_beaded_bracelets.jpg"}],
     "stepImages": []
   },
   {
@@ -107,8 +89,8 @@ const crafts = [
       "izrotā lapas."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Junk Journal pages and cover.jpg")],
+    "imageCredits": [{"author":"Artisannie","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Junk_Journal_pages_and_cover.jpg"}],
     "stepImages": []
   },
   {
@@ -125,8 +107,8 @@ const crafts = [
       "ļauj nožūt pēc krāsas norādēm."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Hakka-style floral print fabric tote bag.jpg")],
+    "imageCredits": [{"author":"Mk2010","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Hakka-style_floral_print_fabric_tote_bag.jpg"}],
     "stepImages": []
   },
   {
@@ -143,8 +125,8 @@ const crafts = [
       "pievieno auklu."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Sparkly pom poms.jpg")],
+    "imageCredits": [{"author":"Mvolz","license":"CC0 1.0","url":"https://commons.wikimedia.org/wiki/File:Sparkly_pom_poms.jpg"}],
     "stepImages": []
   },
   {
@@ -160,8 +142,8 @@ const crafts = [
       "piesien lentīti."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Hand made bookmark.jpg")],
+    "imageCredits": [{"author":"Zipig","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Hand_made_bookmark.jpg"}],
     "stepImages": []
   },
   {
@@ -178,8 +160,8 @@ const crafts = [
       "piesien lentīti."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Lavender Sachets.jpg")],
+    "imageCredits": [{"author":"Le Petit Poulailler","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Lavender_Sachets.jpg"}],
     "stepImages": []
   },
   {
@@ -195,8 +177,8 @@ const crafts = [
       "pārliecinies, ka nekas neaizskar liesmu."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("CandleHolder.jpg")],
+    "imageCredits": [{"author":"Shane Cyrus","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:CandleHolder.jpg"}],
     "stepImages": []
   },
   {
@@ -212,8 +194,8 @@ const crafts = [
       "apgriez apakšmalu."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Macrame.jpg")],
+    "imageCredits": [{"author":"Henna","license":"CC BY-SA 1.0","url":"https://commons.wikimedia.org/wiki/File:Macrame.jpg"}],
     "stepImages": []
   },
   {
@@ -230,8 +212,8 @@ const crafts = [
       "savieno galus."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Scrunchy1.jpg")],
+    "imageCredits": [{"author":"Durova","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Scrunchy1.jpg"}],
     "stepImages": []
   },
   {
@@ -248,8 +230,8 @@ const crafts = [
       "ievieto fotogrāfiju."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Handmade Embroidery photo Frame 🪡.jpg")],
+    "imageCredits": [{"author":"Nihali Barman","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Handmade_Embroidery_photo_Frame_%F0%9F%AA%A1.jpg"}],
     "stepImages": []
   },
   {
@@ -265,8 +247,8 @@ const crafts = [
       "pēc krāsas nožūšanas pārklāj ar piemērotu laku."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Love painted Rock.jpg")],
+    "imageCredits": [{"author":"Hai1 Crafts","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Love_painted_Rock.jpg"}],
     "stepImages": []
   },
   {
@@ -282,8 +264,8 @@ const crafts = [
       "izkārto virtenē."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Paper butterfly.jpg")],
+    "imageCredits": [{"author":"Swethasakthivel","license":"CC0 1.0","url":"https://commons.wikimedia.org/wiki/File:Paper_butterfly.jpg"}],
     "stepImages": []
   },
   {
@@ -299,8 +281,8 @@ const crafts = [
       "pievieno lenti."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Valentine's day gift box.jpg")],
+    "imageCredits": [{"author":"Olugold","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Valentine%27s_day_gift_box.jpg"}],
     "stepImages": []
   },
   {
@@ -316,8 +298,8 @@ const crafts = [
       "izgludini pēc dzijas kopšanas norādēm."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Coasterbox.jpg")],
+    "imageCredits": [{"author":"Durova","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Coasterbox.jpg"}],
     "stepImages": []
   },
   {
@@ -333,8 +315,8 @@ const crafts = [
       "piestiprini riņķi."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Rafflesia flower crochet.jpg")],
+    "imageCredits": [{"author":"Enziee","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Rafflesia_flower_crochet.jpg"}],
     "stepImages": []
   },
   {
@@ -350,8 +332,8 @@ const crafts = [
       "nostiprini krāsu atbilstoši marķiera instrukcijai."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("A coffee cup hand painted.jpg")],
+    "imageCredits": [{"author":"Pixloom","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:A_coffee_cup_hand_painted.jpg"}],
     "stepImages": []
   },
   {
@@ -367,8 +349,8 @@ const crafts = [
       "izveido pakarināšanas cilpu."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Flower wreath, Brockhagen.jpg")],
+    "imageCredits": [{"author":"Gerda Arendt","license":"CC0 1.0","url":"https://commons.wikimedia.org/wiki/File:Flower_wreath,_Brockhagen.jpg"}],
     "stepImages": []
   },
   {
@@ -384,8 +366,8 @@ const crafts = [
       "apgriez malas un pievieno lentīti."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Pressed flower.jpg")],
+    "imageCredits": [{"author":"Geo Lightspeed7","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Pressed_flower.jpg"}],
     "stepImages": []
   },
   {
@@ -402,8 +384,8 @@ const crafts = [
       "pievieno dekoru."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Valentine's Day bottle craft.jpg")],
+    "imageCredits": [{"author":"Olugold","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Valentine%27s_Day_bottle_craft.jpg"}],
     "stepImages": []
   },
   {
@@ -419,8 +401,8 @@ const crafts = [
       "aizver un pievieno etiķeti."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Bath salts in mason jar with pink flowers and blue cosmetic bag (26214964983).jpg")],
+    "imageCredits": [{"author":"Personal Creations","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Bath_salts_in_mason_jar_with_pink_flowers_and_blue_cosmetic_bag_(26214964983).jpg"}],
     "stepImages": []
   },
   {
@@ -437,8 +419,8 @@ const crafts = [
       "izveido vāku."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Gutscheinkarten.jpg")],
+    "imageCredits": [{"author":"joho345","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Gutscheinkarten.jpg"}],
     "stepImages": []
   },
   {
@@ -455,8 +437,8 @@ const crafts = [
       "aizšuj un piestiprini riņķi."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Key chain hand made.jpg")],
+    "imageCredits": [{"author":"Priyamurugesan2306","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Key_chain_hand_made.jpg"}],
     "stepImages": []
   },
   {
@@ -472,8 +454,8 @@ const crafts = [
       "izrotā virskārtu."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Cotyledon tomentosa (small) 01.jpg")],
+    "imageCredits": [{"author":".Anja.","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Cotyledon_tomentosa_(small)_01.jpg"}],
     "stepImages": []
   },
   {
@@ -489,8 +471,8 @@ const crafts = [
       "nostiprini diega galus."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Embroidered Tote bag.jpg")],
+    "imageCredits": [{"author":"Striving tranquil","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Embroidered_Tote_bag.jpg"}],
     "stepImages": []
   },
   {
@@ -506,8 +488,8 @@ const crafts = [
       "pievieno diegu."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("PaperStar.jpg")],
+    "imageCredits": [{"author":"Kate Ter Haar","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:PaperStar.jpg"}],
     "stepImages": []
   },
   {
@@ -523,8 +505,8 @@ const crafts = [
       "ievēro apdares lietošanas norādes."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Yog'och qoshiq 7.png")],
+    "imageCredits": [{"author":"AIDEPCUL","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Yog%27och_qoshiq_7.png"}],
     "stepImages": []
   },
   {
@@ -541,8 +523,8 @@ const crafts = [
       "sasien galus."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [],
-    "imageCredits": [],
+    "images": [commonsImage("Beginning a friendship bracelet.jpg")],
+    "imageCredits": [{"author":"Dicemanic","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Beginning_a_friendship_bracelet.jpg"}],
     "stepImages": []
   }
 ]
@@ -560,7 +542,7 @@ export default function Handmade(){
  {selected?<div className="sj-handmade-detail">
   <button type="button" className="sj-handmade-back" onClick={()=>setSelected(null)}><ArrowLeft size={16}/> Atpakaļ pie idejām</button>
   <section className="sj-handmade-detail-hero">
-   {selected.images?.[0]?<img src={selected.images[0]} alt={selected.title+' — gatavais darbs'}/>:<div className="sj-handmade-photo-pending"><Gift size={34}/><span>Gatavā darba fotogrāfija vēl jāpievieno</span></div>}
+   {selected.images?.[0]?<><img src={selected.images[0]} alt={selected.title+' — gatavā darba fotogrāfija'}/>{selected.imageCredits?.[0]&&<a className="sj-handmade-photo-credit" href={selected.imageCredits[0].url} target="_blank" rel="noreferrer">Foto: {selected.imageCredits[0].author} · {selected.imageCredits[0].license}</a>}</>:<div className="sj-handmade-photo-pending"><Gift size={34}/><span>Gatavā darba fotogrāfija vēl jāpievieno</span></div>}
    <div className="sj-handmade-detail-shade"/>
    <div className="sj-handmade-detail-copy"><span>DĀVANAS PAŠU ROKĀM · {selected.category.toLocaleUpperCase('lv')}</span><h1>{selected.title}</h1><p>{selected.description}</p><div className="sj-handmade-meta"><span><Clock3 size={15}/> {selected.time||'Aptuveni 30–90 min'}</span><span>Izmaksas: {selected.cost}</span></div></div>
   </section>
@@ -581,7 +563,7 @@ export default function Handmade(){
   <section className="sj-handmade-hero"><div className="sj-handmade-hero-copy"><span className="sj-handmade-kicker">RADOŠAS IDEJAS TAVIEM CILVĒKIEM</span><h1>Dāvanas <em>pašu rokām</em></h1><p>Atrodi iedvesmu, izveido ko īpašu un iepriecini savējos ar paša gatavotu dāvanu.</p><div className="sj-handmade-stats"><span><Gift size={15}/> 30 idejas</span><span><Sparkles size={15}/> Soli pa solim</span><span><Heart size={15}/> No sirds</span></div></div><div className="sj-handmade-hero-photo">{crafts[0].images?.[0]?<img src={crafts[0].images[0]} alt="Papīra ziedu pušķis"/>:<div className="sj-handmade-photo-pending">Dāvanas pašu rokām</div>}</div></section>
   <div className="sj-handmade-toolbar"><label><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Meklē dāvanu ideju…"/></label><div className="sj-handmade-filters">{categories.map(c=><button type="button" key={c} className={category===c?'active':''} onClick={()=>setCategory(c)}>{c}</button>)}</div></div>
   <div className="sj-handmade-section-head"><div><span>IEDVESMOJIES UN RADI</span><h2>Dāvanu idejas</h2></div><small>{visible.length} no {crafts.length} idejām</small></div>
-  <div className="sj-handmade-grid">{visible.map(x=><article className="sj-handmade-card" key={x.id}><button type="button" className="sj-handmade-card-image" onClick={()=>open(x)}>{x.images?.[0]?<img src={x.images[0]} alt={x.title}/>:<div className="sj-handmade-card-photo-pending"><Gift size={25}/><span>Fotogrāfija tiek sagatavota</span></div>}<span><Gift size={13}/> {x.category}</span></button><div className="sj-handmade-card-copy"><small>{String(x.id).padStart(2,'0')} · {x.cost}</small><h3>{x.title}</h3><p>{x.description}</p><button type="button" onClick={()=>open(x)}>Apskatīt pagatavošanu <ArrowRight size={14}/></button></div></article>)}</div>
+  <div className="sj-handmade-grid">{visible.map(x=><article className="sj-handmade-card" key={x.id}><button type="button" className="sj-handmade-card-image" onClick={()=>open(x)}>{x.images?.[0]?<><img src={x.images[0]} alt={x.title}/>{x.imageCredits?.[0]&&<small className="sj-handmade-card-credit">Foto: {x.imageCredits[0].author}</small>}</>:<div className="sj-handmade-card-photo-pending"><Gift size={25}/><span>Fotogrāfija tiek sagatavota</span></div>}<span><Gift size={13}/> {x.category}</span></button><div className="sj-handmade-card-copy"><small>{String(x.id).padStart(2,'0')} · {x.cost}</small><h3>{x.title}</h3><p>{x.description}</p><button type="button" onClick={()=>open(x)}>Apskatīt pagatavošanu <ArrowRight size={14}/></button></div></article>)}</div>
   {visible.length===0&&<div className="sj-handmade-empty">Nevienu ideju neatradām. Pamēģini citu meklēšanas vārdu.</div>}
  </>}
  </main>
