@@ -342,13 +342,11 @@ export default function SocialApp({ user: initialUser }) {
  const changeRadioStation=(nextStation)=>{
   const player=radioAudioRef.current
   setRadioStation(nextStation)
-  setRadioStatus('Savienojas ar izvēlēto radiostaciju…')
+  setRadioStatus('Izvēlēta radiostacija. Nospied Play, lai klausītos.')
   if(player){
    player.pause()
    player.src=SAVEJIE_RADIO_STATIONS.find(station=>station.id===nextStation)?.stream||''
    player.load()
-   const playPromise=player.play()
-   if(playPromise&&typeof playPromise.catch==='function')playPromise.catch(()=>setRadioStatus('Automātisko atskaņošanu bloķēja pārlūks vai stacija nav pieejama. Nospied Play.'))
   }
  }
  const [clockNow,setClockNow]=useState(()=>new Date())
