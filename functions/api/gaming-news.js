@@ -69,6 +69,51 @@ function parseFeed(xml, source) {
     return title && url ? { title, url, publishedAt: date, source: source.name, platform: source.platform, imageUrl: imageUrl || null, description: cleanText(rawDescription) || null } : null;
   }).filter(Boolean);
 }
+function metaContent(html, property) {
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
+  for (const meta of tags) {
+    const key = (meta.match(/\b(?:property|name)\s*=\s*["']([^"']+)["']/i) || [])[1]?.toLowerCase();
+    if (key !== property.toLowerCase()) continue;
+    const value = (meta.match(/\bcontent\s*=\s*["']([^"']+)["']/i) || [])[1];
+    if (value) return decode(value);
+  }
+  return '';
+}
+async function findArticleImage(article) {
+  try {
+    const response = await fetch(article.url, {
+      headers: { accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8', 'user-agent': 'Mozilla/5.0 (compatible; SavejieGamingNews/1.0; +https://www.savējie.id.lv)' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(4500),
+      cf: { cacheTtl: 3600, cacheEverything: true }
+    });
+    if (!response.ok) return null;
+    const html = (await response.text()).slice(0, 900000);
+    const candidate = metaContent(html, 'og:image:secure_url')
+      || metaContent(html, 'og:image')
+      || metaContent(html, 'twitter:image')
+      || metaContent(html, 'twitter:image:src')
+      || ((html.match(/<link\b[^>]*rel=["']image_src["'][^>]*>/i) || [''])[0].match(/\bhref=["']([^"']+)["']/i) || [])[1]
+      || '';
+    return safeUrl(candidate, article.url) || null;
+  } catch {
+    return null;
+  }
+}
+async function enrichImages(articles) {
+  const missing = articles.filter(article => !article.imageUrl);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(8, missing.length) }, async () => {
+    while (cursor < missing.length) {
+      const index = cursor++;
+      missing[index].imageUrl = await findArticleImage(missing[index]);
+    }
+  });
+  await Promise.all(workers);
+  // Rāda tikai tos rakstus, kuriem tiešām atrasts attēla URL.
+  return articles.filter(article => article.imageUrl);
+}
+
 function belongsToCategory(article, category) {
   const text = (article.title + ' ' + (article.description || '') + ' ' + (article.platform || '')).toLowerCase();
   const rules = {
@@ -86,7 +131,7 @@ export async function onRequestGet({ request }) {
   const requestUrl = new URL(request.url);
   const category = CATEGORIES[requestUrl.searchParams.get('category')] ? requestUrl.searchParams.get('category') : 'visi';
   const selected = CATEGORIES[category].map(key => SOURCES[key]);
-  const cacheKey = new Request(requestUrl.origin + '/api/gaming-news?category=' + category + '&v=1');
+  const cacheKey = new Request(requestUrl.origin + '/api/gaming-news?category=' + category + '&v=2');
   const cache = caches.default;
   try { const cached = await cache.match(cacheKey); if (cached) return cached; } catch {}
 
@@ -106,9 +151,10 @@ export async function onRequestGet({ request }) {
     if (!belongsToCategory(article, category)) continue;
     if (!unique.has(article.url)) unique.set(article.url, article);
   }
-  const articles = [...unique.values()]
+  const ranked = [...unique.values()]
     .sort((a, b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0))
     .slice(0, 60);
+  const articles = await enrichImages(ranked);
   const updatedAt = new Date().toISOString();
   const response = Response.json({ category, articles, updatedAt, sources: selected.map(source => source.name) }, {
     headers: { 'cache-control': 'public, max-age=120, s-maxage=300', 'x-content-type-options': 'nosniff' }
