@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Search, Gift, Heart, Sparkles, Check } from 'lucide-react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, ArrowRight, Search, Gift, Heart, Sparkles, Check, Plus, X, MoreHorizontal, Share2, Copy, Trash2 } from 'lucide-react'
 import './Handmade.css'
 
 const commonsImage = file => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=1000'
@@ -557,12 +557,32 @@ const categories=["Visas idejas","Dekori","Kartītes","Rotas","Foto dāvanas","�
 export default function Handmade(){
  const [query,setQuery]=useState('')
  const [category,setCategory]=useState('Visas idejas')
- const [selected,setSelected]=useState(null)
- const visible=useMemo(()=>crafts.filter(x=>(category==='Visas idejas'||x.category===category)&&(x.title+' '+x.description+' '+x.category).toLocaleLowerCase('lv').includes(query.toLocaleLowerCase('lv'))),[query,category])
- const open=x=>{setSelected(x);window.scrollTo({top:0,behavior:'smooth'})}
+ const [communityIdeas,setCommunityIdeas]=useState([])
+ const [currentUserId,setCurrentUserId]=useState('')
+ const [isAdmin,setIsAdmin]=useState(false)
+ const sharedId=new URLSearchParams(window.location.search).get('handmade')
+ const [selected,setSelected]=useState(()=>crafts.find(x=>String(x.id)===String(sharedId))||null)
+ const [showForm,setShowForm]=useState(false)
+ const [sending,setSending]=useState(false)
+ const [formError,setFormError]=useState('')
+ const [formSuccess,setFormSuccess]=useState('')
+ const [ideaImage,setIdeaImage]=useState(null)
+ const [shareOpen,setShareOpen]=useState(false)
+ const [shareNotice,setShareNotice]=useState('')
+ const [ideaForm,setIdeaForm]=useState({title:'',description:'',category:'Dekori',cost:'',materials:'',steps:''})
+ const allCrafts=[...crafts,...communityIdeas]
+ useEffect(()=>{let alive=true;fetch('/api/community-handmade',{credentials:'same-origin'}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||'Neizdevās ielādēt kopienas idejas.');if(!alive)return;const mapped=(data.ideas||[]).map(x=>({...x,images:x.images||[x.image],image:x.image,cost:x.cost||'Nav norādītas',imageCredits:[]}));setCommunityIdeas(mapped);setCurrentUserId(data.currentUserId||'');setIsAdmin(!!data.isAdmin);if(sharedId){const found=[...crafts,...mapped].find(x=>String(x.id)===String(sharedId));if(found)setSelected(found)}}).catch(()=>{});return()=>{alive=false}},[])
+ const visible=useMemo(()=>allCrafts.filter(x=>(category==='Visas idejas'||x.category===category)&&(x.title+' '+x.description+' '+x.category).toLocaleLowerCase('lv').includes(query.toLocaleLowerCase('lv'))),[query,category,communityIdeas])
+ const open=x=>{setSelected(x);setShareOpen(false);setShareNotice('');window.scrollTo({top:0,behavior:'smooth'})}
+ const updateIdeaField=(key,value)=>setIdeaForm(v=>({...v,[key]:value}))
+ const reloadIdeas=async()=>{const response=await fetch('/api/community-handmade',{credentials:'same-origin'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Neizdevās ielādēt idejas.');setCommunityIdeas((data.ideas||[]).map(x=>({...x,images:x.images||[x.image],image:x.image,cost:x.cost||'Nav norādītas',imageCredits:[]})));setCurrentUserId(data.currentUserId||'');setIsAdmin(!!data.isAdmin)}
+ const submitIdea=async event=>{event.preventDefault();setFormError('');setFormSuccess('');if(!ideaImage){setFormError('Pievieno gatavās dāvanas fotoattēlu.');return}const steps=ideaForm.steps.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!steps.length){setFormError('Apraksti vismaz vienu izgatavošanas soli.');return}const fd=new FormData();Object.entries(ideaForm).forEach(([key,value])=>fd.append(key,value));fd.set('steps',JSON.stringify(steps));fd.set('image',ideaImage);setSending(true);try{const response=await fetch('/api/community-handmade',{method:'POST',credentials:'same-origin',body:fd});const data=await response.json();if(!response.ok)throw new Error(data.error||'Neizdevās publicēt ideju.');setFormSuccess(data.message||'Tava ideja publicēta!');setIdeaForm({title:'',description:'',category:'Dekori',cost:'',materials:'',steps:''});setIdeaImage(null);await reloadIdeas();setShowForm(false)}catch(error){setFormError(error.message)}finally{setSending(false)}}
+ const deleteIdea=async idea=>{if(!window.confirm('Vai tiešām dzēst savu ideju “'+idea.title+'”?'))return;try{const response=await fetch('/api/community-handmade?id='+encodeURIComponent(idea.id),{method:'DELETE',credentials:'same-origin'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Neizdevās dzēst ideju.');setCommunityIdeas(items=>items.filter(item=>item.id!==idea.id));setSelected(null);setShareOpen(false)}catch(error){window.alert(error.message)}}
+ const shareUrl=()=>{const url=new URL(window.location.href);url.searchParams.set('handmade',String(selected.id));return url.toString()}
+ const shareTo=target=>{const url=shareUrl();setShareOpen(false);if(target==='facebook'){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener,noreferrer');return}if(target==='copy'){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>setShareNotice('Idejas saite nokopēta!')).catch(()=>window.prompt('Nokopē idejas saiti:',url));else window.prompt('Nokopē idejas saiti:',url);return}const destinations={messenger:'https://www.messenger.com/',tiktok:'https://www.tiktok.com/',instagram:'https://www.instagram.com/'};window.open(destinations[target],'_blank','noopener,noreferrer');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>setShareNotice('Idejas saite nokopēta. Ielīmē to '+({messenger:'Messenger sarunā.',tiktok:'TikTok ierakstā vai ziņā.',instagram:'Instagram ziņā vai stāstā.'}[target]||'izvēlētajā lietotnē.'))).catch(()=>setShareNotice('Atver '+target+' un pievieno idejas saiti: '+url));else setShareNotice('Nokopē idejas saiti un pievieno to '+target+': '+url)}
  return <main className="sj-handmade">
  {selected?<div className="sj-handmade-detail">
-  <button type="button" className="sj-handmade-back" onClick={()=>setSelected(null)}><ArrowLeft size={16}/> Atpakaļ pie idejām</button>
+  <div className="sj-handmade-detail-topbar"><button type="button" className="sj-handmade-back" onClick={()=>{setSelected(null);setShareOpen(false);if(new URLSearchParams(window.location.search).has('handmade')){const u=new URL(window.location.href);u.searchParams.delete('handmade');window.history.replaceState({},'',u.toString())}}}><ArrowLeft size={16}/> Atpakaļ pie idejām</button><div className="sj-handmade-share-wrap"><button type="button" className="sj-handmade-share-button" aria-label="Dalīties ar ideju" aria-expanded={shareOpen} onClick={()=>setShareOpen(v=>!v)}><MoreHorizontal size={20}/></button>{shareOpen&&<div className="sj-handmade-share-menu"><strong>Dalīties ar ideju</strong><button type="button" onClick={()=>shareTo('messenger')}>Messenger</button><button type="button" onClick={()=>shareTo('facebook')}>Facebook</button><button type="button" onClick={()=>shareTo('tiktok')}>TikTok</button><button type="button" onClick={()=>shareTo('instagram')}>Instagram</button><button type="button" onClick={()=>shareTo('copy')}><Copy size={14}/> Kopēt saiti</button>{selected.community&&(selected.user_id===currentUserId||isAdmin)&&<button type="button" className="danger" onClick={()=>deleteIdea(selected)}><Trash2 size={14}/> Dzēst savu ideju</button>}</div>}</div></div>{shareNotice&&<div className="sj-handmade-share-notice">{shareNotice}</div>}
   <section className="sj-handmade-detail-hero">
    {selected.images?.[0]?<><img src={selected.images[0]} alt={selected.title+' — gatavā darba fotogrāfija'}/>{selected.imageCredits?.[0]&&<a className="sj-handmade-photo-credit" href={selected.imageCredits[0].url} target="_blank" rel="noreferrer">Foto: {selected.imageCredits[0].author} · {selected.imageCredits[0].license}</a>}</>:<div className="sj-handmade-photo-pending"><Gift size={34}/><span>Gatavā darba fotogrāfija vēl jāpievieno</span></div>}
    <div className="sj-handmade-detail-shade"/>
@@ -576,6 +596,23 @@ export default function Handmade(){
  </div>:<>
   <section className="sj-handmade-hero"><div className="sj-handmade-hero-copy"><span className="sj-handmade-kicker">RADOŠAS IDEJAS TAVIEM CILVĒKIEM</span><h1>Dāvanas <em>pašu rokām</em></h1><p>Atrodi iedvesmu, izveido ko īpašu un iepriecini savējos ar paša gatavotu dāvanu.</p><div className="sj-handmade-stats"><span><Gift size={15}/> 30 idejas</span><span><Sparkles size={15}/> Ar skaidrām instrukcijām</span><span><Heart size={15}/> No sirds</span></div></div><div className="sj-handmade-hero-photo">{crafts[0].images?.[0]?<img src={crafts[0].images[0]} alt="Papīra ziedu pušķis"/>:<div className="sj-handmade-photo-pending">Dāvanas pašu rokām</div>}</div></section>
   <div className="sj-handmade-toolbar"><label><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Meklē dāvanu ideju…"/></label><div className="sj-handmade-filters">{categories.map(c=><button type="button" key={c} className={category===c?'active':''} onClick={()=>setCategory(c)}>{c}</button>)}</div></div>
+  <section className="sj-handmade-community-cta"><div><span className="sj-handmade-kicker">TAVA RADOŠĀ IDEJA VAR IEDVESMOT CITUS</span><h2>Padalies ar savu darinājumu</h2><p>Pievieno fotogrāfiju, materiālus un izgatavošanas soļus — iedvesmo arī citus Savējos.</p></div><button type="button" onClick={()=>{setShowForm(v=>!v);setFormError('');setFormSuccess('')}}><Plus size={18}/>{showForm?'Aizvērt formu':'Pievienot savu ideju'}</button></section>
+  {formSuccess&&<div className="sj-handmade-form-success">{formSuccess}</div>}
+  {showForm&&<form className="sj-handmade-form" onSubmit={submitIdea}>
+   <div className="sj-handmade-form-heading"><div><span>DALIES AR SAVU ROKU DARBU</span><h2>Pievieno savu ideju</h2><p>Apraksti dāvanu un pievieno tās fotogrāfiju.</p></div><button type="button" onClick={()=>setShowForm(false)} aria-label="Aizvērt"><X/></button></div>
+   <div className="sj-handmade-form-grid">
+    <label>Idejas nosaukums<input required minLength="3" maxLength="90" value={ideaForm.title} onChange={e=>updateIdeaField('title',e.target.value)} placeholder="Piemēram, Pašdarināta foto rāmīša dāvana"/></label>
+    <label>Kategorija<select value={ideaForm.category} onChange={e=>updateIdeaField('category',e.target.value)}>{categories.filter(x=>x!=='Visas idejas').map(x=><option key={x}>{x}</option>)}</select></label>
+    <label className="wide">Apraksts<textarea required minLength="10" maxLength="500" rows="3" value={ideaForm.description} onChange={e=>updateIdeaField('description',e.target.value)} placeholder="Pastāsti, kā izskatās dāvana un kam tā varētu patikt."/></label>
+    <label>Materiālu izmaksas (pēc izvēles)<input maxLength="60" value={ideaForm.cost} onChange={e=>updateIdeaField('cost',e.target.value)} placeholder="Piemēram, 3–5 €"/></label>
+    <label className="wide">Nepieciešamie materiāli<textarea required minLength="3" maxLength="2000" rows="4" value={ideaForm.materials} onChange={e=>updateIdeaField('materials',e.target.value)} placeholder={'Papīrs\nŠķēres\nLīme\nDekoratīva lente'}/><small>Katru materiālu vari rakstīt atsevišķā rindā.</small></label>
+    <label className="wide">Pagatavošanas instrukcija<textarea required rows="6" value={ideaForm.steps} onChange={e=>updateIdeaField('steps',e.target.value)} placeholder={'Sagatavo visus nepieciešamos materiālus.\nIzgriez un salīmē galvenās detaļas.\nPievieno dekorus un ļauj nožūt.'}/><small>Katru izgatavošanas soli raksti jaunā rindā.</small></label>
+    <label className="wide sj-handmade-upload"><span><Gift size={17}/> Gatavās dāvanas fotogrāfija</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setIdeaImage(e.target.files?.[0]||null)}/><small>{ideaImage?ideaImage.name:'Pievieno savu fotoattēlu (JPG, PNG vai WEBP, līdz 8 MB). Izmanto tikai savu vai publicēšanai atļautu fotogrāfiju.'}</small></label>
+   </div>
+   {formError&&<p className="sj-handmade-form-error">{formError}</p>}
+   <p className="sj-handmade-form-note">Pievienošana ir bez maksas visiem lietotājiem. Tava ideja būs redzama 30 dienas un pēc tam automātiski tiks dzēsta.</p>
+   <button className="sj-handmade-submit" type="submit" disabled={sending}>{sending?'Publicē...':'Publicēt ideju'}</button>
+  </form>}
   <div className="sj-handmade-section-head"><div><span>IEDVESMOJIES UN RADI</span><h2>Dāvanu idejas</h2></div><small>{visible.length} no {crafts.length} idejām</small></div>
   <div className="sj-handmade-grid">{visible.map(x=><article className="sj-handmade-card" key={x.id}><button type="button" className="sj-handmade-card-image" onClick={()=>open(x)} aria-label={'Atvērt ideju '+x.title}>{x.images?.[0]?<><img src={x.images[0]} alt={x.title} loading="lazy"/>{x.imageCredits?.[0]&&<small className="sj-handmade-card-credit">Foto: {x.imageCredits[0].author}</small>}</>:<div className="sj-handmade-card-photo-pending"><Gift size={25}/><span>Fotogrāfija tiek sagatavota</span></div>}</button><button type="button" className="sj-handmade-card-copy" onClick={()=>open(x)}><span className="sj-handmade-card-tag">{x.category}</span><h3>{x.title}</h3><p>{x.description}</p><span className="sj-handmade-card-meta"><span><Gift size={14}/>{x.cost}</span></span></button><button type="button" className="sj-handmade-open-link" onClick={()=>open(x)}>Apskatīt ideju <span>→</span></button></article>)}</div>
   {visible.length===0&&<div className="sj-handmade-empty">Nevienu ideju neatradām. Pamēģini citu meklēšanas vārdu.</div>}
