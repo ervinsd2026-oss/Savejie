@@ -138,6 +138,7 @@ const PREMIUM_3D_GROUPS = [
 const PREMIUM_REACTION_MAP = Object.fromEntries(PREMIUM_3D_GROUPS.flatMap(g=>g.items.map(([key,slug,set,hash])=>[key,{src:'https://img.mistjar.com/a/'+set+'/'+slug+'-1024.webp?v='+hash,slug} ])));
 const PLUS_ONLY_REACTIONS = new Set(PREMIUM_3D_GROUPS.filter(g=>g.id==='premium_plus'||g.id.startsWith('plus_')).flatMap(g=>g.items.map(([key])=>key)));
 const REACTION_FALLBACK_EMOJI = {
+ clap:'👏',hands:'👏',fire:'🔥',rose:'🌹',sunflower:'🌻',blossom:'🌸',lotus:'🪷',leaf:'🍃',ocean:'🌊',mountain:'⛰️',snowflake:'❄️',rain:'🌧️',tornado:'🌪️',earth:'🌍',star:'⭐',strawberry:'🍓',peach:'🍑',cherry:'🍒',pineapple:'🍍',pizza:'🍕',burger:'🍔',sushi:'🍣',donut:'🍩',icecream:'🍦',coffee:'☕',bubbletea:'🧋',watermelon:'🍉',football:'⚽',basketball:'🏀',racing:'🏎️',tennis:'🎾',boxing:'🥊',gaming:'🎮',music:'🎵',microphone:'🎤',camera:'📷',rocket:'🚀',car:'🚗',plane:'✈️',
  grin:'😀',golden_laugh:'😂',love_eyes:'😍',silly:'😜',cool:'😎',thinking:'🤔',crying:'😢',angry:'😠',surprised:'😮',kiss:'😘',sleepy:'😴',party_face:'🥳',
  plus_cowboy:'🤠',plus_dizzy:'😵‍💫',plus_mask:'😷',plus_hugging:'🤗',melting:'🫠',plus_nerd:'🤓',pleading:'🥺',plus_rolling_eyes:'🙄',plus_shushing:'🤫',plus_smiling_hearts:'🥰',plus_smirk:'😏',star_eyes:'🤩',
  plus_angel:'😇',plus_injured:'🤕',plus_cold:'🥶',plus_drooling:'🤤',plus_grimacing:'😬',plus_hot:'🥵',plus_mind_blown:'🤯',plus_nervous:'😰',plus_devil:'😈',plus_saluting:'🫡',plus_fever:'🤒',plus_zipper:'🤐',
