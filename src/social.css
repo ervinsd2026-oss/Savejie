@@ -4207,3 +4207,29 @@ html,body,.sj-app{
  .sj-top>.sj-brand{transform:translateX(-197px)!important}
  .sj-top>.sj-clock-widget{transform:translateX(197px)!important}
 }
+
+
+/* Fine adjustment: leave the Sākums button in its normal header position.
+   Align only the Savējie emblem/name; bring the clock closer to the radio rail edge. */
+@media(min-width:1200px){
+ .sj-top>.sj-brand{transform:none!important}
+ .sj-top>.sj-brand .sj-brand-symbol,
+ .sj-top>.sj-brand>span.notranslate{position:relative;left:0}
+ .sj-top>.sj-brand .sj-brand-symbol,
+ .sj-top>.sj-brand>span.notranslate{transform:translateX(-1px)}
+}
+@media(min-width:1200px) and (max-width:1450px){
+ .sj-top>.sj-brand .sj-brand-symbol,
+ .sj-top>.sj-brand>span.notranslate{transform:translateX(37px)}
+ .sj-top>.sj-clock-widget{transform:translateX(-25px)!important}
+}
+@media(min-width:1451px) and (max-width:1836px){
+ .sj-top>.sj-brand .sj-brand-symbol,
+ .sj-top>.sj-brand>span.notranslate{transform:translateX(calc(721px - 50vw))}
+ .sj-top>.sj-clock-widget{transform:translateX(calc((50vw - 721px) * .75))!important}
+}
+@media(min-width:1837px){
+ .sj-top>.sj-brand .sj-brand-symbol,
+ .sj-top>.sj-brand>span.notranslate{transform:translateX(-197px)}
+ .sj-top>.sj-clock-widget{transform:translateX(145px)!important}
+}
