@@ -14,6 +14,7 @@ async function ensureBirthdayGiftFields(db){
  }
 }
 async function ensureSpecialPostFields(db){
+ for(const [column,definition] of [["world_location","TEXT NOT NULL DEFAULT ''"],["world_category","TEXT NOT NULL DEFAULT ''"]]){try{await db.prepare("ALTER TABLE posts ADD COLUMN "+column+" "+definition).run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}}
  for(const [column,definition] of [["post_type","TEXT NOT NULL DEFAULT 'standard'"],["visibility","TEXT NOT NULL DEFAULT 'public'"],["recipient_id","TEXT"],["expires_at","TEXT"]]){
   try{await db.prepare("ALTER TABLE posts ADD COLUMN "+column+" "+definition).run()}catch(e){if(!/duplicate column|already exists/i.test(String(e)))throw e}
  }
@@ -100,18 +101,19 @@ export async function onRequest({request,env}){
   return json({posts,stats:stats||{posts:0,friends:0,groups:0}});
  }
  if(request.method==="POST"){
-  let body="",file=null,moderationFiles=[],postType='standard',visibility='public',recipientId=null;
+  let body="",file=null,moderationFiles=[],postType='standard',visibility='public',recipientId=null,worldLocation='',worldCategory='';
   const type=request.headers.get("content-type")||"";
   if(type.includes("multipart/form-data")){
    let form;try{form=await request.formData()}catch{return json({error:"Neizdevās nolasīt ierakstu."},400)}
    body=String(form.get("body")||"").trim();file=form.get("media");
    if(file&&typeof file.arrayBuffer!=="function")file=null;
    moderationFiles=form.getAll("moderation_images").filter(item=>item&&typeof item.arrayBuffer==="function"&&item.size>0);
-   postType=String(form.get('post_type')||'standard');visibility=String(form.get('visibility')||'public');recipientId=String(form.get('recipient_id')||'').trim()||null;
-  }else{let data;try{data=await request.json()}catch{return json({error:"Nepareizi ievadīti dati."},400)}body=String(data.body||"").trim();postType=String(data.post_type||'standard');visibility=String(data.visibility||'public');recipientId=String(data.recipient_id||'').trim()||null}
+   postType=String(form.get('post_type')||'standard');visibility=String(form.get('visibility')||'public');recipientId=String(form.get('recipient_id')||'').trim()||null;worldLocation=String(form.get('world_location')||'').trim();worldCategory=String(form.get('world_category')||'').trim();
+  }else{let data;try{data=await request.json()}catch{return json({error:"Nepareizi ievadīti dati."},400)}body=String(data.body||"").trim();postType=String(data.post_type||'standard');visibility=String(data.visibility||'public');recipientId=String(data.recipient_id||'').trim()||null;worldLocation=String(data.world_location||'').trim();worldCategory=String(data.world_category||'').trim()}
   if(!body&&!file)return json({error:"Pievieno tekstu vai foto/video."},400);
-  if(!['standard','daily_answer','greeting'].includes(postType))return json({error:"Nepareizs ieraksta veids."},400);
+  if(!['standard','daily_answer','greeting','world_window'].includes(postType))return json({error:"Nepareizs ieraksta veids."},400);
   if(postType==='standard'&&(visibility!=='public'||recipientId))return json({error:"Nepareizi ieraksta redzamības iestatījumi."},400);
+  if(postType==='world_window'&&(visibility!=='public'||recipientId||!file||!['Fotoattēls','Video','Vieta','Ikdiena','Tradīcijas'].includes(worldCategory)||worldLocation.length>100))return json({error:"Pievieno foto vai video, izvēlies kategoriju un pārbaudi vietas nosaukumu."},400);
   if(postType!=='standard'){
    if(visibility!=='public'&&visibility!=='friend')return json({error:"Izvēlies, kurš redzēs šo ierakstu."},400);
    if(postType==='daily_answer'&&(visibility!=='public'||recipientId))return json({error:"Dienas jautājuma atbilde tiek publicēta kopējā plūsmā."},400);
@@ -150,14 +152,14 @@ export async function onRequest({request,env}){
   }
   const id=crypto.randomUUID();
   try{
-   const specialExpiry=needsAdminReview?null:new Date(Date.now()+24*60*60*1000).toISOString();
-   await env.DB.prepare("INSERT INTO posts (id,user_id,body,media_key,media_type,moderation_status,post_type,visibility,recipient_id,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(id,user.id,body,key,mediaType,needsAdminReview?"pending_review":"approved",postType,visibility,recipientId,specialExpiry).run();
+   const specialExpiry=needsAdminReview?null:new Date(Date.now()+(postType==='world_window'?30:1)*24*60*60*1000).toISOString();
+   await env.DB.prepare("INSERT INTO posts (id,user_id,body,media_key,media_type,moderation_status,post_type,visibility,recipient_id,expires_at,world_location,world_category) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,user.id,body,key,mediaType,needsAdminReview?"pending_review":"approved",postType,visibility,recipientId,specialExpiry,worldLocation,worldCategory).run();
    if(needsAdminReview){
     await env.DB.prepare("INSERT INTO post_moderation_reviews (id,post_id,user_id,confidence,reason) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),id,user.id,commercialProbability,"AI konstatēja iespējamas komerciālas reklāmas pazīmes, bet pārliecība nav pietiekama automātiskam lēmumam.").run();
     return json({review_pending:true,confidence:commercialProbability,message:"Ieraksts nosūtīts administratoram papildu pārbaudei. Tas kļūs redzams plūsmā pēc izvērtēšanas."},202);
    }
   }catch(error){await env.DB.prepare("DELETE FROM posts WHERE id=?").bind(id).run().catch(()=>{});if(key)await env.MEDIA.delete(key);throw error}
-  const post=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.post_type,p.visibility,p.recipient_id,p.expires_at,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url FROM posts p JOIN users u ON u.id=p.user_id WHERE p.id=?").bind(id).first();
+  const post=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.post_type,p.visibility,p.recipient_id,p.expires_at,p.world_location,p.world_category,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url FROM posts p JOIN users u ON u.id=p.user_id WHERE p.id=?").bind(id).first();
   if(post?.post_type==="standard"&&post.visibility==="public"){
    const friends=await env.DB.prepare("SELECT CASE WHEN sender_id=? THEN recipient_id ELSE sender_id END AS user_id FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)").bind(user.id,user.id,user.id).all();
    if(friends.results?.length){
