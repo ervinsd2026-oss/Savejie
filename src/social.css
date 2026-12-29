@@ -4151,3 +4151,25 @@ html,body,.sj-app{
  .sj-clock-emblem{flex-basis:32px;width:32px;height:32px}
  .sj-clock-time{font-size:13px}
 }
+
+
+/* Header alignment requested: brand follows the content's left edge; messages and notifications precede the clock. */
+@media(min-width:1101px){
+ .sj-top{
+  padding-left:max(calc((100vw - 1320px)/2 + 25px),49px)!important;
+  padding-right:max(calc((100vw - 1320px)/2 + 25px),49px)!important;
+  display:flex;
+  align-items:center;
+  gap:12px;
+ }
+ .sj-top>.sj-brand{margin-left:0!important;margin-right:2px!important;flex:0 0 auto}
+ .sj-top>.sj-top-weather-wrap{margin:0 5px 0 0!important;flex:0 0 auto}
+ .sj-top>.sj-top-actions{order:3;margin:0 0 0 auto!important;flex:0 0 auto}
+ .sj-top>.sj-clock-widget{order:4;margin:0!important;flex:0 0 auto}
+ .sj-top>.sj-top-people-search{order:2}
+}
+@media(min-width:1101px) and (max-width:1450px){
+ .sj-top{gap:8px;padding-left:49px!important;padding-right:24px!important}
+ .sj-top>.sj-top-actions{gap:5px}
+ .sj-top>.sj-clock-widget{padding-inline:3px}
+}
