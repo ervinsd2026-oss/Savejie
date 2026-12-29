@@ -55,7 +55,7 @@ export default function WorldWindow({user}){
   catch(e){setError(e.message)}
  }
  const react=async(post,key)=>{
-  try{const data=await readJson(await fetch('/api/posts/'+post.id+'/interactions',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'reaction',reaction:key})}));setPosts(v=>v.map(p=>p.id===post.id?{...p,reactions:data.reactions||[]}:p))}
+  try{await readJson(await fetch('/api/posts/'+post.id+'/interactions',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'reaction',reaction:key})}));await load();window.dispatchEvent(new Event('savējie:posts-updated'))}
   catch(e){setError(e.message)}
  }
  const sendComment=async(post,e)=>{
