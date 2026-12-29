@@ -64,6 +64,20 @@ async function expireCommunityRecipes(env){
  return expired.results?.length||0;
 }
 
+
+async function expireCommunityHandmade(env){
+ const table=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='community_handmade_ideas'").first();
+ if(!table)return 0;
+ const now=new Date().toISOString();
+ const expired=await env.DB.prepare("SELECT id,image_key FROM community_handmade_ideas WHERE expires_at<=? ORDER BY expires_at LIMIT 1000").bind(now).all();
+ for(const idea of expired.results||[]){
+  await env.DB.prepare("DELETE FROM community_handmade_ideas WHERE id=? AND expires_at<=?").bind(idea.id,now).run();
+  if(idea.image_key)await env.MEDIA.delete(idea.image_key).catch(error=>console.error("expired handmade idea image cleanup",idea.id,error));
+ }
+ if(expired.results?.length)console.log("Savējie expired community handmade ideas",expired.results.length);
+ return expired.results?.length||0;
+}
+
 async function cleanup(env) {
   const now = new Date().toISOString();
   await ensureMessageExpiry(env.DB);
@@ -151,7 +165,7 @@ async function sendBirthdayPush(env){await env.DB.prepare("CREATE TABLE IF NOT E
 
 export default {
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil((async()=>{await expireCommunityRecipes(env);await Promise.allSettled([cleanup(env),sendBirthdayPush(env),sendQueuedNotificationPush(env)])})());
+    ctx.waitUntil((async()=>{await Promise.allSettled([expireCommunityRecipes(env),expireCommunityHandmade(env)]);await Promise.allSettled([cleanup(env),sendBirthdayPush(env),sendQueuedNotificationPush(env)])})());
   },
   async fetch() {
     return new Response("Savējie retention worker is active.");
