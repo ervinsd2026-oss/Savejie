@@ -139,21 +139,28 @@ const PREMIUM_REACTION_MAP = Object.fromEntries(PREMIUM_3D_GROUPS.flatMap(g=>g.i
 const PLUS_ONLY_REACTIONS = new Set(PREMIUM_3D_GROUPS.filter(g=>g.id==='premium_plus'||g.id.startsWith('plus_')).flatMap(g=>g.items.map(([key])=>key)));
 const REACTION_FALLBACK_EMOJI = {
  grin:'😀',golden_laugh:'😂',love_eyes:'😍',silly:'😜',cool:'😎',thinking:'🤔',crying:'😢',angry:'😠',surprised:'😮',kiss:'😘',sleepy:'😴',party_face:'🥳',
+ plus_cowboy:'🤠',plus_dizzy:'😵‍💫',plus_mask:'😷',plus_hugging:'🤗',melting:'🫠',plus_nerd:'🤓',pleading:'🥺',plus_rolling_eyes:'🙄',plus_shushing:'🤫',plus_smiling_hearts:'🥰',plus_smirk:'😏',star_eyes:'🤩',
  plus_angel:'😇',plus_injured:'🤕',plus_cold:'🥶',plus_drooling:'🤤',plus_grimacing:'😬',plus_hot:'🥵',plus_mind_blown:'🤯',plus_nervous:'😰',plus_devil:'😈',plus_saluting:'🫡',plus_fever:'🤒',plus_zipper:'🤐',
  hand_finger_heart:'🫰',hand_index_up:'☝️',hand_love_you:'🤟',hand_ok:'👌',hand_raised_fist:'✊',hand_thumbs_up:'👍',hand_victory:'✌️',hand_waving:'👋',hands_clapping:'👏',hands_folded:'🙏',
  clay_cat:'🐱',clay_dinosaur:'🦖',clay_elephant:'🐘',clay_fox:'🦊',clay_frog:'🐸',clay_koala:'🐨',clay_lion:'🦁',clay_panda:'🐼',clay_penguin:'🐧',clay_whale:'🐳',
  wood_badger:'🦡',wood_bear:'🐻',wood_beaver:'🦫',wood_bunny:'🐰',wood_fox:'🦊',wood_hedgehog:'🦔',wood_mole:'🐾',wood_owlet:'🦉',wood_raccoon:'🦝',wood_squirrel:'🐿️',
  food_avocado:'🥑',food_bubble_tea:'🧋',food_burger:'🍔',food_coffee:'☕',food_donut:'🍩',food_egg:'🍳',food_icecream:'🍦',food_pizza:'🍕',food_ramen:'🍜',food_strawberry:'🍓',food_sushi:'🍣',food_watermelon:'🍉',
- jelly_heart:'💗',jelly_crown:'👑',jelly_flower:'🌸',jelly_butterfly:'🦋',jelly_rainbow:'🌈',jelly_star:'⭐',jelly_sun:'☀️',jelly_moon:'🌙'
+ jelly_bolt:'⚡',jelly_bow:'🎀',jelly_butterfly:'🦋',jelly_cherries:'🍒',jelly_crown:'👑',jelly_flower:'🌸',jelly_heart:'💗',jelly_moon:'🌙',jelly_rainbow:'🌈',jelly_smiley:'😊',jelly_star:'⭐',jelly_sun:'☀️',
+ jelly2_cloud:'☁️',jelly2_diamond:'💎',jelly2_donut:'🍩',jelly2_fish:'🐟',jelly2_clover:'🍀',jelly2_icecream:'🍦',jelly2_mushroom:'🍄',jelly2_planet:'🪐',jelly2_raindrop:'💧',jelly2_seashell:'🐚',jelly2_tulip:'🌷',jelly2_candy:'🍬',
+ nature_butterfly:'🦋',nature_feather:'🪶',nature_flower:'🌼',nature_clover:'🍀',nature_leaf:'🍃',nature_mountain:'🏔️',nature_mushroom:'🍄',nature_wave:'🌊',nature_pinecone:'🌲',nature_seashell:'🐚',nature_sprout:'🌱',nature_tree:'🌳',
+ pet_cat_glass:'🐱',pet_cat_teaser:'🐈',pet_dog_bone:'🦴',pet_dog_glass:'🐶',pet_dog_house:'🐕',pet_fish_bone:'🐟',pet_paw:'🐾',pet_bowl:'🥣',pet_carrier:'🧺',
+ plus_glass_giraffe:'🦒',plus_glass_hippo:'🦛',plus_glass_kangaroo:'🦘',plus_glass_koala:'🐨',plus_glass_lion:'🦁',plus_glass_panda:'🐼',plus_glass_polar_bear:'🐻‍❄️',
+ plus_jelly_bunny:'🐰',plus_jelly_duckling:'🐥',plus_jelly_frog:'🐸',plus_jelly_jellyfish:'🪼',plus_jelly_kitten:'🐱',plus_jelly_lamb:'🐑',plus_jelly_octopus:'🐙',plus_jelly_penguin:'🐧',plus_jelly_piglet:'🐷',plus_jelly_puppy:'🐶',plus_jelly_snail:'🐌',plus_jelly_whale:'🐳',
+ plus_inflatable_chat:'💬',plus_inflatable_cloud:'☁️',plus_inflatable_crown:'👑',plus_inflatable_flower:'🌸',plus_inflatable_heart:'❤️',plus_inflatable_lightning:'⚡',plus_inflatable_music:'🎵',plus_inflatable_rainbow:'🌈',plus_inflatable_rocket:'🚀',plus_inflatable_star:'⭐',
+ plus_mecha_bear:'🐻',plus_mecha_bunny:'🐰',plus_mecha_duckling:'🐥',plus_mecha_fox:'🦊',plus_mecha_frog:'🐸',plus_mecha_kitten:'🐱',plus_mecha_panda:'🐼',plus_mecha_penguin:'🐧',plus_mecha_puppy:'🐶',plus_mecha_whale:'🐳',
+ plus_sport_basketball:'🏀',plus_sport_bicycle:'🚲',plus_sport_boxing:'🥊',plus_sport_dumbbell:'🏋️',plus_sport_medal:'🏅',plus_sport_shoe:'👟',plus_sport_shuttlecock:'🏸',plus_sport_skateboard:'🛹',plus_sport_soccer:'⚽',plus_sport_stopwatch:'⏱️',plus_sport_table_tennis:'🏓',plus_sport_tennis:'🎾',
+ plus_love_chocolate:'🍫',plus_love_rings:'💍',plus_love_double:'💕',plus_love_arrow:'💘',plus_love_balloon:'💝',plus_love_chat:'💬',plus_love_key:'🗝️',plus_love_lock:'🔒',plus_love_letter:'💌',plus_love_potion:'🧪',plus_love_rose:'🌹',plus_love_teddy:'🧸',
+ plus_space_alien:'👽',plus_space_asteroid:'☄️',plus_space_helmet:'🧑‍🚀',plus_space_comet:'☄️',plus_space_constellation:'✨',plus_space_saucer:'🛸',plus_space_lander:'🚀',plus_space_rover:'🤖',plus_space_satellite:'🛰️',plus_space_capsule:'💊',plus_space_station:'🛸',plus_space_galaxy:'🌌',
+ plus_comm_card:'💳',plus_comm_pigeon:'🕊️',plus_comm_mailbox:'📫',plus_comm_bottle:'🍾',plus_comm_plane:'✈️',plus_comm_tower:'📡',plus_comm_dish:'📡',plus_comm_phone:'📱',plus_comm_tincan:'🥫',plus_comm_typing:'💬',plus_comm_walkie:'📻',plus_comm_webcam:'📷'
 };
 function ReactionArtwork({reactionKey,className=''}) {
- const art=PREMIUM_REACTION_MAP[reactionKey];
- const [failed,setFailed]=useState(false);
- useEffect(()=>setFailed(false),[reactionKey]);
  const fallback=REACTION_FALLBACK_EMOJI[reactionKey]||'✨';
- return art&&!failed
-  ? <img className={'sj-reaction-art '+className} src={art.src} alt="" loading="lazy" onError={()=>setFailed(true)}/>
-  : <span className={className} role="img" aria-label="Emoji">{fallback}</span>;
+ return <span className={className} role="img" aria-label="Emoji">{fallback}</span>;
 }
 function PremiumReactionPicker({plan,onPick,onConfirm,multiSelect=false}) {
  const [category,setCategory]=useState('premium_faces');
@@ -168,9 +175,7 @@ function PremiumReactionPicker({plan,onPick,onConfirm,multiSelect=false}) {
 const SIMPLE_POST_EMOJIS=['❤️','😍','😂','🥰','👍','👏','🔥','😮','😢','🙏','🎉','✨','🌍','🌸','💛','🤗','😎','🤔','💪','👋','🫶','💯','🙌','💖'];
 const flagEmoji = code => String.fromCodePoint(...[...code].map(ch=>127397+ch.charCodeAt(0)));
 function AccountEmojiPicker({plan,onPick,onConfirm,multiSelect=false}) {
- return plan==='premium'||plan==='premium_plus'
-  ? <PremiumReactionPicker plan={plan} onPick={onPick} onConfirm={onConfirm} multiSelect={multiSelect}/>
-  : <EmojiPicker onPick={onPick} onConfirm={onConfirm} multiSelect={multiSelect}/>;
+ return <EmojiPicker onPick={onPick} onConfirm={onConfirm} multiSelect={multiSelect}/>;
 }
 function appendPickedReaction(current,key) {
  return current+(current&&!/\s$/.test(current)?' ':'')+(PREMIUM_REACTION_MAP[key]||/^flag-[A-Z]{2}$/.test(key)?'[[sj:'+key+']]':key);
@@ -193,9 +198,13 @@ function EmojiPicker({onPick,onConfirm,multiSelect=false}) {
   hearts:"❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 🩵 🩶 💔 ❤️‍🔥 ❤️‍🩹 💕 💞 💓 💗 💖 💘 💝 💟".split(' '),
   nature:"🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦆 🦅 🦉 🐺 🐴 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🦖 🐙 🦀 🐬 🐳 🐟 🌸 🌹 🌻 🌞 🌈 ⭐ 🔥 ❄️".split(' '),
   food:"🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥝 🍅 🥑 🍆 🥦 🥕 🌽 🌶️ 🥐 🍞 🧀 🍕 🍔 🍟 🌭 🍿 🥚 🍳 🥞 🧇 🥓 🍗 🍖 🌮 🌯 🥗 🍝 🍜 🍣 🍱 🍦 🍩 🍪 🎂 🍰 🍫 🍬 ☕ 🧋 🥤".split(' '),
-  objects:"⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🏓 🏸 🥊 🎮 🎧 🎤 🎸 🎹 🎬 📷 💻 📱 ⌚ 💡 📚 ✏️ 🖊️ 🔑 🔒 💎 🎁 🎈 🎉 🎊 🏆 🥇 🚗 ✈️ 🚀 🚲 🏠 🏡".split(' ')
+  objects:"⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🏓 🏸 🥊 🎮 🎧 🎤 🎸 🎹 🎬 📷 💻 📱 ⌚ 💡 📚 ✏️ 🖊️ 🔑 🔒 💎 🎁 🎈 🎉 🎊 🏆 🥇 🚗 ✈️ 🚀 🚲 🏠 🏡 🧸 🪄 🧩 🪁 🛍️ 💼 🧳 🔔 🕯️ 🪞 🧴 🪥 🧹 🧺 🪴 🛏️ 🛋️".split(' '),
+  travel:"🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚚 🚜 🛵 🏍️ 🚲 🛴 🚂 🚆 🚄 🚇 🚊 🚉 ✈️ 🛫 🛬 🛩️ 🚁 🚀 🛸 🚢 ⛵ 🛶 ⚓ 🗺️ 🧭 🏕️ 🏖️ 🏝️ 🏜️ 🏞️ 🏟️ 🏛️ 🏰 🏯 🗼 🗽 🏠 🏡 🏨 🏩 🏥 🏦 ⛺ 🌋 🗻 🏔️".split(' '),
+  activities:"⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥅 🏒 🏑 🥍 🏏 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸️ 🏋️ 🤸 🤺 🤾 🏌️ 🏇 🧘 🏄 🏊 🚣 🧗 🚵 🚴 🎿 🪂 🏆 🥇 🥈 🥉 🎖️ 🏅 🎯 🎳 🎮 🕹️ 🎲 ♟️ 🧩 🎨 🎭 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🎻".split(' '),
+  celebration:"🎉 🎊 🎈 🎂 🥳 🎁 🎀 🎗️ 🪅 🪩 🎆 🎇 🧨 ✨ 🌟 ⭐ 💫 🕯️ 🥂 🍾 🧁 🍰 🍬 🍭 💐 🌹 🌷 🌸 💝 💖 💗 💞 💕 ❤️‍🔥".split(' '),
+  symbols:"❤️‍🔥 ❤️‍🩹 💯 🔥 ✨ ⭐ 🌟 💫 ⚡ ☀️ 🌙 ☁️ 🌈 ❄️ ☔ 💧 🌊 ♻️ ✅ ☑️ ✔️ ❌ ❎ ⚠️ 🚫 ⛔ 🔞 ♾️ 💲 💱 🔝 🔜 🔚 🔛 🔄 🔃 ➕ ➖ ➗ ✖️ 🟰 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ 🟫".split(' ')
  };
- const labels=[['faces','🙂'],['hands','👋'],['flags','🏳️'],['hearts','❤️'],['nature','🐻'],['food','🍕'],['objects','⚽']];
+ const labels=[['faces','🙂'],['hands','👋'],['hearts','❤️'],['nature','🐻'],['food','🍕'],['animals','🐶'],['travel','✈️'],['activities','⚽'],['celebration','🎉'],['objects','💡'],['symbols','✨'],['flags','🏳️']];
  return <div onPointerDownCapture={e=>{if(e.target.closest('button'))e.preventDefault()}} className={'sj-emoji-picker '+(multiSelect?'sj-picker-multi':'')}><div className="sj-emoji-tabs">{labels.map(([id,icon])=><button type="button" className={category===id?'active':''} key={id} onClick={()=>setCategory(id)}>{icon}</button>)}</div><div className="sj-emoji-grid">{groups[category].map((emoji,i)=><button type="button" key={category+i} title={emoji} aria-pressed={selected.includes(category==='flags'?flagEmoji(emoji):emoji)} className={selected.includes(category==='flags'?flagEmoji(emoji):emoji)?'selected':''} onClick={()=>choose(category==='flags'?flagEmoji(emoji):emoji)}>{category==='flags'?<img className="sj-flag-image" src={'https://flagcdn.com/w40/'+emoji.toLowerCase()+'.png'} alt={emoji+' karogs'} loading="lazy"/>:emoji}</button>)}</div>{multiSelect&&<div className="sj-picker-confirm"><span>{selected.length} izvēlēti</span><button type="button" className="sj-picker-ok" disabled={!selected.length} onClick={()=>onConfirm?.(selected)}><span className="sj-picker-desktop-label">Apstiprināt</span><span className="sj-picker-mobile-label">OK</span></button></div>}</div>
 }
 
