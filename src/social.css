@@ -3980,3 +3980,18 @@ html,body,.sj-app{
 .sj-radio-audio{color-scheme:dark;accent-color:#d6a35c;filter:none!important;background:#211d1b;border:1px solid #59432e;border-radius:10px;padding:2px}
 .sj-radio-audio::-webkit-media-controls-panel{background:linear-gradient(110deg,#34271e,#1d1b1b)}
 .sj-radio-audio::-webkit-media-controls-current-time-display,.sj-radio-audio::-webkit-media-controls-time-remaining-display{color:#f2dfc5}
+
+
+/* Preserve the original content-column width while giving the right rail room for radio. */
+@media(min-width:1800px){
+ .sj-layout{
+  width:calc(100% + 270px);
+  max-width:2106px;
+  grid-template-columns:235px minmax(0,1fr) 520px;
+ }
+}
+@media(min-width:1200px) and (max-width:1799px){
+ .sj-layout{grid-template-columns:210px minmax(0,1fr) 350px}
+ .sj-right-top-widgets{grid-template-columns:minmax(0,1fr)}
+ .sj-right-top-widgets>.sj-right-card{height:auto}
+}
