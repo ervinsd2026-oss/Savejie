@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {Trophy,RefreshCw,ChevronRight,Medal,CalendarDays,CheckCircle2,LockKeyhole} from 'lucide-react';
 import './Quiz.css';
 
@@ -7,8 +7,8 @@ function Avatar({person}) {
   return <span className="sj-quiz-avatar">{person.avatar_url?<img src={person.avatar_url} alt=""/>:(person.display_name||'?').slice(0,1).toUpperCase()}</span>;
 }
 export default function Quiz(){
- const [data,setData]=useState(null),[answers,setAnswers]=useState({}),[index,setIndex]=useState(0),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null);
- const load=async(silent=false)=>{if(!silent)setLoading(true);setError('');try{const r=await fetch('/api/quiz',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt viktorīnu.');setData(d);if(d.attempt)setResult(d.attempt);else{setResult(null);setAnswers({});setIndex(0)}}catch(e){setError(e.message)}finally{if(!silent)setLoading(false)}};
+ const [data,setData]=useState(null),[answers,setAnswers]=useState({}),[index,setIndex]=useState(0),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null);const loadedDate=useRef(null);
+ const load=async(silent=false)=>{if(!silent)setLoading(true);setError('');try{const r=await fetch('/api/quiz',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt viktorīnu.');setData(d);if(loadedDate.current!==d.date){loadedDate.current=d.date;setResult(d.attempt||null);setAnswers({});setIndex(0)}else if(d.attempt)setResult(d.attempt);}catch(e){setError(e.message)}finally{if(!silent)setLoading(false)}};
  useEffect(()=>{load();const timer=window.setInterval(()=>{if(document.visibilityState==='visible')load(true)},5*60*1000);const visible=()=>{if(document.visibilityState==='visible')load(true)};document.addEventListener('visibilitychange',visible);return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',visible)}},[]);
  const questions=data?.questions||[],current=questions[index],done=!!(result||data?.attempt);
  const choose=(value)=>setAnswers(v=>({...v,[current.id]:value}));
