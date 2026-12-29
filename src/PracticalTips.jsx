@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { ArrowLeft, Search, Lightbulb, Leaf, Home, Brush, Wrench, Car, Bike, Scissors, Recycle, ShieldCheck, ChevronRight } from 'lucide-react'
 import './PracticalTips.css'
 
@@ -166,7 +166,8 @@ export default function PracticalTips(){
  const [category,setCategory]=useState('all')
  const [query,setQuery]=useState('')
  const [selected,setSelected]=useState(null)
- const filtered=useMemo(()=>guides.filter(g=>(category==='all'||g.category===category)&&(g.title+' '+g.intro+' '+g.steps.join(' ')).toLocaleLowerCase('lv').includes(query.toLocaleLowerCase('lv'))),[category,query])
+ const normalizedQuery=query.trim().toLocaleLowerCase('lv');
+ const filtered=guides.filter(g=>(category==='all'||g.category===category)&&(!normalizedQuery||(g.title+' '+g.intro+' '+g.steps.join(' ')).toLocaleLowerCase('lv').includes(normalizedQuery)))
  const activeCategory=categories.find(c=>c.id===selected?.category)
  return <main className="sj-practical">
   {selected ? <><div className="sj-practical-top"><button onClick={()=>setSelected(null)}><ArrowLeft size={17}/> Atpakaļ uz padomiem</button><span>{activeCategory?.title}</span></div><article className="sj-practical-detail">
@@ -178,9 +179,9 @@ export default function PracticalTips(){
   </article></> : <>
    <section className="sj-practical-hero"><div><span>SAVĒJIE • NODERĪGAS ZINĀŠANAS</span><h1>Praktiskie <em>padomi</em></h1><p>Idejas, pamācības un noderīgi risinājumi mājai, dārzam un ikdienai. Atrodi vajadzīgo un soli pa solim paveic pats.</p><div className="sj-practical-hero-meta"><span><Lightbulb size={15}/> Ikdienai noderīgas zināšanas</span><span><Leaf size={15}/> Dārzam un mājai</span></div></div><img src={pexelsPhoto(7728921)} alt="Dārzā tiek stādīti augi" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=pexelsPhoto(7728968)}}/></section>
    <label className="sj-practical-search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Meklēt padomus, darbus vai tēmas…"/></label>
-   <div className="sj-practical-categories"><button className={category==='all'?'active':''} onClick={()=>setCategory('all')}>Visi padomi</button>{categories.map(c=><button key={c.id} className={category===c.id?'active':''} onClick={()=>setCategory(c.id)}>{c.title}</button>)}</div>
+   <div className="sj-practical-categories"><button className={category==='all'?'active':''} onClick={()=>setCategory('all')}>Visi padomi</button>{categories.map(c=><button key={c.id} className={category===c.id?'active':''} onClick={()=>{setCategory(c.id);setQuery('')}}>{c.title}</button>)}</div>
    <div className="sj-practical-heading"><div><span>IDEJAS UN PAMĀCĪBAS</span><h2>{category==='all'?'Noderīgi padomi':categories.find(c=>c.id===category)?.title}</h2></div><small>{filtered.length} pamācības</small></div>
-   <div className="sj-practical-grid">{filtered.map(g=>{const c=categories.find(x=>x.id===g.category);return <article className="sj-practical-card" key={g.id}><button className="sj-practical-card-photo" onClick={()=>setSelected(g)}><img src={g.image} alt={g.title} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=c?.image || pexelsPhoto(7728921)}}/><span>{c?.title}</span></button><button className="sj-practical-card-copy" onClick={()=>setSelected(g)}><small>{c?.title}</small><h3>{g.title}</h3><p>{g.intro}</p><b>Apskatīt pamācību <ChevronRight size={16}/></b></button></article>})}</div>
+   <div className="sj-practical-grid" key={category}>{filtered.map(g=>{const c=categories.find(x=>x.id===g.category);return <article className="sj-practical-card" key={`${g.category}-${g.id}`}><button className="sj-practical-card-photo" onClick={()=>setSelected(g)}><img src={g.image} alt={g.title} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=c?.image || pexelsPhoto(7728921)}}/><span>{c?.title}</span></button><button className="sj-practical-card-copy" onClick={()=>setSelected(g)}><small>{c?.title}</small><h3>{g.title}</h3><p>{g.intro}</p><b>Apskatīt pamācību <ChevronRight size={16}/></b></button></article>})}</div>
    {filtered.length===0&&<div className="sj-practical-empty">Šajā meklējumā pagaidām nav atrasta pamācība.</div>}
    <footer className="sj-practical-footer">Fotogrāfijas ir īsti fotoattēli no Pexels un Pixabay; attēli izmantoti saskaņā ar šo vietņu bezmaksas izmantošanas licencēm.</footer>
   </>}
