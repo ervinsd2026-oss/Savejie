@@ -4086,3 +4086,16 @@ html,body,.sj-app{
  .sj-right-top-widgets>.sj-right-card,
  .sj-right>.sj-right-card{min-width:0!important;max-width:100%!important}
 }
+
+
+/* Additional 1 cm adjustment: widen the center column leftward and compact only the right rail. */
+@media(min-width:1200px){
+ .sj-layout>.sj-main{
+  margin-left:-63px!important;
+  width:calc(100% + 63px)!important;
+ }
+ .sj-layout>.sj-right{
+  padding-left:38px!important;
+  padding-right:38px!important;
+ }
+}
