@@ -61,9 +61,20 @@ export default function GamingWorld() {
   }, [load]);
 
   return <section className="sj-reading-room sj-gaming-world">
-    <header className="sj-reading-hero">
-      <div className="sj-reading-hero-icon"><Gamepad2 size={25}/></div>
-      <div><span>JAUNUMI NO SPĒĻU PASAULES</span><h1>Gaming pasaule</h1><p>Jaunākās ziņas par konsolēm, datorspēlēm, turnīriem un spēļu kopienu.</p></div>
+    <header className="sj-gaming-world-hero">
+      <div className="sj-gaming-world-hero-copy">
+        <span className="sj-gaming-world-kicker">JAUNUMI NO SPĒĻU PASAULES</span>
+        <h1>Gaming <em>pasaule</em></h1>
+        <p>Jaunākās ziņas par PlayStation, Xbox, PC Gaming, Nintendo, e-sportu un spēļu kopienu — viss vienuviet.</p>
+        <div className="sj-gaming-world-stats">
+          <span><Gamepad2 size={16}/> PlayStation · Xbox · Nintendo</span>
+          <span><Monitor size={16}/> PC Gaming</span>
+          <span><Trophy size={16}/> E-sports un turnīri</span>
+        </div>
+      </div>
+      <div className="sj-gaming-world-hero-photo">
+        <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=1200&auto=format&fit=crop&q=85" alt="Spēļu dators un izgaismota gaming darba vieta" loading="eager"/>
+      </div>
     </header>
     <div className="sj-reading-tabs" role="tablist" aria-label="Gaming pasaules kategorijas">
       {TABS.map(([id, label, Icon]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><Icon size={16}/>{label}</button>)}
