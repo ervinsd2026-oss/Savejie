@@ -12,13 +12,13 @@ const crafts = [
     "cost": "3–7 €",
     "materials": "Rozā un zaļš biezais papīrs, šķēres, zīmulis, līme, floristikas stieple vai koka iesmiņi, zaļā floristikas lente, dekoratīvais ietinamais papīrs.",
     "steps": [
-      "Sagatavo papīru un izgriez vairākas ziedlapu formas. Katram ziedam vajadzīgas mazākas ziedlapiņas vidum un lielākas ārējai kārtai.",
-      "Ar zīmuli vai apaļu kociņu viegli ieloki ziedlapu malas, lai tās iegūtu dabisku izliekumu.",
-      "No nelielas papīra strēmeles izveido zieda centru. Apkārt tam pielīmē mazākās ziedlapiņas, pēc tam pakāpeniski pievieno lielākās.",
-      "Pie zieda pamatnes piestiprini floristikas stiepli vai koka iesmiņu. Aptin kātiņu ar zaļu floristikas lenti un pievieno papīra lapiņas.",
-      "Atkārto, līdz izveidots vēlamais rožu skaits. Sakārto ziedus dažādos augstumos, nostiprini kātiņus kopā un aptin pušķi ar dekoratīvo papīru."
+          "Sagatavo darba vietu un materiālus. No papīra izgriez katrai rozei 8–12 ziedlapiņas trīs izmēros: mazas centram, vidējas vidusdaļai un lielākas ārējai kārtai. Izgriez arī dažas zaļas lapiņas.",
+          "Ar zīmuli vai apaļu kociņu uzmanīgi ieloki katras ziedlapiņas augšējo malu uz āru. Pamatnē izveido nelielu iegriezumu, lai ziedlapiņas varētu pārklāties un iegūtu dabisku formu.",
+          "No mazas papīra strēmeles satin ciešu pumpuru. Ap to pa vienai pielīmē mazākās ziedlapiņas, pēc tam vidējās un lielākās, katru nākamo kārtu nedaudz nobīdot.",
+          "Piestiprini zieda pamatnei floristikas stiepli vai koka iesmiņu. Aptin kātiņu ar zaļo floristikas lenti un piestiprini izgrieztās lapas.",
+          "Izgatavo vairākas rozes, ļauj līmei nožūt un sakārto ziedus dažādos augstumos. Sasien kātiņus, aptin pušķi ar dekoratīvo papīru un nostiprini ar lenti."
     ],
-    "description": "Izveido papīra ziedu pušķi: izgriez un veido ziedlapiņas, saliec tās rožu formā, piestiprini kātiņus un sakārto ziedus pušķī.",
+    "description": "Papīra rožu pušķis ir ilgtspējīga un personiska alternatīva grieztajiem ziediem. Izvēlies vienu vai vairākus toņus, veido katru rozi atsevišķi un sakārto ziedus pušķī, ko varēs saglabāt kā piemiņu.",
     "images": [commonsImage("Collection of Paper Flowers.jpg")],
     "time": "60–90 min",
     "imageCredits": [{"author":"Olugold","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Collection_of_Paper_Flowers.jpg"}],
@@ -31,12 +31,13 @@ const crafts = [
     "cost": "1–3 €",
     "materials": "Biezs papīrs, krāsains kartons, līme, pildspalvas",
     "steps": [
-      "Saloki kartonu",
-      "izveido dekoratīvu priekšpusi",
-      "pievieno vārdu vai vēlējumu",
-      "ļauj līmei nožūt."
+          "Izvēlies stingru kartonu un sagriez to vajadzīgajā izmērā. Atzīmē viduslīniju ar lineālu un viegli ievelc locījuma vietu, lai locījums būtu taisns.",
+          "Saloki kartīti uz pusēm un pārbaudi, vai malas sakrīt. Ja vēlies vairākslāņu dizainu, izgriez mazāku krāsaina papīra laukumu priekšpusei.",
+          "Izgriez dekoratīvus elementus — ziedus, sirsniņas vai ģeometriskas formas. Pirms līmēšanas izkārto tos uz kartītes, lai atrastu līdzsvarotu kompozīciju.",
+          "Pielīmē dekorus plānā līmes kārtā. Pievieno lentīti vai nelielu papīra akcentu, nepārslogojot kartītes priekšpusi.",
+          "Kad līme nožuvusi, ieraksti apsveikumu iekšpusē un pārbaudi, vai kartīte brīvi aizveras."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Ar rokām veidota apsveikuma kartīte ļauj pielāgot vēlējumu konkrētam cilvēkam. Izvēlies krāsas un motīvu, kas saņēmējam patīk, un atstāj vietu personiskam tekstam kartītes iekšpusē.",
     "images": [commonsImage("Handcrafted greeting card made by quilling red n white flowers.jpg")],
     "imageCredits": [{"author":"Mahakmittal","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Handcrafted_greeting_card_made_by_quilling_red_n_white_flowers.jpg"}],
     "stepImages": []
@@ -48,12 +49,13 @@ const crafts = [
     "cost": "1–4 €",
     "materials": "Tīra burciņa, aukla, krāsa, lentes",
     "steps": [
-      "Nomazgā un nosusini burciņu",
-      "nokrāso vai aptin ar auklu",
-      "pievieno dekoru",
-      "izmanto kā vāzi vai dāvanu trauku."
+          "Noņem etiķeti, nomazgā burciņu ar siltu ūdeni un trauku mazgāšanas līdzekli. Pilnībā nosusini arī ārējo virsmu, lai līme un krāsa pieķertos vienmērīgi.",
+          "Izlem, kuru daļu krāsosi un kuru aptīsi ar auklu. Ja krāso, uzklāj plānu kārtu ar stiklam piemērotu krāsu un ļauj tai nožūt atbilstoši ražotāja norādēm.",
+          "Auklas sākumu nostiprini burciņas apakšējā vai vidusdaļā ar nelielu līmes pilienu. Tin auklu cieši blakus vijumam, ik pa laikam pievienojot līmi.",
+          "Nostiprini auklas galu un pievieno dekoratīvu lenti, birku vai nelielu rotājumu. Pārliecinies, ka nekas neatdalās, viegli pavelkot auklu.",
+          "Ļauj visiem materiāliem pilnībā sacietēt. Izmanto burciņu paredzētajam dekoratīvajam mērķim; neievieto tajā atklātu liesmu, ja materiāli nav tam īpaši paredzēti."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Parasta stikla burciņa kļūst par vāzi, svečturi bez liesmas vai dāvanu trauku. Šajā pamācībā burciņa tiek dekorēta ar auklu un krāsu; izvēlies tikai tādus materiālus, kas paredzētajam lietojumam ir droši.",
     "images": [commonsImage("Mother's day gifts.jpg")],
     "imageCredits": [{"author":"Durova","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Mother%27s_day_gifts.jpg"}],
     "stepImages": []
@@ -65,13 +67,13 @@ const crafts = [
     "cost": "2–6 €",
     "materials": "Pērlītes, elastīgā aukla, šķēres",
     "steps": [
-      "Izmēri auklu",
-      "izkārto pērlītes vēlamajā secībā",
-      "saver tās",
-      "sasien stingru mezglu",
-      "paslēp mezglu pērlītē."
+          "Izmēri plaukstas locītavu un pieskaiti apmēram 1–2 cm ērtai kustībai. Nogriez elastīgo auklu ar rezervi mezglam un izkārto pērlītes uz galda.",
+          "Pirms vēršanas izveido vēlamo krāsu secību. Pārbaudi rakstu, saliekot pērlītes vienā rindā, un pārliecinies, ka caurumiņi der izvēlētajai auklai.",
+          "Vienu auklas galu nostiprini ar līmlenti vai pirkstiem un saver pērlītes, ik pa laikam pielaikojot garumu. Nevelc auklu pārāk cieši.",
+          "Kad visas pērlītes savērtas, saliec galus kopā un sasien dubultu ķirurga mezglu. Pirms nogriešanas viegli pavelc abus auklas galus, lai pārbaudītu mezgla stingrību.",
+          "Paslēp mezglu tuvākās pērlītes caurumā, nogriez lieko auklu un vēlreiz pārbaudi, vai rokassprādze viegli uzvelkas un nav pārāk cieša."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Pērļota rokassprādze ir vienkārši pielāgojama dāvana: vari izvēlēties saņēmēja iecienītākās krāsas, burtu pērlītes vai vienkāršu rakstu. Svarīgākais ir izmērīt plaukstas locītavu un stingri nostiprināt auklu.",
     "images": [commonsImage("A handmade beaded bracelets.jpg")],
     "imageCredits": [{"author":"Ccfashion16","license":"GFDL 1.2 / CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:A_handmade_beaded_bracelets.jpg"}],
     "stepImages": []
@@ -83,12 +85,13 @@ const crafts = [
     "cost": "4–10 €",
     "materials": "Albums, fotogrāfijas, uzlīmes, pildspalva",
     "steps": [
-      "Izvēlies kopīgas fotogrāfijas",
-      "sakārto tās hronoloģiski",
-      "pievieno īsus parakstus",
-      "izrotā lapas."
+          "Izvēlies 10–20 fotogrāfijas un sakārto tās pēc notikuma vai laika. Izdrukā tās vienādā vai apzināti dažādos izmēros, atstājot pietiekamu malu līmēšanai.",
+          "Pirms līmēšanas izkārto fotogrāfijas pa albuma lapām. Atstāj vietu virsrakstiem un īsiem pierakstiem; nepārblīvē vienu lapu ar pārāk daudziem attēliem.",
+          "Piestiprini fotogrāfijas ar foto stūrīšiem vai albumam paredzētu līmi, lai attēlus varētu saglabāt nebojātus. Pārbaudi, vai lapas aizveroties nekas neķeras.",
+          "Pievieno parakstus, datumus un nelielus stāstus par attēlos redzamo notikumu. Izmanto uzlīmes un krāsainu papīru tikai kā akcentus.",
+          "Pāršķir visu albumu, pārliecinies, ka rotājumi ir stingri piestiprināti, un uz pirmās lapas uzraksti personisku veltījumu."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Foto albums apkopo kopīgas atmiņas vienā pārdomātā dāvanā. Izvēlies fotogrāfijas, kas stāsta nelielu stāstu, un pievieno datumus, vietas vai īsus parakstus, lai albums būtu personisks.",
     "images": [commonsImage("Junk Journal pages and cover.jpg")],
     "imageCredits": [{"author":"Artisannie","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Junk_Journal_pages_and_cover.jpg"}],
     "stepImages": []
@@ -100,13 +103,13 @@ const crafts = [
     "cost": "3–8 €",
     "materials": "Auduma maisiņš, tekstila krāsas, trafarets",
     "steps": [
-      "Izgludini maisiņu",
-      "ievieto kartonu",
-      "uzliec trafaretu",
-      "uzklāj tekstila krāsu",
-      "ļauj nožūt pēc krāsas norādēm."
+          "Izmazgā vai izgludini maisiņu, ja auduma kopšanas etiķete to atļauj. Ievieto iekšpusē kartonu, lai krāsa neizspiestos uz otru pusi.",
+          "Izvēlies trafaretu vai uzzīmē vienkāršu motīvu uz papīra. Nostiprini trafaretu uz auduma ar līmlenti, lai tas darba laikā nekustētos.",
+          "Ar sūkli vai otu uzklāj tekstila krāsu plānā kārtā, virzoties no trafareta malām uz centru. Nepiesūc audumu ar krāsu, lai tā neizplūstu zem trafareta.",
+          "Uzmanīgi noņem trafaretu, kamēr krāsa vēl nav pilnībā sacietējusi, un ļauj apdrukai nožūt horizontāli. Ievēro uz iepakojuma norādīto žūšanas laiku.",
+          "Nostiprini krāsu tieši tā, kā norādījis ražotājs — dažām krāsām vajadzīga gludināšana caur audumu. Pirms dāvināšanas pārbaudi kopšanas norādes."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Atkārtoti lietojams auduma maisiņš ar paša veidotu apdruku ir praktiska dāvana ikdienai. Izmanto tekstilam paredzētu krāsu un pirms lietošanas nostiprini to atbilstoši ražotāja norādēm.",
     "images": [commonsImage("Hakka-style floral print fabric tote bag.jpg")],
     "imageCredits": [{"author":"Mk2010","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Hakka-style_floral_print_fabric_tote_bag.jpg"}],
     "stepImages": []
@@ -118,13 +121,13 @@ const crafts = [
     "cost": "2–5 €",
     "materials": "Dzija, kartons, šķēres, aukla",
     "steps": [
-      "Aptin dziju ap kartonu",
-      "vienā galā sasien",
-      "otrā pārgriez",
-      "izlīdzini pušķi",
-      "pievieno auklu."
+          "Izgriez no kartona taisnstūri vajadzīgajā pušķa garumā. Jo platāks kartons, jo garāks būs pušķis.",
+          "Aptin dziju ap kartonu 20–40 reizes atkarībā no vēlamā biezuma. Tin vienmērīgi, bet ne pārāk cieši, lai dziju būtu viegli noņemt.",
+          "Izver atsevišķu diega gabalu zem aptītās dzijas augšmalas un sasien vairākos stingros mezglos. Šis diegs veidos pušķa pakarināšanas cilpu.",
+          "Noņem dziju no kartona un pārgriez apakšējo locījumu. Aptin atsevišķu diegu ap pušķa kakliņu un sasien tā, lai izveidotos apaļa galviņa.",
+          "Apgriez galus vienādā garumā un izķemmē dziju ar pirkstiem. Pievieno auklu vai gredzentiņu, ja pušķis paredzēts kā piekariņš."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Mīksti dzijas pušķi piešķir krāsu atslēgām, somai vai telpas dekoram. Vari kombinēt vairākus toņus un izveidot vienāda izmēra pušķu virteni vai atsevišķu piekariņu.",
     "images": [commonsImage("Sparkly pom poms.jpg")],
     "imageCredits": [{"author":"Mvolz","license":"CC0 1.0","url":"https://commons.wikimedia.org/wiki/File:Sparkly_pom_poms.jpg"}],
     "stepImages": []
@@ -136,12 +139,13 @@ const crafts = [
     "cost": "0,50–2 €",
     "materials": "Kartons, lentīte, uzlīmes, laminēšanas plēve pēc izvēles",
     "steps": [
-      "Izgriez šauru kartona strēmeli",
-      "izrotā abas puses",
-      "izdur caurumu",
-      "piesien lentīti."
+          "Izgriez no bieza kartona taisnstūri aptuveni 5 × 15 cm vai izvēlies sev ērtu izmēru. Noapaļo stūrus, lai tie neplēstu grāmatas lapas.",
+          "Izvēlies krāsas un motīvu. Uz vienas puses uzzīmē vai pielīmē dekoru, bet otru pusi atstāj rakstīšanai vai pievieno īsu vēlējumu.",
+          "Ja izmanto līmi vai krāsu, ļauj tai pilnībā nožūt un pārliecinies, ka virsma nav lipīga. Pēc izvēles pārklāj grāmatzīmi ar caurspīdīgu laminēšanas plēvi.",
+          "Ar caurumotāju izveido nelielu caurumu augšējā malā, pietiekami tālu no malas, lai kartons neplīstu.",
+          "Izver lentīti caur caurumu, sasien mezglu un apgriez galus. Pārbaudi, vai mezgls netraucē grāmatas aizvēršanai."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Paštaisīta grāmatzīme ir neliela, bet noderīga dāvana lasītājam. Izvēlies izturīgu kartonu, pievieno personisku motīvu un lentīti, kas palīdzēs grāmatzīmi ērti atrast.",
     "images": [commonsImage("Hand made bookmark.jpg")],
     "imageCredits": [{"author":"Zipig","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Hand_made_bookmark.jpg"}],
     "stepImages": []
@@ -153,13 +157,13 @@ const crafts = [
     "cost": "2–5 €",
     "materials": "Auduma gabals, lavanda, diegs, lente",
     "steps": [
-      "Izgriez divus auduma gabalus",
-      "sašuj trīs malas",
-      "ieber kaltētu lavandu",
-      "aizšuj",
-      "piesien lentīti."
+          "Izgriez divus vienāda izmēra auduma gabalus, piemēram, 12 × 15 cm. Saliec tos ar labo pusi uz iekšu un saspraud malas.",
+          "Sašuj abas sānu malas un apakšu, augšmalu atstājot vaļā. Ja šuj ar rokām, izmanto mazus, ciešus dūrienus.",
+          "Apgriez maisiņu uz labo pusi un uzmanīgi izstum stūrus. Pārbaudi šuves, vai nav atvērumu, pa kuriem izbirtu lavanda.",
+          "Piepildi maisiņu aptuveni līdz divām trešdaļām ar pilnīgi kaltētiem lavandas ziediem. Nepiebāz pārāk cieši, lai maisiņš saglabātu mīkstu formu.",
+          "Aizšuj augšmalu vai savelc to ar aukliņu. Pievieno lentīti un nelielu etiķeti ar dāvanas saņēmēja vārdu."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Lavandas maisiņš piešķir skapim maigu aromātu un ir viegli pagatavojams no auduma atlikumiem. Izmanto pilnīgi izžāvētu lavandu un elpojošu audumu, lai saturs saglabātos sauss.",
     "images": [commonsImage("Lavender Sachets.jpg")],
     "imageCredits": [{"author":"Le Petit Poulailler","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Lavender_Sachets.jpg"}],
     "stepImages": []
@@ -171,12 +175,13 @@ const crafts = [
     "cost": "1–4 €",
     "materials": "Stikla svečturis, aukla, dekoratīvas detaļas",
     "steps": [
-      "Notīri svečturi",
-      "aptin ārpusi ar auklu vai lenti",
-      "nostiprini dekorus",
-      "pārliecinies, ka nekas neaizskar liesmu."
+          "Izvēlies stabilu, karstumizturīgu stikla trauku un rūpīgi notīri tā ārpusi. Pilnībā nosusini virsmu.",
+          "Izmēri auklu vai dekoratīvo lenti un izmēģini kompozīciju bez līmes. Atstāj trauka augšmalu un iekšpusi brīvu.",
+          "Uzklāj līmi nelielos posmos un aptin auklu ap trauka ārpusi. Katru vijumu piekārto cieši pie iepriekšējā, lai neveidotos spraugas.",
+          "Nostiprini auklas galu un pievieno dekoru tikai trauka ārpusē. Ļauj līmei pilnībā nožūt un pārbaudi, vai nekas neatdalās.",
+          "Ievieto LED sveci un pārbaudi, vai trauks stāv stabili. Neizmanto īstu liesmu, ja dekorējumam izmantota aukla, audums, papīrs vai parasta amatniecības līme."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Dekoratīvs svečturis no stikla trauka rada mājīgu noskaņu. Drošībai šo projektu paredzi LED svecei; dekoratīva aukla, papīrs un līme nedrīkst atrasties atklātas liesmas tuvumā.",
     "images": [commonsImage("CandleHolder.jpg")],
     "imageCredits": [{"author":"Shane Cyrus","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:CandleHolder.jpg"}],
     "stepImages": []
@@ -188,15 +193,18 @@ const crafts = [
     "cost": "4–12 €",
     "materials": "Kokvilnas aukla, koka nūjiņa, šķēres",
     "steps": [
-      "Sagriez vienāda garuma auklas",
-      "piestiprini pie nūjiņas",
-      "veido vienkāršus mezglus",
-      "apgriez apakšmalu."
+          "Nogriez vienu pamatnes auklu un vairākas darba auklas. Piestiprini pamatnes auklu pie koka nūjiņas, pēc tam pievieno darba auklas ar cilpas mezglu.",
+          "Sadalī auklas pa pāriem vai četriniekiem atbilstoši izvēlētajam rakstam. Pārbaudi, lai visas darba auklas sākumā būtu aptuveni vienādā garumā.",
+          "Izveido pirmo kvadrātmezglu: kreiso auklu pārliec pāri vidējām, labo auklu pāri kreisās auklas galam un zem vidējām, tad izvelc caur kreiso cilpu. Atkārto spoguļattēlā.",
+          "Atkārto mezglus rindās, saglabājot vienādu atstarpi un spriegojumu. Ik pa laikam atkāpies soli atpakaļ un pārbaudi, vai raksts ir simetrisks.",
+          "Kad sasniegts vēlamais garums, nostiprini pēdējo rindu un apgriez auklu galus vienādā vai viegli diagonālā līnijā. Piestiprini pakarināšanas auklu."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Auklā mezglots sienas dekors jeb makramē veido faktūru no vienkāršiem mezgliem. Sāc ar nelielu izmēģinājuma gabalu, lai iemācītos vienmērīgi savilkt auklas, un tikai tad veido pilno rakstu.",
     "images": [commonsImage("Macrame.jpg")],
     "imageCredits": [{"author":"Henna","license":"CC BY-SA 1.0","url":"https://commons.wikimedia.org/wiki/File:Macrame.jpg"}],
-    "stepImages": []
+    "stepImages": [],
+    "stepImages": [null, null, commonsImage("Macrame Basic Knots.jpg")],
+    "stepImageCredits": [null, null, {"author":"Stilfehler","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Macrame_Basic_Knots.jpg"}]
   },
   {
     "id": 12,
@@ -205,13 +213,13 @@ const crafts = [
     "cost": "1–3 €",
     "materials": "Auduma strēmele, gumija, diegs",
     "steps": [
-      "Saloki audumu gareniski",
-      "sašuj malu",
-      "izgriez uz labo pusi",
-      "ievērc gumiju",
-      "savieno galus."
+          "Izgriez auduma strēmeli aptuveni 10 × 45 cm un nogriez gumiju apmēram 18–22 cm garumā, pielāgojot to vajadzīgajam stingrumam.",
+          "Saloki audumu gareniski ar labo pusi uz iekšu. Sašuj garo malu, veidojot cauruli, un atstāj galus vaļā.",
+          "Apgriez cauruli uz labo pusi, izmantojot drošības adatu vai caurvērēju. Izgludini šuvi, ja auduma kopšanas norādes to atļauj.",
+          "Piestiprini drošības adatu pie gumijas un izver gumiju caur auduma tuneli. Stingri pieturi otru gumijas galu, lai tas neievilktos iekšā.",
+          "Sasien gumijas galus ar stingru mezglu vai sašuj tos kopā. Ievieto vienu auduma galu otrā un aizšuj atvērumu ar slēpto dūrienu."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Auduma matu gumija jeb scrunchie ir ātri pagatavojama dāvana, kurai vari pieskaņot audumu saņēmēja stilam. Izvēlies vieglu, bet pietiekami izturīgu audumu un kvalitatīvu gumiju.",
     "images": [commonsImage("Scrunchy1.jpg")],
     "imageCredits": [{"author":"Durova","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Scrunchy1.jpg"}],
     "stepImages": []
@@ -223,13 +231,13 @@ const crafts = [
     "cost": "2–6 €",
     "materials": "Vienkāršs rāmis, krāsa, gliemežvāki vai pogas",
     "steps": [
-      "Notīri rāmi",
-      "nokrāso, ja nepieciešams",
-      "izkārto dekorus",
-      "pielīmē",
-      "ievieto fotogrāfiju."
+          "Izņem stiklu un fotogrāfiju no rāmja. Notīri rāmi no putekļiem un pārliecinies, ka virsma ir sausa.",
+          "Ja vēlies mainīt krāsu, uzklāj rāmim plānu krāsas kārtu, kas piemērota tā materiālam. Ļauj nožūt un vajadzības gadījumā uzklāj otru kārtu.",
+          "Izkārto pogas, gliemežvākus vai citus vieglus dekorus gar rāmja malām. Atstāj brīvu vietu, lai dekori neaizsegtu fotogrāfijas laukumu.",
+          "Pielīmē dekorus pa vienam ar materiālam piemērotu līmi. Neuzklāj pārāk daudz līmes un noslauki tās pārpalikumu uzreiz.",
+          "Pēc pilnīgas nožūšanas ievieto fotogrāfiju un stiklu atpakaļ. Pārbaudi, vai aizmugures stiprinājumi aizveras un rāmis droši turas."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Vienkāršu foto rāmi var pārvērst par personisku piemiņas dāvanu ar krāsu, pogām, gliemežvākiem vai citiem viegliem dekoriem. Pirms līmēšanas izkārto detaļas, lai rāmis saglabā līdzsvarotu izskatu.",
     "images": [commonsImage("Handmade Embroidery photo Frame 🪡.jpg")],
     "imageCredits": [{"author":"Nihali Barman","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Handmade_Embroidery_photo_Frame_%F0%9F%AA%A1.jpg"}],
     "stepImages": []
@@ -241,12 +249,13 @@ const crafts = [
     "cost": "0,50–2 €",
     "materials": "Gluds akmens, akrila krāsas, otiņas, laka",
     "steps": [
-      "Nomazgā akmeni",
-      "ļauj nožūt",
-      "uzkrāso simbolu vai vēlējumu",
-      "pēc krāsas nožūšanas pārklāj ar piemērotu laku."
+          "Izvēlies gludu akmeni bez plaisām. Nomazgā to ar ūdeni un ļauj pilnībā nožūt; uz mitras virsmas krāsa var klāties nevienmērīgi.",
+          "Ar zīmuli viegli iezīmē vēlamo simbolu, rakstu vai īsu vārdu. Ja nepieciešams, izmēģini kompozīciju uz papīra.",
+          "Uzklāj pamata krāsu plānā kārtā un ļauj tai nožūt. Pēc tam ar smalku otiņu pievieno burtus vai detaļas.",
+          "Pagaidi, līdz krāsa ir pilnīgi sausa. Ja izmanto laku, izvēlies ar akrila krāsu saderīgu produktu un uzklāj to labi vēdināmā vietā atbilstoši norādēm.",
+          "Ļauj lakai pilnībā sacietēt un tikai tad iesaiņo akmeni. Ja tas paredzēts ārā, izvēlies laikapstākļiem piemērotu krāsu un pārklājumu."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Gluds akmens ar uzgleznotu vēlējumu ir neliela, sirsnīga dāvana vai galda dekors. Izvēlies tīru, sausu akmeni un krāsas, kas piemērotas akmens virsmai.",
     "images": [commonsImage("Love painted Rock.jpg")],
     "imageCredits": [{"author":"Hai1 Crafts","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Love_painted_Rock.jpg"}],
     "stepImages": []
@@ -258,12 +267,13 @@ const crafts = [
     "cost": "1–3 €",
     "materials": "Krāsains papīrs, diegs, šķēres",
     "steps": [
-      "Izgriez vienādus tauriņus",
-      "saloki spārnus",
-      "piestiprini pie diega",
-      "izkārto virtenē."
+          "Izveido tauriņa šablonu uz stingrāka papīra un izgriez to. Izmanto šablonu, lai atzīmētu vairākus vienādus tauriņus krāsainajā papīrā.",
+          "Izgriez tauriņus ar asām šķērēm un viegli saloki katru pa ķermeņa viduslīniju, lai spārni nedaudz paceltos.",
+          "Sagatavo diegu vai tievu auklu. Atzīmē vienādus attālumus starp tauriņiem, lai virtene būtu līdzsvarota.",
+          "Piestiprini tauriņus pie diega ar nelielu līmlentes gabaliņu aizmugurē vai ar diega cilpiņu. Pārliecinies, ka tie karājas pareizajā virzienā.",
+          "Pievieno virtenes galos cilpas pakarināšanai un pārbaudi, vai tauriņi ir vienmērīgi izvietoti. Pakarini prom no siltuma avotiem un atklātas liesmas."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Papīra tauriņu virtene ir viegls telpas dekors svētkiem vai bērnistabai. Izvēlies saskaņotus papīra toņus un veido tauriņus vienādā izmērā, lai virtene izskatītos glīti.",
     "images": [commonsImage("Paper butterfly.jpg")],
     "imageCredits": [{"author":"Swethasakthivel","license":"CC0 1.0","url":"https://commons.wikimedia.org/wiki/File:Paper_butterfly.jpg"}],
     "stepImages": []
@@ -275,12 +285,13 @@ const crafts = [
     "cost": "1–4 €",
     "materials": "Biezs kartons, lineāls, līme, lente",
     "steps": [
-      "Pārnes kastītes šablonu uz kartona",
-      "izgriez un ieloki malas",
-      "salīmē",
-      "pievieno lenti."
+          "Izmēri dāvanu un uzzīmē kastītes šablonu ar pamatni un četrām malām. Pievieno līmēšanas atlokus un pārbaudi izmēru, salokot papīra izmēģinājumu.",
+          "Pārnes šablonu uz bieza kartona un ar lineālu atzīmē visas locījuma līnijas. Ar neasu locīšanas rīku viegli ievelc līnijas, lai kartons locītos taisni.",
+          "Izgriez ārējo kontūru un uzmanīgi saloki malas uz iekšpusi. Pārliecinies, ka stūri satiekas bez pārklāšanās.",
+          "Uzklāj līmi uz atloku iekšpuses, salīmē kastītes stūrus un pieturi, līdz savienojums nostiprinās. Pirms turpināšanas ļauj līmei nožūt.",
+          "Izgatavo vāku, ja tas paredzēts, un pievieno lenti vai birku. Ievieto dāvanu tikai tad, kad kastīte ir stingra un pilnībā sausa."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Pašdarināta dāvanu kastīte ļauj pielāgot iesaiņojumu dāvanas izmēram un krāsām. Precīzi locījumi un stingrs kartons palīdz kastītei saglabāt formu.",
     "images": [commonsImage("Valentine's day gift box.jpg")],
     "imageCredits": [{"author":"Olugold","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Valentine%27s_day_gift_box.jpg"}],
     "stepImages": []
@@ -292,12 +303,13 @@ const crafts = [
     "cost": "2–5 €",
     "materials": "Bieza dzija, adāmadatas vai tamboradata",
     "steps": [
-      "Izvēlies vienkāršu rakstu",
-      "ada vai tamborē kvadrātu",
-      "nostiprini pavedienus",
-      "izgludini pēc dzijas kopšanas norādēm."
+          "Izvēlies kokvilnas dziju un adāmadatas vai tamboradatu, kas atbilst dzijas biezumam. Sagatavo nelielu paraudziņu, lai noteiktu vajadzīgo izmēru.",
+          "Tamborē vai ada kvadrātu vai apli aptuveni 10–12 cm platumā. Centies saglabāt vienādu valdziņu spriegojumu, lai paliktnis neviļņotos.",
+          "Pabeidz pēdējo rindu un nostiprini pavedienu. Ar adatu ievelc dzijas galu vairākos valdziņos, lai tas neatirtu.",
+          "Ja paliktnis ir sarullējies, samitrini vai izgludini to tikai atbilstoši dzijas etiķetes kopšanas norādēm. Neizmanto pārāk augstu temperatūru.",
+          "Pārbaudi, vai paliktnis guļ plakani un ir pietiekami plats krūzei. Pievieno nelielu kartīti ar kopšanas ieteikumu."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Tamborēts vai adīts krūzes paliktnis pasargā galdu no mitruma un karstuma pēdām. Izvēlies kokvilnas dziju, kas labi uzsūc mitrumu un ir piemērota regulārai kopšanai.",
     "images": [commonsImage("Coasterbox.jpg")],
     "imageCredits": [{"author":"Durova","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Coasterbox.jpg"}],
     "stepImages": []
@@ -309,12 +321,13 @@ const crafts = [
     "cost": "1–4 €",
     "materials": "Dzija, tamboradata, pildījums, metāla riņķis",
     "steps": [
-      "Notamborē nelielu formu",
-      "piepildi, ja vajag",
-      "aizver atvērumu",
-      "piestiprini riņķi."
+          "Izvēlies vienkāršu formu un atbilstošu dziju. Sāc ar slīdošo mezglu un notamborē pamatni atbilstoši izvēlētajam rakstam.",
+          "Veido nākamās kārtas, palielinot vai samazinot valdziņu skaitu, lai iegūtu vajadzīgo formu. Ik pa laikam pārbaudi izmēru pret atslēgu riņķi.",
+          "Ja veido pildītu figūriņu, ievieto nelielu daudzumu pildījuma, pirms pilnībā aizver pēdējo atvērumu. Nepārpildi, lai šuves neizstieptos.",
+          "Aizver atvērumu un nostiprini pavediena galu, ievelkot to vairākos valdziņos. Pārbaudi, vai nav vaļīgu cilpu.",
+          "Ar izturīgu diegu vai metāla savienotāju piestiprini figūriņu pie atslēgu riņķa. Stingri pavelc, lai pārliecinātos, ka stiprinājums turas."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Tamborēts atslēgu piekariņš ir neliela rota, ko var izveidot zieda, sirsniņas vai citas vienkāršas formas veidā. Izvēlies izturīgu dziju un stingri nostiprini metāla riņķi.",
     "images": [commonsImage("Rafflesia flower crochet.jpg")],
     "imageCredits": [{"author":"Enziee","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Rafflesia_flower_crochet.jpg"}],
     "stepImages": []
@@ -326,12 +339,13 @@ const crafts = [
     "cost": "3–8 €",
     "materials": "Keramikas krūze, porcelāna marķieris",
     "steps": [
-      "Notīri krūzi",
-      "uzzīmē vienkāršu motīvu",
-      "ļauj nožūt",
-      "nostiprini krāsu atbilstoši marķiera instrukcijai."
+          "Izvēlies gludu, nebojātu keramikas krūzi. Nomazgā to un attauko ārējo virsmu, pēc tam pilnībā nosusini.",
+          "Ar papīru izmēģini zīmējuma izmēru un novietojumu. Ja vajag, viegli atzīmē vadlīnijas ar zīmuli vietā, kuru vēlāk var notīrīt.",
+          "Ar porcelāna marķieri lēnām uzzīmē motīvu. Atstāj brīvu krūzes malu un iekšpusi, kur pieskaras lūpas vai dzēriens.",
+          "Ļauj krāsai nožūt tik ilgi, cik norādīts marķiera instrukcijā. Ja nepieciešama cepšana cepeškrāsnī, ievēro tieši ražotāja temperatūru un laiku.",
+          "Pēc nostiprināšanas ļauj krūzei atdzist un ievēro kopšanas norādes. Ja marķieris nav paredzēts saskarei ar pārtiku, zīmē tikai uz ārējās virsmas un prom no dzeršanas malas."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Personalizēta krūze ir ikdienā lietojama dāvana ar paša izvēlētu zīmējumu vai uzrakstu. Izmanto tikai porcelānam paredzētu marķieri un ievēro tā nostiprināšanas un mazgāšanas norādes.",
     "images": [commonsImage("A coffee cup hand painted.jpg")],
     "imageCredits": [{"author":"Pixloom","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:A_coffee_cup_hand_painted.jpg"}],
     "stepImages": []
@@ -343,12 +357,13 @@ const crafts = [
     "cost": "3–8 €",
     "materials": "Zariņi, aukla, kaltēti augi, stieple",
     "steps": [
-      "Izveido pamatnes apli",
-      "nostiprini zarus",
-      "pievieno kaltētos augus",
-      "izveido pakarināšanas cilpu."
+          "Sagatavo pamatni no lokaniem zariem vai izmanto gatavu vainaga pamatni. Izveido apli vajadzīgajā diametrā un nostiprini galus ar floristikas stiepli.",
+          "Sagrupē kaltētos augus nelielos pušķīšos. Pirms piestiprināšanas izkārto tos uz pamatnes, lai izvēlētos virzienu un krāsu līdzsvaru.",
+          "Piestiprini pirmo augu pušķīti ar stiepli vai auklu, tad nākamo liec pāri iepriekšējā kātiem, lai stiprinājumi paliktu paslēpti.",
+          "Turpini apkārt vainagam vienā virzienā. Pārbaudi, vai dekors ir līdzsvarots un nekas nav pārāk smags vienā pusē.",
+          "Izveido pakarināšanas cilpu no auklas vai lentes un stingri nostiprini to pie pamatnes. Vainagu glabā sausā vietā, prom no atklātas liesmas."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Dabīgu materiālu vainadziņš piešķir mājoklim sezonālu noskaņu. Izmanto lokanus zarus, kaltētus augus un vieglu pamatni; savāc materiālus atbildīgi un neņem aizsargājamus augus.",
     "images": [commonsImage("Flower wreath, Brockhagen.jpg")],
     "imageCredits": [{"author":"Gerda Arendt","license":"CC0 1.0","url":"https://commons.wikimedia.org/wiki/File:Flower_wreath,_Brockhagen.jpg"}],
     "stepImages": []
@@ -360,12 +375,13 @@ const crafts = [
     "cost": "1–4 €",
     "materials": "Kaltēti ziedi, kartons, caurspīdīga plēve",
     "steps": [
-      "Izvēlies plakanus kaltētus ziedus",
-      "izkārto uz kartona",
-      "pārklāj ar plēvi",
-      "apgriez malas un pievieno lentīti."
+          "Izvēlies mazus, plakanus ziedus un lapas. Ievieto tos starp absorbējoša papīra loksnēm un noslogo ar smagu grāmatu, līdz tie pilnībā izžuvuši.",
+          "Izgriez stingra kartona pamatni grāmatzīmes formā. Pirms līmēšanas izkārto kaltētos augus un izlem, kur paliks brīva vieta.",
+          "Ar pinceti pārvieto ziedus uz kartona un nostiprini ar nelielu daudzumu caurspīdīgas līmes, kas pēc nožūšanas nekļūst dzeltena.",
+          "Pārklāj grāmatzīmi ar caurspīdīgu laminēšanas plēvi vai ievieto laminēšanas kabatiņā. Ja izmanto laminatoru, pārliecinies, ka ziedi ir pilnīgi sausi.",
+          "Apgriez malas, atstājot nelielu vienmērīgu apmali, un izveido caurumu lentītei. Pievieno lentīti un pārbaudi, vai malas nav asas."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Kaltētu ziedu grāmatzīme saglabā nelielu dabas detaļu starp grāmatas lapām. Izvēlies pilnīgi sausus, plakanus ziedus un nostiprini tos tā, lai grāmatzīme būtu gluda un izturīga.",
     "images": [commonsImage("Pressed flower.jpg")],
     "imageCredits": [{"author":"Geo Lightspeed7","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Pressed_flower.jpg"}],
     "stepImages": []
@@ -377,13 +393,13 @@ const crafts = [
     "cost": "2–6 €",
     "materials": "Stikla pudele, aukla, līme",
     "steps": [
-      "Nomazgā pudeli",
-      "uzklāj līmi nelielā posmā",
-      "cieši aptin auklu",
-      "noslēdz galu",
-      "pievieno dekoru."
+          "Izvēlies stabilu stikla pudeli vai vāzi, noņem etiķeti, nomazgā un pilnībā nosusini. Pārliecinies, ka stiklam nav plaisu.",
+          "Izvēlies auklas veidu un krāsu. Pieliec auklas galu pudeles apakšā un atzīmē vietu, kur sāksi tinumu.",
+          "Uzklāj līmi nelielā posmā pie pamatnes un piespied auklas galu. Tin auklu cieši, katru nākamo vijumu novietojot blakus iepriekšējam.",
+          "Turpini pa posmiem uz augšu, uzklājot līmi tikai tik daudz, cik vari apstrādāt pirms tās nožūšanas. Pārbaudi, lai vijumi būtu taisni.",
+          "Nostiprini auklas galu pudeles augšdaļā un pievieno nelielu dekoru. Ļauj pilnībā nožūt un izmanto vāzi ar ūdeni tikai tad, ja dekorējums netraucē trauka iekšpusei un līme ir ūdensdroša."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Auklā ietīta vāze piešķir stikla pudelei jaunu izskatu un izmanto mājās pieejamus materiālus. Tin auklu vienmērīgi, lai starp vijumiem nepaliktu spraugas.",
     "images": [commonsImage("Valentine's Day bottle craft.jpg")],
     "imageCredits": [{"author":"Olugold","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Valentine%27s_Day_bottle_craft.jpg"}],
     "stepImages": []
@@ -395,12 +411,13 @@ const crafts = [
     "cost": "2–5 €",
     "materials": "Epsoma vai vannas sāls, trauks, kaltēti augi",
     "steps": [
-      "Ievieto sāli tīrā traukā",
-      "pievieno nelielu daudzumu kaltētu augu",
-      "samaisi",
-      "aizver un pievieno etiķeti."
+          "Nomazgā un pilnībā izžāvē trauku ar vāku. Sagatavo vannas vai Epsoma sāli, tīru karoti un nelielu daudzumu kaltētu augu.",
+          "Ielej sāli bļodā un pārbaudi, vai tajā nav svešķermeņu vai mitruma. Ja izmanto dažādu graudu sāļus, samaisi tos vienmērīgi.",
+          "Pievieno nelielu daudzumu kaltētu lavandas vai rožu ziedlapiņu un rūpīgi samaisi. Nelieto nepārbaudītas ēterisko eļļu devas; ja tās pievieno, ievēro drošas lietošanas norādes.",
+          "Pārliec maisījumu sausajā traukā, neaizpildot to līdz pašai malai. Cieši aizskrūvē vāku, lai iekšā nenokļūtu mitrums.",
+          "Pievieno etiķeti ar sastāvdaļām, pagatavošanas datumu un norādi, ka maisījums paredzēts tikai vannai, nevis lietošanai uzturā."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Vannas sāls maisījums ir vienkārša pašaprūpes dāvana, ko var skaisti iesaiņot stikla traukā. Lieto tīrus, sausus materiālus, norādi visas sastāvdaļas un izvairies no smaržvielām, ja nezini saņēmēja jutīgumu vai alerģijas.",
     "images": [commonsImage("Bath salts in mason jar with pink flowers and blue cosmetic bag (26214964983).jpg")],
     "imageCredits": [{"author":"Personal Creations","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Bath_salts_in_mason_jar_with_pink_flowers_and_blue_cosmetic_bag_(26214964983).jpg"}],
     "stepImages": []
@@ -412,13 +429,13 @@ const crafts = [
     "cost": "0,50–2 €",
     "materials": "Papīrs, kartons, skavotājs, pildspalvas",
     "steps": [
-      "Izgriez vienādas lapiņas",
-      "uzraksti kuponu idejas",
-      "sakārto",
-      "sastiprini vienā malā",
-      "izveido vāku."
+          "Izdomā 5–10 kuponu idejas, piemēram, kopīgas brokastis, filmu vakaru vai palīdzību dārzā. Izvēlies tikai tādus solījumus, kurus tiešām vari izpildīt.",
+          "Sagriez vienāda izmēra papīra lapas. Uz katras uzraksti vienu kupona piedāvājumu un, ja vajadzīgs, pievieno vietu datumam vai izmantošanas termiņam.",
+          "Izveido vāku no biezāka kartona un uzraksti saņēmēja vārdu vai grāmatiņas nosaukumu. Izrotā vāku, bet atstāj tekstu salasāmu.",
+          "Sakārto kuponus vienā secībā un izlīdzini malas. Sastiprini vienu malu ar skavotāju, lentīti vai diviem caurumiņiem un auklu.",
+          "Pāršķir grāmatiņu, pārbaudi, vai visas lapas ir droši piestiprinātas, un pirmajā lapā ieraksti personisku novēlējumu."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Dāvanu kuponu grāmatiņa piedāvā nevis priekšmetu, bet kopā pavadītu laiku vai palīdzību. Izdomā konkrētus, izpildāmus solījumus un noformē tos kā nelielu personalizētu kuponu komplektu.",
     "images": [commonsImage("Gutscheinkarten.jpg")],
     "imageCredits": [{"author":"joho345","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Gutscheinkarten.jpg"}],
     "stepImages": []
@@ -430,13 +447,13 @@ const crafts = [
     "cost": "1–4 €",
     "materials": "Filcs, diegs, adata, pildījums, riņķis",
     "steps": [
-      "Izgriez divas vienādas formas",
-      "izšuj dekoru",
-      "sašuj malas, atstājot atvērumu",
-      "piepildi",
-      "aizšuj un piestiprini riņķi."
+          "Uzzīmē vēlamo formu uz papīra un izgriez šablonu. Pārnes to uz filca divas reizes, lai iegūtu priekšpusi un aizmuguri.",
+          "Uz priekšējās detaļas izšuj iniciāli vai nelielu motīvu. Izmanto kontrastējošu diegu un nostiprini diega galus filca aizmugurē.",
+          "Saliec abas filca detaļas kopā un sašuj malas ar vienmērīgiem dūrieniem, atstājot nelielu atvērumu pildījumam.",
+          "Ievieto nelielu daudzumu pildījuma, vienmērīgi sadalot to pa formu. Neaizpildi pārāk cieši, lai malas varētu glīti aizšūt.",
+          "Aizšuj atvērumu un piestiprini metāla riņķi ar izturīgu diegu vai nelielu auduma cilpu. Pārbaudi stiprinājumu, pirms piekariņu lieto."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Filca atslēgu piekariņš ir viegls un mīksts aksesuārs, ko var izveidot iniciāļa, sirsniņas vai cita simbola formā. Filcs neirst, tāpēc tas ir piemērots vienkāršai šūšanai ar rokām.",
     "images": [commonsImage("Key chain hand made.jpg")],
     "imageCredits": [{"author":"Priyamurugesan2306","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Key_chain_hand_made.jpg"}],
     "stepImages": []
@@ -448,12 +465,13 @@ const crafts = [
     "cost": "3–8 €",
     "materials": "Mazs pods, sukulents, augsne, dekoratīvi akmentiņi",
     "steps": [
-      "Ieber podā drenāžas slāni",
-      "pievieno sukulentu un augsni",
-      "viegli nostiprini",
-      "izrotā virskārtu."
+          "Izvēlies podiņu ar drenāžas atveri un novieto zem tā paliktni. Pārbaudi, vai pods ir tīrs un nav saplaisājis.",
+          "Ieber podā sukulentiem paredzētu substrātu. Izveido nelielu iedobi auga sakņu kamolam; parasts blīvs istabas augsnes maisījums var saglabāt pārāk daudz mitruma.",
+          "Uzmanīgi izņem sukulentu no iepriekšējā poda, pieturot pie sakņu kamola, nevis raujot aiz lapām. Ievieto to sagatavotajā iedobē.",
+          "Pieber substrātu ap saknēm un viegli nostiprini augu, neatstājot lapu pamatni ieraktu. Ja nepieciešams, pievieno plānu dekoratīvu akmentiņu kārtu, neaizsedzot drenāžu.",
+          "Novieto podu gaišā vietā un nelaisti uzreiz, ja saknes ir bojātas vai substrāts jau mitrs. Pievieno kopšanas kartīti ar norādi laistīt tikai pēc augsnes izžūšanas."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Mini sukulents dekoratīvā podiņā ir dzīva dāvana, kas neprasa sarežģītu kopšanu. Izvēlies podu ar drenāžas atveri un sukulentiem piemērotu substrātu, lai saknes neatrastos stāvošā ūdenī.",
     "images": [commonsImage("Cotyledon tomentosa (small) 01.jpg")],
     "imageCredits": [{"author":".Anja.","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Cotyledon_tomentosa_(small)_01.jpg"}],
     "stepImages": []
@@ -465,12 +483,13 @@ const crafts = [
     "cost": "3–8 €",
     "materials": "Auduma maisiņš, izšūšanas diegs, adata",
     "steps": [
-      "Uzzīmē iniciāli",
-      "nostiprini audumu",
-      "izšuj burtu ar vienkāršu dūrienu",
-      "nostiprini diega galus."
+          "Izvēlies maisiņa vietu un burtu. Uzzīmē iniciāli uz ūdenī izzūdoša marķiera papīra vai viegli atzīmē to uz auduma.",
+          "Ievieto audumu izšūšanas riņķī, lai tas būtu gluds, bet neizstiepts. Iever diegu adatā un nostiprini tā galu auduma aizmugurē.",
+          "Izšuj burtu ar vienkāršu kātiņa dūrienu vai ķēdes dūrienu, veidojot vienāda garuma dūrienus pa iezīmēto līniju.",
+          "Pabeidzot burtu, nostiprini diegu auduma aizmugurē ar dažiem maziem dūrieniem. Neatstāj garus, vaļīgus diega galus.",
+          "Noņem marķiera pēdas atbilstoši tā instrukcijai un izgludini maisiņu no kreisās puses, ja auduma kopšanas norādes to atļauj."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Auduma maisiņš ar izšūtu iniciāli ir personiska un praktiska dāvana. Vienkāršs burts kontrastējošā diegā izskatās eleganti un neprasa sarežģītu izšūšanas tehniku.",
     "images": [commonsImage("Embroidered Tote bag.jpg")],
     "imageCredits": [{"author":"Striving tranquil","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Embroidered_Tote_bag.jpg"}],
     "stepImages": []
@@ -482,12 +501,13 @@ const crafts = [
     "cost": "1–3 €",
     "materials": "Papīrs, šķēres, līme, diegs",
     "steps": [
-      "Izgriez vienādas zvaigznes",
-      "saloki pa vidu",
-      "salīmē kopā vairākas daļas",
-      "pievieno diegu."
+          "Izgriez no papīra vairākas vienāda izmēra zvaigznes. Izmanto šablonu, lai visas detaļas būtu vienādas un malas sakristu.",
+          "Katru zvaigzni saloki pa viduslīniju, lai locījums būtu precīzs. Ja papīrs ir biezs, viegli iezīmē locījumu ar neasu rīku.",
+          "Uzklāj plānu līmes kārtu vienas salocītās zvaigznes vienā pusē un pielīmē nākamo detaļu, saskaņojot malas un viduslīniju.",
+          "Atkārto ar pārējām detaļām, līdz izveidojas telpiska zvaigzne. Pirms pēdējās malas aizlīmēšanas ievieto vidū diega cilpu pakarināšanai.",
+          "Piespied savienojumus un ļauj līmei pilnībā nožūt. Atver zvaigznes spārnus un pārbaudi, vai tā karājas taisni."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Papīra zvaigznes veido vieglu telpas dekoru svētkiem vai ikdienai. Salīmējot vairākas vienādas detaļas, zvaigzne iegūst telpisku formu un labi izskatās, karājoties pie loga.",
     "images": [commonsImage("PaperStar.jpg")],
     "imageCredits": [{"author":"Kate Ter Haar","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:PaperStar.jpg"}],
     "stepImages": []
@@ -499,12 +519,13 @@ const crafts = [
     "cost": "2–5 €",
     "materials": "Koka karote, pārtikai droša apdare vai roktura krāsa",
     "steps": [
-      "Notīri karoti",
-      "dekorē tikai rokturi ar piemērotu materiālu",
-      "ļauj pilnībā nožūt",
-      "ievēro apdares lietošanas norādes."
+          "Izvēlies gludu, nebojātu koka karoti un noslauki to ar sausu drānu. Ja virsma ir raupja, viegli noslīpē tikai rokturi un notīri putekļus.",
+          "Atzīmē dekorēšanas laukumu uz roktura, atstājot karotes bļodiņu un visas virsmas, kas saskaras ar ēdienu, bez amatniecības krāsas.",
+          "Uzklāj rokturim piemērotu krāsu vai dekoratīvu rakstu plānās kārtās. Starp kārtām ļauj krāsai nožūt atbilstoši ražotāja norādēm.",
+          "Ja karote paredzēta praktiskai lietošanai, pārklāj tikai ar pārtikai drošu, attiecīgajam pielietojumam paredzētu apdari. Parasta laka vai amatniecības krāsa nav pārtikai droša.",
+          "Ļauj apdarei pilnībā sacietēt un pievieno birku ar kopšanas norādēm. Ja izmantotā krāsa nav sertificēta saskarei ar pārtiku, norādi, ka karote paredzēta tikai dekoram."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Koka karotes rokturi var izrotāt ar vienkāršu rakstu, saglabājot karotes darba daļu tīru. Ja karote paredzēta ēdiena gatavošanai, izmanto tikai pārtikai drošu apdari un ievēro tās lietošanas ierobežojumus.",
     "images": [commonsImage("Yog'och qoshiq 7.png")],
     "imageCredits": [{"author":"AIDEPCUL","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Yog%27och_qoshiq_7.png"}],
     "stepImages": []
@@ -516,16 +537,18 @@ const crafts = [
     "cost": "0,50–2 €",
     "materials": "Izšūšanas diegi, līmlente, šķēres",
     "steps": [
-      "Sagriez vairākus diegus",
-      "sasien mezglu",
-      "nostiprini pie galda",
-      "veido atkārtotus mezglus",
-      "sasien galus."
+          "Izvēlies 3–6 izšūšanas diegu krāsas un nogriez katru aptuveni 70–90 cm garumā. Saliec diegus kopā, izlīdzini galus un sasien kopīgu mezglu, atstājot nelielu aukliņu sasiešanai.",
+          "Nostiprini mezglu pie galda ar līmlenti vai piespraud pie stingra paliktņa. Izklāj diegus izvēlētajā krāsu secībā un turi tos atdalītus.",
+          "Sāc ar kreiso ārējo diegu. Izveido divus mezglus ap nākamo diegu, katru reizi velkot darba diegu uz augšu, līdz mezgls pieguļ iepriekšējai rindai.",
+          "Turpini ar to pašu darba diegu pāri nākamajiem diegiem, veidojot vienmērīgu diagonālu rindu. Nākamajā rindā izmanto jauno kreiso ārējo diegu un atkārto mezglu secību.",
+          "Kad aproce sasniedz vajadzīgo garumu, sasien gala mezglu un sadali atlikušos diegus divās daļās, lai izveidotu pinumu vai aukliņas aizdarei. Apgriez galus un pielaiko aproci."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Draudzības aproce no diegiem ir klasiska paša darināta dāvana, kuras rakstu vari pielāgot saņēmēja mīļākajām krāsām. Svarīgi nostiprināt diegus un mezglus vienādā spriegojumā, lai aproce veidotos taisna.",
     "images": [commonsImage("Beginning a friendship bracelet.jpg")],
     "imageCredits": [{"author":"Dicemanic","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Beginning_a_friendship_bracelet.jpg"}],
-    "stepImages": []
+    "stepImages": [],
+    "stepImages": [null, null, null, commonsImage("Beginning a friendship bracelet.jpg")],
+    "stepImageCredits": [null, null, null, {"author":"Dicemanic","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Beginning_a_friendship_bracelet.jpg"}]
   }
 ]
 const categories=["Visas idejas","Dekori","Kartītes","Rotas","Foto dāvanas","Šūšana","Iesaiņošana","Papīra darbi","Augi","Virtuve"]
