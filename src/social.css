@@ -3995,3 +3995,33 @@ html,body,.sj-app{
  .sj-right-top-widgets{grid-template-columns:minmax(0,1fr)}
  .sj-right-top-widgets>.sj-right-card{height:auto}
 }
+
+
+/* Keep the top header untouched. Fit the content layout and compact only the right rail. */
+@media(min-width:1450px){
+ .sj-layout{
+  width:100%;
+  max-width:1836px;
+  grid-template-columns:235px minmax(0,1fr) 430px;
+ }
+ .sj-right{min-width:0;width:100%}
+ .sj-right-top-widgets{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+ .sj-right-top-widgets>.sj-right-card{min-width:0;padding:14px 11px}
+ .sj-right-top-widgets .sj-right-card h3{font-size:13px;line-height:1.35}
+ .sj-right-top-widgets .sj-right-card p{font-size:10px;line-height:1.5}
+ .sj-right>.sj-right-card{padding:15px}
+ .sj-right .sj-quick-post-actions button{padding:8px 9px;font-size:10px}
+ .sj-radio-select{height:35px;font-size:11px}
+ .sj-radio-audio{height:35px}
+}
+@media(min-width:1200px) and (max-width:1449px){
+ .sj-layout{
+  width:100%;
+  max-width:1836px;
+  grid-template-columns:210px minmax(0,1fr) 330px;
+ }
+ .sj-right{min-width:0;width:100%}
+ .sj-right-top-widgets{grid-template-columns:minmax(0,1fr);gap:10px}
+ .sj-right-top-widgets>.sj-right-card{height:auto;padding:14px}
+ .sj-right>.sj-right-card{padding:14px}
+}
