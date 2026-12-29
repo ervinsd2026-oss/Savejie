@@ -82,3 +82,12 @@
 @media(max-width:700px){.sj-handmade-step-gallery .sj-handmade-step-card{grid-template-columns:1fr}.sj-handmade-step-gallery .sj-handmade-step-photo,.sj-handmade-step-gallery .sj-handmade-step-photo-pending{height:230px;min-height:230px}.sj-handmade-step-copy{padding:18px}.sj-handmade-step-controls>div{max-width:42%;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start}.sj-handmade-step-controls>div button{flex:0 0 31px}}
 
 .sj-handmade-step-photo-credit{display:block;padding:7px 10px;background:#171412;color:#d9bd96;font-size:10px;line-height:1.4;text-decoration:none;border-top:1px solid #55402c}.sj-handmade-step-photo-credit:hover{color:#fff;text-decoration:underline}
+
+
+/* Optional external video help below the written handmade instructions */
+.sj-handmade-extra-help{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:18px;padding:22px;border:1px solid #5b432d;border-radius:16px;background:radial-gradient(ellipse at 100% 0%,#79512b30,transparent 55%),linear-gradient(145deg,#262220,#1a1a1b)}
+.sj-handmade-extra-help h2{margin:6px 0 7px;color:#f4e7d8;font-size:19px}
+.sj-handmade-extra-help p{margin:0;color:#cdbfae;font-size:12px;line-height:1.7}
+.sj-handmade-extra-help a{display:inline-flex;flex:0 0 auto;align-items:center;gap:8px;padding:11px 15px;border:1px solid #91683b;border-radius:10px;background:linear-gradient(135deg,#604126,#39291d);color:#ffe0a7;font-size:12px;font-weight:800;text-decoration:none}
+.sj-handmade-extra-help a:hover{filter:brightness(1.12)}
+@media(max-width:600px){.sj-handmade-extra-help{align-items:stretch;flex-direction:column;padding:17px}.sj-handmade-extra-help a{justify-content:center}}
