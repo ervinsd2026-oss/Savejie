@@ -3660,3 +3660,53 @@ html,body,.sj-app{
 /* The comment emoji control is a simple glyph, not a gold button tile. */
 .sj-post-comments .sj-composer-wrap>button.sj-emoji-toggle{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:24px!important;height:24px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#c9c4bd!important;box-shadow:none!important;cursor:pointer}
 .sj-post-comments .sj-composer-wrap>button.sj-emoji-toggle:hover{background:transparent!important;color:#fff!important}
+
+
+/* Unified plain emoji style across posts, stories, groups and chat. */
+.sj-emoji-toggle,
+.sj-story-emoji-toggle,
+.sj-group-title-emoji,
+.sj-post-actions .sj-post-emoji-action,
+.sj-post-comments .sj-composer-wrap>button.sj-emoji-toggle,
+.sj-story-comment-compose .sj-story-emoji-toggle{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:28px!important;min-width:28px!important;height:28px!important;flex:0 0 28px!important;
+ padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;color:#d4d0cc!important;box-shadow:none!important;
+ cursor:pointer!important
+}
+.sj-emoji-toggle:hover,
+.sj-story-emoji-toggle:hover,
+.sj-group-title-emoji:hover,
+.sj-post-actions .sj-post-emoji-action:hover,
+.sj-story-comment-compose .sj-story-emoji-toggle:hover{background:transparent!important;color:#fff!important}
+.sj-emoji-picker,.sj-reaction-library{
+ border:1px solid #49484b!important;border-radius:12px!important;
+ background:#202023!important;box-shadow:0 12px 30px #0009!important
+}
+.sj-emoji-tabs button,.sj-reaction-library-tabs button{
+ border:0!important;border-radius:6px!important;background:transparent!important;
+ box-shadow:none!important;color:#e5e1dc!important
+}
+.sj-emoji-tabs button.active,.sj-reaction-library-tabs button.active{
+ border:0!important;background:#3a393d!important;box-shadow:none!important
+}
+.sj-emoji-grid button,.sj-reaction-library-grid button{
+ border:0!important;border-radius:5px!important;background:transparent!important;
+ box-shadow:none!important;transform:none!important;filter:none!important
+}
+.sj-emoji-grid button:hover,.sj-reaction-library-grid button:hover,
+.sj-emoji-grid button.selected,.sj-reaction-library-grid button.selected{
+ border:0!important;background:#39383d!important;box-shadow:none!important;transform:none!important;filter:none!important
+}
+.sj-3d-reaction span,.sj-reaction-art,.sj-reaction-chip .sj-reaction-art{
+ filter:none!important;transform:none!important;text-shadow:none!important;animation:none!important
+}
+.sj-reaction-chip,.sj-reaction-chip.mine{
+ border:0!important;border-radius:0!important;background:transparent!important;
+ color:#eee!important;box-shadow:none!important;padding:2px 4px!important
+}
+.sj-reaction-chip b{color:#aaa!important}
+.sj-plus-exclusive{border:0!important;background:transparent!important}
+.sj-reaction-library-label{color:#b8b5b1!important}
+.sj-reaction-library-foot{color:#999!important}
