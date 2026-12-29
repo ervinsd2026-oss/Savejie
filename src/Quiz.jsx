@@ -8,8 +8,8 @@ function Avatar({person}) {
 }
 export default function Quiz(){
  const [data,setData]=useState(null),[answers,setAnswers]=useState({}),[index,setIndex]=useState(0),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null);
- const load=async()=>{setLoading(true);setError('');try{const r=await fetch('/api/quiz',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt viktorīnu.');setData(d);if(d.attempt)setResult(d.attempt)}catch(e){setError(e.message)}finally{setLoading(false)}};
- useEffect(()=>{load()},[]);
+ const load=async(silent=false)=>{if(!silent)setLoading(true);setError('');try{const r=await fetch('/api/quiz',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās ielādēt viktorīnu.');setData(d);if(d.attempt)setResult(d.attempt);else{setResult(null);setAnswers({});setIndex(0)}}catch(e){setError(e.message)}finally{if(!silent)setLoading(false)}};
+ useEffect(()=>{load();const timer=window.setInterval(()=>{if(document.visibilityState==='visible')load(true)},5*60*1000);const visible=()=>{if(document.visibilityState==='visible')load(true)};document.addEventListener('visibilitychange',visible);return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',visible)}},[]);
  const questions=data?.questions||[],current=questions[index],done=!!(result||data?.attempt);
  const choose=(value)=>setAnswers(v=>({...v,[current.id]:value}));
  const submit=async()=>{if(Object.keys(answers).length!==questions.length)return;setBusy(true);setError('');try{const r=await fetch('/api/quiz',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({answers})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Neizdevās saglabāt rezultātu.');setResult(d.attempt);setData(v=>({...v,leaderboard:d.leaderboard,attempt:d.attempt}))}catch(e){setError(e.message);if(e.message.includes('jau ir izpildīta'))load()}finally{setBusy(false)}};
