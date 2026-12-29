@@ -1,8 +1,18 @@
 import { currentUser } from "./_auth.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
+async function ensureNotificationSchema(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY,recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,actor_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,type TEXT NOT NULL,post_id TEXT,comment_id TEXT,reply_id TEXT,read_at TEXT,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+ const info=await db.prepare("PRAGMA table_info(notifications)").all();
+ const names=new Set((info.results||[]).map(row=>row.name));
+ for(const [column,definition] of [["post_id","TEXT"],["comment_id","TEXT"],["reply_id","TEXT"],["read_at","TEXT"],["created_at","TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))"]]){
+  if(!names.has(column))await db.prepare("ALTER TABLE notifications ADD COLUMN "+column+" "+definition).run();
+ }
+ await db.prepare("CREATE INDEX IF NOT EXISTS notifications_recipient_unread_idx ON notifications(recipient_id,read_at,created_at DESC)").run();
+}
 export async function onRequest({request,env}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
+ await ensureNotificationSchema(env.DB);
  await env.DB.batch([
   env.DB.prepare(`CREATE TABLE IF NOT EXISTS group_details(group_id TEXT PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,description TEXT NOT NULL DEFAULT '',cover_key TEXT,updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`),
   env.DB.prepare(`CREATE TABLE IF NOT EXISTS group_invites(id TEXT PRIMARY KEY,group_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,inviter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,invitee_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','declined')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),responded_at TEXT,UNIQUE(group_id,invitee_id))`),
