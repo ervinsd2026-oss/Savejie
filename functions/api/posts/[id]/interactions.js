@@ -9,6 +9,14 @@ async function ensureInteractionSchema(db){
   }
  };
  await db.prepare("CREATE TABLE IF NOT EXISTS post_reactions(post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,reaction_key TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),PRIMARY KEY(post_id,user_id))").run();
+ const reactionSchema=await db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='post_reactions'").first();
+ if(/CHECK\\s*\\(\\s*reaction_key/i.test(reactionSchema?.sql||'')){
+  await db.prepare("DROP INDEX IF EXISTS post_reactions_post_user_unique").run();
+  await db.prepare("CREATE TABLE post_reactions_rebuilt(post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,reaction_key TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),PRIMARY KEY(post_id,user_id))").run();
+  await db.prepare("INSERT OR REPLACE INTO post_reactions_rebuilt(post_id,user_id,reaction_key,created_at) SELECT post_id,user_id,reaction_key,created_at FROM post_reactions").run();
+  await db.prepare("DROP TABLE post_reactions").run();
+  await db.prepare("ALTER TABLE post_reactions_rebuilt RENAME TO post_reactions").run();
+ }
  await ensureColumn("post_reactions","created_at","TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))");
  await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS post_reactions_post_user_unique ON post_reactions(post_id,user_id)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS post_comments(id TEXT PRIMARY KEY,post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
