@@ -337,7 +337,7 @@ function TopWeatherWidget({ countryCode }) {
  useEffect(()=>{
   let cancelled=false;
   const load=async()=>{
-   const code=String(countryCode||'').trim().toUpperCase();
+   const code=String(countryCode||'LV').trim().toUpperCase();
    if(!/^[A-Z]{2}$/.test(code)){setWeatherError(true);return;}
    try{
     const countryResponse=await fetch('https://restcountries.com/v3.1/alpha/'+encodeURIComponent(code)+'?fields=capital,name,cca2');
