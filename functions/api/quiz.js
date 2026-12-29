@@ -132,7 +132,7 @@ async function ensureSchema(db) {
   await db.prepare('CREATE INDEX IF NOT EXISTS quiz_category_attempts_rank_idx ON quiz_category_attempts(user_id,score DESC)').run();
 }
 async function leaderboard(db) {
-  const result = await db.prepare(`SELECT u.id,u.username,u.display_name,u.avatar_url,SUM(a.score) AS points,SUM(a.correct_count) AS correct_answers,COUNT(*) AS rounds FROM (SELECT user_id,score,correct_count,created_at FROM quiz_attempts UNION ALL SELECT user_id,score,correct_count,created_at FROM quiz_category_attempts) a JOIN users u ON u.id=a.user_id GROUP BY u.id,u.username,u.display_name,u.avatar_url ORDER BY points DESC,correct_answers DESC,rounds DESC,MIN(a.created_at) ASC LIMIT 3`).all();
+  const result = await db.prepare(`SELECT u.id,u.username,u.display_name,u.avatar_url,SUM(a.score) AS points,SUM(a.correct_count) AS correct_answers,COUNT(*) AS rounds FROM (SELECT user_id,score,correct_count,created_at FROM quiz_attempts UNION ALL SELECT user_id,score,correct_count,created_at FROM quiz_category_attempts) a JOIN users u ON u.id=a.user_id GROUP BY u.id,u.username,u.display_name,u.avatar_url ORDER BY points DESC,correct_answers DESC,rounds DESC,MIN(a.created_at) ASC LIMIT 20`).all();
   return result.results || [];
 }
 export async function onRequestGet({ request, env }) {
