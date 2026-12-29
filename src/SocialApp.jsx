@@ -5,7 +5,7 @@ import { Home, UserRound, Users, UsersRound, MessageCircle, Newspaper, Bell, Sea
 import CallSystem from './CallSystem.jsx'
 import Marketplace from './Marketplace.jsx'
 import Ads from './Ads.jsx'
-import Games from './Games.jsx'
+import Quiz from './Quiz.jsx'
 import ReadingRoom from './ReadingRoom.jsx'
 import GamingWorld from './GamingWorld.jsx'
 import Ezoterika from './Ezoterika.jsx'
@@ -696,7 +696,7 @@ export default function SocialApp({ user: initialUser }) {
  useEffect(()=>{if(previousActive.current!==active){activeHistory.current.push(previousActive.current);previousActive.current=active}},[active])
  const goBackSection=()=>setActive(activeHistory.current.pop()||'home')
  const goHome=()=>{setMobileMenu(false);setActive('home');setSearch('');setViewedProfile(null);requestAnimationFrame(()=>{mainScrollRef.current?.scrollTo({top:0,behavior:'smooth'});document.querySelector('.sj-sidebar')?.scrollTo({top:0,behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'});document.querySelectorAll('.sj-main [data-scroll-region], .sj-main .sj-scrollable').forEach(el=>el.scrollTo({top:0,behavior:'smooth'}))})}
- const nav=[['home','Sākums',Home],['friends','Draugi',Users],['groups','Grupas',UsersRound],['discover','Atklāt',Compass],['birthdays','Dzimšanas dienas',Clock3],['gifts','Dāvanas',Gift],['profile','Mans profils',UserRound],['recipes','Ņam, ņam receptes',ChefHat],['handmade','Dāvanas pašu rokām',Gift],['practical-tips','Praktiskie padomi',Lightbulb],['gaming-world','Gaming pasaule',Gamepad2],['reading-room','Lasītava',Newspaper],['ezoterika','Ezotērika',Sparkles],['marketplace','Tirgus',ShoppingBag],['ads','Reklāmas',Megaphone],['games','Spēles',Gamepad2],['messages','Ziņojumi',MessageCircle],['premium','Premium',Sparkles],...(isAdmin(user)?[['admin','Administrēšana',ShieldCheck]]:[]),['logout','Iziet no konta',LogOut]];
+ const nav=[['home','Sākums',Home],['friends','Draugi',Users],['groups','Grupas',UsersRound],['discover','Atklāt',Compass],['birthdays','Dzimšanas dienas',Clock3],['gifts','Dāvanas',Gift],['profile','Mans profils',UserRound],['recipes','Ņam, ņam receptes',ChefHat],['handmade','Dāvanas pašu rokām',Gift],['practical-tips','Praktiskie padomi',Lightbulb],['gaming-world','Gaming pasaule',Gamepad2],['reading-room','Lasītava',Newspaper],['ezoterika','Ezotērika',Sparkles],['marketplace','Tirgus',ShoppingBag],['ads','Reklāmas',Megaphone],['quiz','Savējo viktorīna',Trophy],['messages','Ziņojumi',MessageCircle],['premium','Premium',Sparkles],...(isAdmin(user)?[['admin','Administrēšana',ShieldCheck]]:[]),['logout','Iziet no konta',LogOut]];
  const filtered=posts.filter(p=>(p.body+' '+p.display_name+' '+p.username).toLowerCase().includes(search.toLowerCase()))
  useEffect(()=>{const params=new URLSearchParams(location.search);if(params.has('handmade')){setActive('handmade');return}if(params.get('birthday')==='1'){setActive('birthdays');window.history.replaceState({},'',location.pathname)}},[user?.id])
  useEffect(()=>{if(active==='discover'){setDiscoverLoading(true);api('/api/discover').then(d=>setDiscoverPeople(d.people||[])).catch(e=>setError(e.message)).finally(()=>setDiscoverLoading(false))}},[active])
@@ -726,7 +726,7 @@ export default function SocialApp({ user: initialUser }) {
     </>}
     {active==='marketplace'&&<Marketplace user={user} focusListingId={marketplaceFocusId} onListingPublished={async()=>{try{const d=await api('/api/posts');setPosts(d.posts||[]);setStats(d.stats||{posts:0,friends:0,groups:0})}catch(e){setError(e.message)}}} onMessage={openDirectMessage} onPremium={()=>setActive('premium')} onNotice={setNotice} onError={setError}/>}
     {active==='ads'&&<Ads user={user}/>}
-    {active==='games'&&<Games/>}
+    {active==='quiz'&&<Quiz/>}
     {active==='recipes'&&<Recipes/>}{active==='handmade'&&<Handmade/>}{active==='practical-tips'&&<PracticalTips/>}
      {active==='gaming-world'&&<GamingWorld/>}{active==='reading-room'&&<ReadingRoom/>}
      {active==='ezoterika'&&<Ezoterika/>}
