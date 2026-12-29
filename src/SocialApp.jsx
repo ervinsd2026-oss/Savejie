@@ -72,6 +72,18 @@ async function createPostModerationFrames(file){
  return [];
 }
 
+const SAVEJIE_RADIO_STATIONS = [
+ {id:'swh',name:'Radio SWH',stream:'https://live.radioswh.lv:8443/swh_lv'},
+ {id:'starfm',name:'Star FM',stream:'https://live.advailo.com/audio/mp3/icecast.audio'},
+ {id:'ehr',name:'European Hit Radio',stream:'https://stream.ehrhiti.lv:8000/ehr.aac'},
+ {id:'skonto',name:'Radio Skonto',stream:'https://stream.radioskonto.lv:8443/stereo'},
+ {id:'tev',name:'Radio TEV',stream:'https://stream.radiotev.lv:8443/radiov'},
+ {id:'swhplus',name:'Radio SWH+',stream:'https://live.radioswh.lv:8443/plusmp3'},
+ {id:'chillax',name:'Chillax FM',stream:'https://streams.chillaxfm.lv/chillaxfm'},
+ {id:'swhspin',name:'Radio SWH Spin',stream:'https://live.radioswh.lv:8443/spinmp3'},
+ {id:'lounge',name:'Lounge FM',stream:'https://stream.loungefm.lv:8443/lounge'}
+];
+
 const isAdmin = user => user?.is_admin === true;
 
 const FLAG_CODES = "AC AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CP CR CU CV CW CX CY CZ DE DG DJ DK DM DO DZ EA EC EE EG EH ER ES ET EU FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU IC ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TA TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM UN US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split(" ");
@@ -306,6 +318,8 @@ export default function SocialApp({ user: initialUser }) {
  const [appInstalled,setAppInstalled]=useState(()=>window.matchMedia?.('(display-mode: standalone)').matches||window.navigator.standalone===true)
  useEffect(()=>{const onPrompt=event=>{event.preventDefault();setInstallPrompt(event)};const onInstalled=()=>{setAppInstalled(true);setInstallPrompt(null);setNotice('Savējie lietotne veiksmīgi instalēta!')};window.addEventListener('beforeinstallprompt',onPrompt);window.addEventListener('appinstalled',onInstalled);return()=>{window.removeEventListener('beforeinstallprompt',onPrompt);window.removeEventListener('appinstalled',onInstalled)}},[])
  const installSavejie=()=>{if(appInstalled)return;if(installPrompt){const promptEvent=installPrompt;promptEvent.prompt();promptEvent.userChoice.then(choice=>{setInstallPrompt(null);if(choice?.outcome==='accepted')setAppInstalled(true);else if(choice?.outcome==='dismissed')setNotice('Instalēšana atcelta. Vari mēģināt vēlreiz.')} ).catch(()=>setNotice('Neizdevās atvērt instalēšanas logu. Atver pārlūka izvēlni un izvēlies “Instalēt lietotni”.'));return}const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);setNotice(isIOS?'Lai instalētu Savējie: Safari izvēlnē nospied “Kopīgot” → “Pievienot sākuma ekrānam”.':'Atver Chrome augšējo izvēlni (⋮) un izvēlies “Instalēt lietotni” vai “Pievienot sākuma ekrānam”. Ja šīs izvēles nav, atjauno lapu un mēģini vēlreiz.')}
+ const [radioStation,setRadioStation]=useState('swh')
+ const [radioStatus,setRadioStatus]=useState('Gatavs atskaņošanai')
  const [clockNow,setClockNow]=useState(()=>new Date())
  const clockTimeZone = getCountryTimeZone(user.country_code) || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
  useEffect(()=>{const timer=setInterval(()=>setClockNow(new Date()),1000);return()=>clearInterval(timer)},[])
@@ -879,6 +893,20 @@ export default function SocialApp({ user: initialUser }) {
       {dailyPreview&&<div className="sj-quick-file-preview">{dailyFile?.type?.startsWith('video/')?<video src={dailyPreview} controls/>:<img src={dailyPreview} alt="Pievienotais foto"/>}<button type="button" onClick={()=>clearSpecialFile(setDailyFile,setDailyPreview,dailyInput)}>Noņemt</button></div>}
       <div className="sj-quick-post-actions"><button type="button" className="sj-quick-attach" onClick={()=>dailyInput.current?.click()}><Paperclip size={15}/>{dailyFile?'Mainīt failu':'Pievienot foto/video'}</button><button type="submit" disabled={busy||(!dailyAnswer.trim()&&!dailyFile)}><Send size={15}/>{busy?'Sūta…':'Sūtīt'}</button></div>
      </form>
+    </section>
+
+    <section className="sj-right-card sj-right-radio" aria-label="Latvijas radio tiešraide">
+     <div className="sj-right-card-kicker"><Radio size={15}/> RADIO LATVIJĀ</div>
+     <h3>Klausies savu radio</h3>
+     <p>Izvēlies Latvijas radiostaciju un klausies tiešraidē, kamēr pārlūko Savējos.</p>
+     <label className="sj-radio-select-label" htmlFor="sj-radio-station">Radiostacija</label>
+     <select id="sj-radio-station" className="sj-radio-select" value={radioStation} onChange={e=>{setRadioStation(e.target.value);setRadioStatus('Stacija izvēlēta — nospied atskaņot.')}}>
+      {SAVEJIE_RADIO_STATIONS.map(station=><option key={station.id} value={station.id}>{station.name}</option>)}
+     </select>
+     <audio key={radioStation} className="sj-radio-audio" controls preload="none" onPlay={()=>setRadioStatus('Radio skan tiešraidē')} onPause={()=>setRadioStatus('Atskaņošana apturēta')} onError={()=>setRadioStatus('Šī stacija pašlaik nav pieejama. Izvēlies citu.')} src={SAVEJIE_RADIO_STATIONS.find(station=>station.id===radioStation)?.stream}>
+      Tavs pārlūks neatbalsta audio atskaņošanu.
+     </audio>
+     <div className="sj-radio-status"><span className="sj-radio-live-dot"/> {radioStatus}</div>
     </section>
 
     <section className="sj-right-card sj-right-inspiration">
