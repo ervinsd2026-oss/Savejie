@@ -14,7 +14,7 @@ export async function onRequest({ request, env }) {
   if (request.method === "GET") {
     const url = new URL(request.url);
     const requestedId = (url.searchParams.get("userId") || sessionUser.id).trim();
-    const user = await env.DB.prepare("SELECT id,username,display_name,avatar_url,bio,interests,subscription_plan,subscription_status,subscription_ends_at,profile_theme FROM users WHERE id=?").bind(requestedId).first();
+    const user = await env.DB.prepare("SELECT id,username,display_name,avatar_url,bio,interests,country_code,subscription_plan,subscription_status,subscription_ends_at,profile_theme FROM users WHERE id=?").bind(requestedId).first();
     if (!user) return json({ error: "Lietotājs nav atrasts." }, 404);
     let interests = [];
     try { interests = JSON.parse(user.interests || "[]"); } catch {}
@@ -53,7 +53,7 @@ export async function onRequest({ request, env }) {
     if (!activePlan && requestedTheme !== "default") return json({ error: "Profila noformējuma tēmas pieejamas Premium abonentiem." }, 403);
     if (plusThemes.includes(requestedTheme) && sessionUser.subscription_plan !== "premium_plus") return json({ error: "Šī profila tēma pieejama tikai Premium Plus." }, 403);
     await env.DB.prepare("UPDATE users SET username=?, bio=?, avatar_url=?, interests=?, profile_theme=? WHERE id=?").bind(username, bio, avatarUrl || null, JSON.stringify(interests), requestedTheme, sessionUser.id).run();
-    const updated = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests,profile_theme,subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(sessionUser.id).first();
+    const updated = await env.DB.prepare("SELECT id,email,username,display_name,avatar_url,bio,interests,country_code,profile_theme,subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(sessionUser.id).first();
     try { updated.interests = JSON.parse(updated.interests || "[]"); } catch { updated.interests = []; }
     return json({ user: updated });
   }
