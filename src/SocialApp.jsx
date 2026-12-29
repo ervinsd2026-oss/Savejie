@@ -81,7 +81,23 @@ const SAVEJIE_RADIO_STATIONS = [
  {id:'swhplus',name:'Radio SWH+',stream:'https://live.radioswh.lv:8443/plusmp3'},
  {id:'chillax',name:'Chillax FM',stream:'https://streams.chillaxfm.lv/chillaxfm'},
  {id:'swhspin',name:'Radio SWH Spin',stream:'https://live.radioswh.lv:8443/spinmp3'},
- {id:'lounge',name:'Lounge FM',stream:'https://stream.loungefm.lv:8443/lounge'}
+ {id:'lounge',name:'Lounge FM',stream:'https://stream.loungefm.lv:8443/lounge'},
+ {id:'retro',name:'Retro FM',stream:'https://23613.live.streamtheworld.com/RETRO_FM.mp3'},
+ {id:'skonto70',name:"Radio Skonto 70's, 80's, 90's",stream:'https://streams.radioskonto.lv:8443/skonto-70-80-90'},
+ {id:'skontoplus',name:'Radio Skonto Plus',stream:'https://stream.radioskontoplus.lv:8443/st128'},
+ {id:'melodija',name:'Radio Melodija',stream:'https://live.relaxfm.lv/08'},
+ {id:'roks',name:'Radio Roks',stream:'https://live.relaxfm.lv/06'},
+ {id:'divukrastu',name:'Divu Krastu Radio',stream:'https://live.dkradio.lv/01'},
+ {id:'radio7',name:'Radio 7',stream:'https://listen.radio7.lv:2053/Radio7'},
+ {id:'xofm',name:'XO FM',stream:'https://live.xo.fm/xofm128'},
+ {id:'gradio',name:'gradio.lv ONE',stream:'https://stream.gradio.lv/gradio-one.mp4a'},
+ {id:'lkr',name:'Latvijas Kristīgais Radio',stream:'https://radio.lkr.lv/;?type=http&nocache=40'},
+ {id:'enjoy',name:'eNJOY Radio',stream:'https://live.njoyradio.lv/01'},
+ {id:'xradio',name:'Xradio',stream:'https://radio.xradio.vip/stream'},
+ {id:'nordic',name:'Nordic Chillout Indie',stream:'https://play.radioking.io/nordic-chillout-indie/835766'},
+ {id:'cave',name:'Cave Lounge',stream:'https://stream.zeno.fm/geuwghjjyjjtv'},
+ {id:'hmr',name:'HMR Deluxe',stream:'https://stream.zeno.fm/rw1qqkuoxidvv'},
+ {id:'omh',name:'Our Music History',stream:'https://stream.rcast.net/63684'}
 ];
 
 const isAdmin = user => user?.is_admin === true;
