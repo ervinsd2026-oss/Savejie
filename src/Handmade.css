@@ -80,3 +80,5 @@
 .sj-handmade-step-photo-pending{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 40%,#423326,#211e1b 72%);color:#c6a579;text-align:center;padding:22px}
 .sj-handmade-step-photo-pending span{max-width:230px;font-size:12px;line-height:1.6}
 @media(max-width:700px){.sj-handmade-step-gallery .sj-handmade-step-card{grid-template-columns:1fr}.sj-handmade-step-gallery .sj-handmade-step-photo,.sj-handmade-step-gallery .sj-handmade-step-photo-pending{height:230px;min-height:230px}.sj-handmade-step-copy{padding:18px}.sj-handmade-step-controls>div{max-width:42%;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start}.sj-handmade-step-controls>div button{flex:0 0 31px}}
+
+.sj-handmade-step-photo-credit{display:block;padding:7px 10px;background:#171412;color:#d9bd96;font-size:10px;line-height:1.4;text-decoration:none;border-top:1px solid #55402c}.sj-handmade-step-photo-credit:hover{color:#fff;text-decoration:underline}
