@@ -466,7 +466,7 @@ const crafts = [
     "cost": "3–8 €",
     "materials": "Mazs pods, sukulents, augsne, dekoratīvi akmentiņi",
     "steps": [
-      "I ieber podā drenāžas slāni",
+      "Ieber podā drenāžas slāni",
       "pievieno sukulentu un augsni",
       "viegli nostiprini",
       "izrotā virskārtu."
@@ -571,7 +571,7 @@ export default function Handmade(){
     <div className="sj-handmade-step-copy"><span> {selected.title.toLocaleUpperCase('lv')} · {step+1}. SOLIS</span><p>{selected.steps[step]}</p></div>
    </div>
    <div className="sj-handmade-step-progress"><span style={{width:((step+1)/selected.steps.length*100)+'%'}}/></div>
-   <div className="sj-handmade-step-controls"><button type="button" onClick={()=>goStep(-1)} disabled={step===0}><ArrowLeft size={15}/> Iepriekšējais</button><div>{selected.steps.map((_,i)=><button type="button" key={i} className={i===step?'active':''} onClick={()=>setStep(i)} aria-label={'Atvērt '+(i+1)+'. soli}>{i+1}</button>)}</div><button type="button" onClick={()=>goStep(1)} disabled={step===selected.steps.length-1}>Nākamais <ArrowRight size={15}/></button></div>
+   <div className="sj-handmade-step-controls"><button type="button" onClick={()=>goStep(-1)} disabled={step===0}><ArrowLeft size={15}/> Iepriekšējais</button><div>{selected.steps.map((_,i)=><button type="button" key={i} className={i===step?'active':''} onClick={()=>setStep(i)} aria-label={'Atvērt '+(i+1)+'. soli'}>{i+1}</button>)}</div><button type="button" onClick={()=>goStep(1)} disabled={step===selected.steps.length-1}>Nākamais <ArrowRight size={15}/></button></div>
   </section>
   <div className="sj-handmade-detail-grid">
    <section className="sj-handmade-panel"><span className="sj-handmade-kicker">SAGATAVO PIRMS SĀC</span><h2>Nepieciešamie materiāli</h2><ul className="sj-handmade-materials">{selected.materials.split(',').map((m,i)=><li key={i}><Check size={15}/>{m.trim()}</li>)}</ul><div className="sj-handmade-cost"><b>Aptuvenās izmaksas</b><strong>{selected.cost}</strong><small>Atkarīgas no izvēlētajiem materiāliem un tā, kas jau ir mājās.</small></div></section>
