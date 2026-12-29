@@ -152,7 +152,7 @@ export async function onRequest({request,env}){
   }
   const id=crypto.randomUUID();
   try{
-   const specialExpiry=needsAdminReview?null:new Date(Date.now()+24*60*60*1000).toISOString();
+   const specialExpiry=needsAdminReview?null:new Date(Date.now()+(postType==='world_window'?30:1)*24*60*60*1000).toISOString();
    await env.DB.prepare("INSERT INTO posts (id,user_id,body,media_key,media_type,moderation_status,post_type,visibility,recipient_id,expires_at,world_location,world_category) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,user.id,body,key,mediaType,needsAdminReview?"pending_review":"approved",postType,visibility,recipientId,specialExpiry,worldLocation,worldCategory).run();
    if(needsAdminReview){
     await env.DB.prepare("INSERT INTO post_moderation_reviews (id,post_id,user_id,confidence,reason) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),id,user.id,commercialProbability,"AI konstatēja iespējamas komerciālas reklāmas pazīmes, bet pārliecība nav pietiekama automātiskam lēmumam.").run();
@@ -160,6 +160,10 @@ export async function onRequest({request,env}){
    }
   }catch(error){await env.DB.prepare("DELETE FROM posts WHERE id=?").bind(id).run().catch(()=>{});if(key)await env.MEDIA.delete(key);throw error}
   const post=await env.DB.prepare("SELECT p.id,p.body,p.media_key,p.media_type,p.post_type,p.visibility,p.recipient_id,p.expires_at,p.world_location,p.world_category,p.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url FROM posts p JOIN users u ON u.id=p.user_id WHERE p.id=?").bind(id).first();
+  if(post?.post_type==="world_window"&&post.visibility==="public"){
+   const audience=await env.DB.prepare("SELECT id FROM users WHERE id<>?").bind(user.id).all();
+   for(const recipient of audience.results||[]){await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type,post_id) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),recipient.id,user.id,"world_window_post",post.id).run().catch(()=>{});}
+  }
   if(post?.post_type==="standard"&&post.visibility==="public"){
    const friends=await env.DB.prepare("SELECT CASE WHEN sender_id=? THEN recipient_id ELSE sender_id END AS user_id FROM friend_requests WHERE status='accepted' AND (sender_id=? OR recipient_id=?)").bind(user.id,user.id,user.id).all();
    if(friends.results?.length){
