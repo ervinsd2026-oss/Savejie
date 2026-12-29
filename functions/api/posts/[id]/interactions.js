@@ -23,6 +23,7 @@ async function ensureInteractionSchema(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS post_comment_replies(id TEXT PRIMARY KEY,comment_id TEXT NOT NULL REFERENCES post_comments(id) ON DELETE CASCADE,post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY,recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,actor_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,type TEXT NOT NULL,post_id TEXT,comment_id TEXT,reply_id TEXT,read_at TEXT,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
  for(const [column,definition] of [["post_id","TEXT"],["comment_id","TEXT"],["reply_id","TEXT"],["read_at","TEXT"],["created_at","TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))"]]) await ensureColumn("notifications",column,definition);
+ await ensureColumn("notifications","context_text","TEXT");
  await db.prepare("CREATE INDEX IF NOT EXISTS notifications_recipient_unread_idx ON notifications(recipient_id,read_at,created_at DESC)").run();
 }
 export async function onRequest({request,env,params}){
@@ -77,7 +78,15 @@ export async function onRequest({request,env,params}){
    if(existing?.reaction_key===key)await env.DB.prepare("DELETE FROM post_reactions WHERE post_id=? AND user_id=?").bind(params.id,user.id).run();
    else await env.DB.prepare("INSERT INTO post_reactions (post_id,user_id,reaction_key) VALUES (?,?,?) ON CONFLICT(post_id,user_id) DO UPDATE SET reaction_key=excluded.reaction_key,created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(params.id,user.id,key).run();
    const rows=await env.DB.prepare("SELECT reaction_key,COUNT(*) AS total,SUM(CASE WHEN user_id=? THEN 1 ELSE 0 END) AS mine FROM post_reactions WHERE post_id=? GROUP BY reaction_key").bind(user.id,params.id).all();
-   return json({reactions:(rows.results||[]).map(r=>({key:r.reaction_key,count:r.total,mine:!!r.mine})),selected:existing?.reaction_key===key?null:key});
+   const selected=existing?.reaction_key===key?null:key;
+   if(selected){
+    const owner=await env.DB.prepare("SELECT user_id FROM posts WHERE id=?").bind(params.id).first();
+    if(owner?.user_id&&owner.user_id!==user.id){
+     await env.DB.prepare("INSERT INTO notifications (id,recipient_id,actor_id,type,post_id,context_text) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(),owner.user_id,user.id,"post_reaction",params.id,key).run();
+     await sendPushToUser(env,owner.user_id,{badgeSync:true});
+    }
+   }
+   return json({reactions:(rows.results||[]).map(r=>({key:r.reaction_key,count:r.total,mine:!!r.mine})),selected});
   }
   if(data.action==="reply"){
    const commentId=String(data.commentId||"");
