@@ -252,7 +252,7 @@ function draftToEditorHtml(value){
    return FLAG_CODES.includes(code)?'<img contenteditable="false" data-sj-token="'+key+'" class="sj-inline-flag" src="https://flagcdn.com/w80/'+code.toLowerCase()+'.png" alt="'+code+'">':'';
   }
   const art=PREMIUM_REACTION_MAP[key];
-  return art?'<img contenteditable="false" data-sj-token="'+key+'" class="sj-inline-sticker" src="'+art.src+'" alt="">':'';
+  return art?'<span contenteditable="false" data-sj-token="'+key+'" class="sj-inline-sticker">'+(REACTION_FALLBACK_EMOJI[key]||'✨')+'</span>':'';
  }).join('');
 }
 function editorToDraft(root){
@@ -282,9 +282,13 @@ function insertReactionIntoEditor(field,key){
  range.deleteContents();
  let node;
  if(PREMIUM_REACTION_MAP[key]||/^flag-[A-Z]{2}$/i.test(key)){
-  node=document.createElement('img');node.contentEditable='false';node.dataset.sjToken=key;node.className=key.startsWith('flag-')?'sj-inline-flag':'sj-inline-sticker';
-  node.src=key.startsWith('flag-')?'https://flagcdn.com/w80/'+key.slice(5).toLowerCase()+'.png':PREMIUM_REACTION_MAP[key].src;
-  node.alt=key.startsWith('flag-')?key.slice(5):'';
+  if(key.startsWith('flag-')){
+   node=document.createElement('img');node.src='https://flagcdn.com/w80/'+key.slice(5).toLowerCase()+'.png';node.alt=key.slice(5);
+   node.className='sj-inline-flag';
+  }else{
+   node=document.createElement('span');node.textContent=REACTION_FALLBACK_EMOJI[key]||'✨';node.className='sj-inline-sticker';
+  }
+  node.contentEditable='false';node.dataset.sjToken=key;
  }else node=document.createTextNode(key);
  range.insertNode(node);
  const spacer=document.createTextNode(' ');
