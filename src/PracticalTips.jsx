@@ -104,17 +104,17 @@ guides.push(...additionalPracticalGuides, ...morePracticalGuides);
 const practicalCategoryPhotos = {
  garden: pexelsPhoto(7728921),
  plants: pexelsPhoto(9707464),
- home: pexelsPhoto(6461195),
+ home: pexelsPhoto(3615721),
  cleaning: pexelsPhoto(6850858),
- organizing: pexelsPhoto(17089614),
- diy: pexelsPhoto(6461156),
- car: photo('photo-1486262715619-67b85e0b08d3'),
+ organizing: pexelsPhoto(34005910),
+ diy: pexelsPhoto(5583129),
+ car: pexelsPhoto(3807695),
  bike: pexelsPhoto(13122870),
- preserving: photo('photo-1471943311424-646960669fbc'),
+ preserving: pexelsPhoto(13827647),
  yard: pexelsPhoto(589),
  textile: pexelsPhoto(6461156),
- saving: photo('photo-1497435334941-8c899ee9e8e9'),
- eco: photo('photo-1532996122724-e3c354a0b15b'),
+ saving: pexelsPhoto(3615721),
+ eco: pexelsPhoto(7728921),
  safety: pexelsPhoto(5125690)
 };
 categories.forEach(category => {
@@ -125,16 +125,16 @@ const requestedGuidePhotos = {
  'Kā piešūt pogu pie krekla': pexelsPhoto(6461156),
  'Kā izmazgāt vilnas džemperi, to nesaraujinot': pexelsPhoto(3262937),
  'Kā saīsināt aizkarus bez kļūdaina garuma': pexelsPhoto(13996173),
- 'Kā atbrīvot iestrēgušu rāvējslēdzēju': pexelsPhoto(15759558),
+ 'Kā atbrīvot iestrēgušu rāvējslēdzēju': 'https://images.pexels.com/photos/15759558/pexels-photo-15759558/free-photo-of-closeup-of-a-woman-wearing-a-khaki-fleece-tracksuit-closing-a-zipper.jpeg?auto=compress&dpr=1&h=750&w=1260',
  'Kā iztīrīt auduma sporta apavus': pexelsPhoto(4914661),
  'Kā salabot nelielu plīsumu džinsos': pexelsPhoto(6296726),
  'Kā izņemt svaigu traipu no apģērba': pexelsPhoto(6850858),
  'Kā kopt ādas apavus': pexelsPhoto(5894297),
  'Kā salabot izirušu adījuma cilpu': pexelsPhoto(5660449),
  'Kā pārbaudīt dūmu detektoru mājās': 'https://cdn.pixabay.com/photo/2022/01/12/09/06/safety-6932305_1280.jpg',
- 'Kā izvēlēties un novietot mājas ugunsdzēšamo aparātu': pexelsPhoto(19107333),
- 'Kā sakārtot mājas pirmās palīdzības aptieciņu': pexelsPhoto(31837694),
- 'Kā sagatavoties stipram lietum un applūšanai': pexelsPhoto(28447787)
+ 'Kā izvēlēties un novietot mājas ugunsdzēšamo aparātu': 'https://images.pexels.com/photos/19107333/pexels-photo-19107333/free-photo-of-a-fire-extinguisher-hanging-on-the-wall.jpeg?auto=compress&dpr=1&h=750&w=1260',
+ 'Kā sakārtot mājas pirmās palīdzības aptieciņu': 'https://images.pexels.com/photos/31837694/pexels-photo-31837694/free-photo-of-comprehensive-first-aid-kit-with-medical-supplies.jpeg?auto=compress&dpr=1&h=750&w=1260',
+ 'Kā sagatavoties stipram lietum un applūšanai': 'https://images.pexels.com/photos/28447787/pexels-photo-28447787/free-photo-of-flood-response-team-in-residential-area.jpeg?auto=compress&dpr=1&h=750&w=1260'
 };
 guides.forEach(guide => {
  const verifiedPhoto = requestedGuidePhotos[guide.title];
