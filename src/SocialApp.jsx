@@ -338,6 +338,19 @@ export default function SocialApp({ user: initialUser }) {
  const installSavejie=()=>{if(appInstalled)return;if(installPrompt){const promptEvent=installPrompt;promptEvent.prompt();promptEvent.userChoice.then(choice=>{setInstallPrompt(null);if(choice?.outcome==='accepted')setAppInstalled(true);else if(choice?.outcome==='dismissed')setNotice('Instalēšana atcelta. Vari mēģināt vēlreiz.')} ).catch(()=>setNotice('Neizdevās atvērt instalēšanas logu. Atver pārlūka izvēlni un izvēlies “Instalēt lietotni”.'));return}const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);setNotice(isIOS?'Lai instalētu Savējie: Safari izvēlnē nospied “Kopīgot” → “Pievienot sākuma ekrānam”.':'Atver Chrome augšējo izvēlni (⋮) un izvēlies “Instalēt lietotni” vai “Pievienot sākuma ekrānam”. Ja šīs izvēles nav, atjauno lapu un mēģini vēlreiz.')}
  const [radioStation,setRadioStation]=useState('swh')
  const [radioStatus,setRadioStatus]=useState('Gatavs atskaņošanai')
+ const radioAudioRef=useRef(null)
+ const changeRadioStation=(nextStation)=>{
+  const player=radioAudioRef.current
+  setRadioStation(nextStation)
+  setRadioStatus('Savienojas ar izvēlēto radiostaciju…')
+  if(player){
+   player.pause()
+   player.src=SAVEJIE_RADIO_STATIONS.find(station=>station.id===nextStation)?.stream||''
+   player.load()
+   const playPromise=player.play()
+   if(playPromise&&typeof playPromise.catch==='function')playPromise.catch(()=>setRadioStatus('Automātisko atskaņošanu bloķēja pārlūks vai stacija nav pieejama. Nospied Play.'))
+  }
+ }
  const [clockNow,setClockNow]=useState(()=>new Date())
  const clockTimeZone = getCountryTimeZone(user.country_code) || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
  useEffect(()=>{const timer=setInterval(()=>setClockNow(new Date()),1000);return()=>clearInterval(timer)},[])
@@ -907,10 +920,10 @@ export default function SocialApp({ user: initialUser }) {
      <h3>Klausies savu radio</h3>
      <p>Izvēlies Latvijas radiostaciju un klausies tiešraidē, kamēr pārlūko Savējos.</p>
      <label className="sj-radio-select-label" htmlFor="sj-radio-station">Radiostacija</label>
-     <select id="sj-radio-station" className="sj-radio-select" value={radioStation} onChange={e=>{setRadioStation(e.target.value);setRadioStatus('Stacija izvēlēta — nospied atskaņot.')}}>
+     <select id="sj-radio-station" className="sj-radio-select" value={radioStation} onChange={e=>changeRadioStation(e.target.value)}>
       {SAVEJIE_RADIO_STATIONS.map(station=><option key={station.id} value={station.id}>{station.name}</option>)}
      </select>
-     <audio key={radioStation} className="sj-radio-audio" controls preload="none" onPlay={()=>setRadioStatus('Radio skan tiešraidē')} onPause={()=>setRadioStatus('Atskaņošana apturēta')} onError={()=>setRadioStatus('Šī stacija pašlaik nav pieejama. Izvēlies citu.')} src={SAVEJIE_RADIO_STATIONS.find(station=>station.id===radioStation)?.stream}>
+     <audio ref={radioAudioRef} className="sj-radio-audio" controls preload="none" onPlay={()=>setRadioStatus('Radio skan tiešraidē')} onPause={()=>setRadioStatus('Atskaņošana apturēta')} onError={()=>setRadioStatus('Šī stacija pašlaik nav pieejama. Izvēlies citu.')} src={SAVEJIE_RADIO_STATIONS.find(station=>station.id===radioStation)?.stream}>
       Tavs pārlūks neatbalsta audio atskaņošanu.
      </audio>
      <div className="sj-radio-status"><span className="sj-radio-live-dot"/> {radioStatus}</div>
