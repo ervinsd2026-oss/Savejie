@@ -7,7 +7,6 @@ import Ads from './Ads.jsx'
 import Games from './Games.jsx'
 import ReadingRoom from './ReadingRoom.jsx'
 import GamingWorld from './GamingWorld.jsx'
-import LiveStreams from './LiveStreams.jsx'
 import Ezoterika from './Ezoterika.jsx'
 import Recipes from './Recipes.jsx'
 import './social.css'
@@ -696,7 +695,7 @@ export default function SocialApp({ user: initialUser }) {
  useEffect(()=>{if(previousActive.current!==active){activeHistory.current.push(previousActive.current);previousActive.current=active}},[active])
  const goBackSection=()=>setActive(activeHistory.current.pop()||'home')
  const goHome=()=>{setMobileMenu(false);setActive('home');setSearch('');setViewedProfile(null);requestAnimationFrame(()=>{mainScrollRef.current?.scrollTo({top:0,behavior:'smooth'});document.querySelector('.sj-sidebar')?.scrollTo({top:0,behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'});document.querySelectorAll('.sj-main [data-scroll-region], .sj-main .sj-scrollable').forEach(el=>el.scrollTo({top:0,behavior:'smooth'}))})}
- const nav=[['home','Sākums',Home],['friends','Draugi',Users],['groups','Grupas',UsersRound],['discover','Atklāt',Compass],['birthdays','Dzimšanas dienas',Clock3],['gifts','Dāvanas',Gift],['profile','Mans profils',UserRound],['recipes','Ņam, ņam receptes',ChefHat],['handmade','Dāvanas pašu rokām',Gift],['gaming-world','Gaming pasaule',Gamepad2],['live-streams','Spēļu tiešraides',Radio],['reading-room','Lasītava',Newspaper],['ezoterika','Ezotērika',Sparkles],['marketplace','Tirgus',ShoppingBag],['ads','Reklāmas',Megaphone],['games','Spēles',Gamepad2],['messages','Ziņojumi',MessageCircle],['premium','Premium',Sparkles],...(isAdmin(user)?[['admin','Administrēšana',ShieldCheck]]:[]),['logout','Iziet no konta',LogOut]];
+ const nav=[['home','Sākums',Home],['friends','Draugi',Users],['groups','Grupas',UsersRound],['discover','Atklāt',Compass],['birthdays','Dzimšanas dienas',Clock3],['gifts','Dāvanas',Gift],['profile','Mans profils',UserRound],['recipes','Ņam, ņam receptes',ChefHat],['handmade','Dāvanas pašu rokām',Gift],['gaming-world','Gaming pasaule',Gamepad2],['reading-room','Lasītava',Newspaper],['ezoterika','Ezotērika',Sparkles],['marketplace','Tirgus',ShoppingBag],['ads','Reklāmas',Megaphone],['games','Spēles',Gamepad2],['messages','Ziņojumi',MessageCircle],['premium','Premium',Sparkles],...(isAdmin(user)?[['admin','Administrēšana',ShieldCheck]]:[]),['logout','Iziet no konta',LogOut]];
  const filtered=posts.filter(p=>(p.body+' '+p.display_name+' '+p.username).toLowerCase().includes(search.toLowerCase()))
  useEffect(()=>{const params=new URLSearchParams(location.search);if(params.has('handmade')){setActive('handmade');return}if(params.get('birthday')==='1'){setActive('birthdays');window.history.replaceState({},'',location.pathname)}},[user?.id])
  useEffect(()=>{if(active==='discover'){setDiscoverLoading(true);api('/api/discover').then(d=>setDiscoverPeople(d.people||[])).catch(e=>setError(e.message)).finally(()=>setDiscoverLoading(false))}},[active])
@@ -728,7 +727,7 @@ export default function SocialApp({ user: initialUser }) {
     {active==='ads'&&<Ads user={user}/>}
     {active==='games'&&<Games/>}
     {active==='recipes'&&<Recipes/>}{active==='handmade'&&<Handmade/>}
-     {active==='gaming-world'&&<GamingWorld/>}{active==='live-streams'&&<LiveStreams/>}{active==='reading-room'&&<ReadingRoom/>}
+     {active==='gaming-world'&&<GamingWorld/>}{active==='reading-room'&&<ReadingRoom/>}
      {active==='ezoterika'&&<Ezoterika/>}
     {active==='discover'&&<section className="sj-discover"><div className="sj-feed-title"><div><span>ATRODI SAVĒJOS</span><h2>Cilvēki ar līdzīgām interesēm</h2></div></div><p className="sj-discover-intro">Atklāt automātiski izmanto tavas profilā saglabātās intereses un parāda cilvēkus, ar kuriem tev ir kopīgas tēmas.</p>{discoverLoading?<div className="sj-empty">Meklējam cilvēkus ar līdzīgām interesēm…</div>:discoverPeople.length===0?<div className="sj-empty"><div>✦</div><h3>Vēl nav atrasti līdzīgi cilvēki.</h3><p>Pašlaik nav atrasts neviens cilvēks ar tavām profilā saglabātajām interesēm. Kad citi lietotāji būs norādījuši tādas pašas intereses, viņi parādīsies šeit.</p></div>:<div className="sj-people-grid">{discoverPeople.map(person=><article className="sj-person-card" key={person.id}><button type="button" className="sj-profile-open-avatar" onClick={()=>openUserProfile(person)} aria-label={"Atvērt "+person.display_name+" profilu"}><Avatar user={person} size={62}/></button><button type="button" className="sj-profile-open-name" onClick={()=>openUserProfile(person)}><b>{person.display_name}</b></button><small>@{person.username}</small><span className="sj-match-count">{person.matchCount} kopīgas intereses</span><div>{person.sharedInterests.map(x=><i key={x}>{x}</i>)}</div><button type="button" className="sj-person-message" onClick={()=>openDirectMessage(person)}><MessageCircle size={15}/> Nosūtīt ziņu</button></article>)}</div>}</section>}
     {active==='groups'&&<section className="sj-groups-page">
