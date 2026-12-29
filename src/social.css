@@ -4233,3 +4233,42 @@ html,body,.sj-app{
  .sj-top>.sj-brand>span.notranslate{transform:translateX(-197px)}
  .sj-top>.sj-clock-widget{transform:translateX(145px)!important}
 }
+
+
+/* Savējie header clock: blend into the header background, with no surrounding frame. */
+@media(min-width:1200px){
+ .sj-top>.sj-clock-widget{
+   background:transparent!important;
+   border:0!important;
+   outline:0!important;
+   box-shadow:none!important;
+   border-radius:0!important;
+   padding:0!important;
+   gap:0!important;
+   min-width:0!important;
+ }
+ .sj-top>.sj-clock-widget .sj-clock-emblem{display:none!important}
+ .sj-top>.sj-clock-widget .sj-clock-readout{
+   display:flex!important;
+   flex-direction:column!important;
+   align-items:flex-end!important;
+   gap:2px!important;
+ }
+ .sj-top>.sj-clock-widget .sj-clock-time{
+   color:#e7c783!important;
+   font-size:23px!important;
+   line-height:1.05!important;
+   font-weight:600!important;
+   letter-spacing:.045em!important;
+   font-variant-numeric:tabular-nums!important;
+   text-shadow:0 0 14px rgba(219,174,94,.16)!important;
+ }
+ .sj-top>.sj-clock-widget .sj-clock-date{
+   color:rgba(235,226,207,.72)!important;
+   font-size:10px!important;
+   line-height:1.25!important;
+   font-weight:400!important;
+   letter-spacing:.015em!important;
+   white-space:nowrap!important;
+ }
+}
