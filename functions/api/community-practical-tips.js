@@ -3,7 +3,7 @@ import { currentUser, isAdminUser } from "./_auth.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 const CATEGORIES=["garden","plants","home","cleaning","organizing","diy","car","bike","preserving","yard","textile","saving","eco","safety"];
 async function ensureSchema(db){
- await db.prepare(\`CREATE TABLE IF NOT EXISTS community_practical_tips (
+ await db.prepare(`CREATE TABLE IF NOT EXISTS community_practical_tips (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
@@ -16,7 +16,7 @@ async function ensureSchema(db){
   image_type TEXT NOT NULL,
   expires_at TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
- )\`).run();
+ )`).run();
  await db.prepare("CREATE INDEX IF NOT EXISTS community_practical_tips_expiry_idx ON community_practical_tips(expires_at,created_at DESC)").run();
 }
 function expiryIn30Days(){const d=new Date();d.setDate(d.getDate()+30);return d.toISOString()}
