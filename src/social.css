@@ -4025,3 +4025,16 @@ html,body,.sj-app{
  .sj-right-top-widgets>.sj-right-card{height:auto;padding:14px}
  .sj-right>.sj-right-card{padding:14px}
 }
+
+
+/* Right rail order and spacing: radio first, then daily question, idea, and safety. Keep the top header untouched. */
+@media(min-width:1200px){
+ .sj-right{box-sizing:border-box;padding-inline:10px}
+ .sj-right-top-widgets{display:flex;flex-direction:column;gap:12px}
+ .sj-right-top-widgets>.sj-right-card{width:100%;min-width:0;height:auto;box-sizing:border-box}
+ .sj-right>.sj-right-card{width:100%;box-sizing:border-box}
+}
+@media(min-width:1200px) and (max-width:1449px){
+ .sj-right{padding-inline:10px}
+ .sj-right-top-widgets{display:flex;flex-direction:column}
+}
