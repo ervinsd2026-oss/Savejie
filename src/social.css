@@ -4067,3 +4067,23 @@ html,body,.sj-app{
  .sj-layout{padding-left:86px!important;padding-right:86px!important}
  .sj-right{padding-left:0!important;padding-right:0!important}
 }
+
+
+/* Carefully widen the center column to the left and compact right cards, preserving their shared boundary gap. */
+@media(min-width:1200px){
+ .sj-main{
+  position:relative;
+  left:-38px;
+  width:calc(100% + 38px);
+  min-width:0;
+  box-sizing:border-box;
+ }
+ .sj-right-top-widgets>.sj-right-card,
+ .sj-right>.sj-right-card{
+  width:calc(100% - 38px)!important;
+  max-width:calc(100% - 38px)!important;
+  margin-left:0!important;
+  margin-right:auto!important;
+  box-sizing:border-box;
+ }
+}
