@@ -332,7 +332,7 @@ export default function SocialApp({ user: initialUser }) {
  const [profileBannerUrl,setProfileBannerUrl]=useState('')
  const [bannerBusy,setBannerBusy]=useState(false)
  const bannerInput=useRef(null)
- const [active,setActive]=useState('home')
+ const [active,setActive]=useState(()=>typeof window!=='undefined'?(new URLSearchParams(window.location.search).get('section')||'home'):'home')
  const mainScrollRef=useRef(null)
  const activeHistory=useRef([])
  const previousActive=useRef('home')
@@ -491,6 +491,7 @@ export default function SocialApp({ user: initialUser }) {
  useEffect(()=>{api('/api/profile/banner?meta=1').then(data=>setProfileBannerUrl(data.bannerUrl||'')).catch(()=>{})},[])
  useEffect(()=>{api('/api/stories').then(d=>setStories(d.stories||[])).catch(e=>setError(e.message))},[])
  useEffect(()=>{const timer=setInterval(()=>api('/api/posts').then(d=>{setPosts(d.posts||[]);setStats(d.stats||{posts:0,friends:0,groups:0})}).catch(()=>{}),15000);return()=>clearInterval(timer)},[user.id])
+ useEffect(()=>{const refreshSharedPosts=()=>api('/api/posts').then(d=>{setPosts(d.posts||[]);setStats(d.stats||{posts:0,friends:0,groups:0})}).catch(()=>{});window.addEventListener('savējie:posts-updated',refreshSharedPosts);return()=>window.removeEventListener('savējie:posts-updated',refreshSharedPosts)},[])
  useEffect(()=>{const timer=setInterval(()=>api('/api/stories').then(d=>setStories(d.stories||[])).catch(()=>{}),20000);return()=>clearInterval(timer)},[user.id])
  useEffect(()=>{
   if(!user?.id||!posts.length||typeof IntersectionObserver==='undefined')return;
