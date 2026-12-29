@@ -901,19 +901,7 @@ export default function SocialApp({ user: initialUser }) {
      </section>}
    </main>
    <aside className="sj-right">
-    <div className="sj-right-top-widgets">
-    <section className="sj-right-card sj-right-prompt">
-     <div className="sj-right-card-kicker"><Sparkles size={15}/> DIENAS JAUTĀJUMS</div>
-     <h3>{['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()]}</h3>
-     <p>Uzraksti savu atbildi un, ja vēlies, pievieno foto vai video. Tā uzreiz nonāks kopējā plūsmā.</p>
-     <form className="sj-quick-post-form" onSubmit={submitDailyAnswer}>
-      <div className="sj-quick-emoji-field"><textarea ref={el=>composerInputRefs.current['daily-answer']=el} value={dailyAnswer} onSelect={e=>saveComposerCaret('daily-answer',e.currentTarget)} onClick={e=>saveComposerCaret('daily-answer',e.currentTarget)} onKeyUp={e=>saveComposerCaret('daily-answer',e.currentTarget)} onFocus={e=>saveComposerCaret('daily-answer',e.currentTarget)} onChange={e=>{saveComposerCaret('daily-answer',e.currentTarget);setDailyAnswer(e.target.value)}} maxLength={1800} rows={3} placeholder="Tava atbilde…" /><button type="button" className="sj-quick-emoji-toggle" aria-label="Pievienot emocijzīmi atbildei" title="Pievienot emocijzīmi" aria-expanded={emojiPicker==='daily-answer'} onMouseDown={e=>{saveComposerCaret('daily-answer',composerInputRefs.current['daily-answer']);e.preventDefault()}} onClick={()=>setEmojiPicker(v=>v==='daily-answer'?'':'daily-answer')}><Smile size={17}/></button>{emojiPicker==='daily-answer'&&<EmojiPicker onPick={key=>insertComposerReaction('daily-answer',key,dailyAnswer,setDailyAnswer)}/>}</div>
-      <input ref={dailyInput} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onChange={e=>e.target.files?.[0]&&chooseSpecialFile(e.target.files[0],setDailyFile,setDailyPreview)}/>
-      {dailyPreview&&<div className="sj-quick-file-preview">{dailyFile?.type?.startsWith('video/')?<video src={dailyPreview} controls/>:<img src={dailyPreview} alt="Pievienotais foto"/>}<button type="button" onClick={()=>clearSpecialFile(setDailyFile,setDailyPreview,dailyInput)}>Noņemt</button></div>}
-      <div className="sj-quick-post-actions"><button type="button" className="sj-quick-attach" onClick={()=>dailyInput.current?.click()}><Paperclip size={15}/>{dailyFile?'Mainīt failu':'Pievienot foto/video'}</button><button type="submit" disabled={busy||(!dailyAnswer.trim()&&!dailyFile)}><Send size={15}/>{busy?'Sūta…':'Sūtīt'}</button></div>
-     </form>
-    </section>
-
+        <div className="sj-right-top-widgets">
     <section className="sj-right-card sj-right-radio" aria-label="Latvijas radio tiešraide">
      <div className="sj-right-card-kicker"><Radio size={15}/> RADIO LATVIJĀ</div>
      <h3>Klausies savu radio</h3>
@@ -927,9 +915,21 @@ export default function SocialApp({ user: initialUser }) {
      </audio>
      <div className="sj-radio-status"><span className="sj-radio-live-dot"/> {radioStatus}</div>
     </section>
+    <section className="sj-right-card sj-right-prompt">
+     <div className="sj-right-card-kicker"><Sparkles size={15}/> DIENAS JAUTĀJUMS</div>
+     <h3>{['Kurš mazais notikums šonedēļ lika tev pasmaidīt?','Kuru vietu tu ieteiktu apmeklēt savējiem?','Kāda dziesma tev šobrīd uzlabo garastāvokli?','Par ko tu šodien esi pateicīgs?','Kādu bērnības atmiņu tu labprāt atcerētos vēlreiz?','Kas ir viena lieta, ko gribi paveikt šomēnes?','Kāds ir tavs ideālais brīvdienu vakars?'][new Date().getDay()]}</h3>
+     <p>Uzraksti savu atbildi un, ja vēlies, pievieno foto vai video. Tā uzreiz nonāks kopējā plūsmā.</p>
+     <form className="sj-quick-post-form" onSubmit={submitDailyAnswer}>
+      <div className="sj-quick-emoji-field"><textarea ref={el=>composerInputRefs.current['daily-answer']=el} value={dailyAnswer} onSelect={e=>saveComposerCaret('daily-answer',e.currentTarget)} onClick={e=>saveComposerCaret('daily-answer',e.currentTarget)} onKeyUp={e=>saveComposerCaret('daily-answer',e.currentTarget)} onFocus={e=>saveComposerCaret('daily-answer',e.currentTarget)} onChange={e=>{saveComposerCaret('daily-answer',e.currentTarget);setDailyAnswer(e.target.value)}} maxLength={1800} rows={3} placeholder="Tava atbilde…" /><button type="button" className="sj-quick-emoji-toggle" aria-label="Pievienot emocijzīmi atbildei" title="Pievienot emocijzīmi" aria-expanded={emojiPicker==='daily-answer'} onMouseDown={e=>{saveComposerCaret('daily-answer',composerInputRefs.current['daily-answer']);e.preventDefault()}} onClick={()=>setEmojiPicker(v=>v==='daily-answer'?'':'daily-answer')}><Smile size={17}/></button>{emojiPicker==='daily-answer'&&<EmojiPicker onPick={key=>insertComposerReaction('daily-answer',key,dailyAnswer,setDailyAnswer)}/>}</div>
+      <input ref={dailyInput} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onChange={e=>e.target.files?.[0]&&chooseSpecialFile(e.target.files[0],setDailyFile,setDailyPreview)}/>
+      {dailyPreview&&<div className="sj-quick-file-preview">{dailyFile?.type?.startsWith('video/')?<video src={dailyPreview} controls/>:<img src={dailyPreview} alt="Pievienotais foto"/>}<button type="button" onClick={()=>clearSpecialFile(setDailyFile,setDailyPreview,dailyInput)}>Noņemt</button></div>}
+      <div className="sj-quick-post-actions"><button type="button" className="sj-quick-attach" onClick={()=>dailyInput.current?.click()}><Paperclip size={15}/>{dailyFile?'Mainīt failu':'Pievienot foto/video'}</button><button type="submit" disabled={busy||(!dailyAnswer.trim()&&!dailyFile)}><Send size={15}/>{busy?'Sūta…':'Sūtīt'}</button></div>
+     </form>
+    </section>
+
     </div>
 
-    <section className="sj-right-card sj-right-inspiration">
+     <section className="sj-right-card sj-right-inspiration">
      <div className="sj-right-card-kicker"><Heart size={15}/> IDEJA SAVĒJIEM</div>
      <h3>Neliels žests var iepriecināt.</h3>
      <p>Uzraksti sveicienu, pievieno foto vai video un publicē to kopējā plūsmā vai nosūti tikai konkrētam draugam.</p>
