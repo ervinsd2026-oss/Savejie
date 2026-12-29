@@ -91,3 +91,16 @@
 .sj-handmade-extra-help a{display:inline-flex;flex:0 0 auto;align-items:center;gap:8px;padding:11px 15px;border:1px solid #91683b;border-radius:10px;background:linear-gradient(135deg,#604126,#39291d);color:#ffe0a7;font-size:12px;font-weight:800;text-decoration:none}
 .sj-handmade-extra-help a:hover{filter:brightness(1.12)}
 @media(max-width:600px){.sj-handmade-extra-help{align-items:stretch;flex-direction:column;padding:17px}.sj-handmade-extra-help a{justify-content:center}}
+
+
+/* Compact idea cards: text on the left, thumbnail on the right */
+.sj-handmade-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sj-handmade-card{display:grid;grid-template-columns:minmax(0,1fr) 132px;grid-template-areas:"copy photo";align-items:stretch;min-height:180px}
+.sj-handmade-card-image{grid-area:photo;height:100%;min-height:180px;order:2}
+.sj-handmade-card-copy{grid-area:copy;display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:16px}
+.sj-handmade-card-copy p{min-height:0}
+.sj-handmade-card-copy>button{margin-top:10px}
+.sj-handmade-card-image span{left:7px;right:7px;bottom:7px;justify-content:center;padding:5px 7px;font-size:9px}
+.sj-handmade-card-credit{left:5px;right:5px;bottom:36px;max-width:calc(100% - 10px);font-size:8px}
+@media(max-width:900px){.sj-handmade-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.sj-handmade-grid{grid-template-columns:1fr;gap:11px}.sj-handmade-card{grid-template-columns:minmax(0,1fr) 112px;min-height:158px}.sj-handmade-card-image{min-height:158px}.sj-handmade-card-copy{padding:12px}.sj-handmade-card-copy h3{font-size:14px}.sj-handmade-card-copy p{font-size:10px}.sj-handmade-card-copy>button{font-size:10px}}
