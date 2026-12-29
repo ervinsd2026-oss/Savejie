@@ -4038,3 +4038,25 @@ html,body,.sj-app{
  .sj-right{padding-inline:10px}
  .sj-right-top-widgets{display:flex;flex-direction:column}
 }
+
+
+/* Final right-rail tightening and a clean, unframed radio control. */
+@media(min-width:1200px){
+ .sj-right{padding-inline:48px!important}
+ .sj-right-top-widgets>.sj-right-card,
+ .sj-right>.sj-right-card{width:100%;max-width:100%;box-sizing:border-box}
+ .sj-radio-audio{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  padding:0!important;
+  border-radius:0!important;
+ }
+ .sj-radio-audio::-webkit-media-controls-panel{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:linear-gradient(110deg,#34271e,#1d1b1b)!important;
+ }
+}
