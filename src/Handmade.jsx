@@ -550,7 +550,7 @@ export default function Handmade(){
   </section>
   <section className="sj-handmade-tutorial">
    <div className="sj-handmade-tutorial-heading"><div><span className="sj-handmade-kicker">PAGATAVOŠANA SOLI PA SOLIM</span><h2>Kā pagatavot</h2></div><b>{String(step+1).padStart(2,'0')} <i>/ {String(selected.steps.length).padStart(2,'0')}</i></b></div>
-   <div className="sj-handmade-step-gallery" ref={stepGalleryRef} onScroll={e=>{const el=e.currentTarget;const width=el.firstElementChild?.getBoundingClientRect().width||1;const index=Math.round(el.scrollLeft/width);if(index!==step&&index>=0&&index<selected.steps.length)setStep(index)}}>
+   <div className="sj-handmade-step-gallery" ref={stepGalleryRef} onScroll={e=>{const el=e.currentTarget;const children=Array.from(el.children);const index=children.reduce((best,node,i)=>Math.abs(node.offsetLeft-el.scrollLeft)<Math.abs(children[best].offsetLeft-el.scrollLeft)?i:best,0);if(index!==step&&index>=0&&index<selected.steps.length)setStep(index)}}>
     {selected.steps.map((instruction,i)=><article className={'sj-handmade-step-card'+(step===i?' active':'')} key={i} onClick={()=>setStep(i)}>
      {selected.stepImages?.[i]?<img className="sj-handmade-step-photo" src={selected.stepImages[i]} alt={selected.title+' — '+(i+1)+'. pagatavošanas solis'}/>:<div className="sj-handmade-step-photo-pending"><Gift size={25}/><span>Šī soļa fotogrāfija vēl jāpievieno</span></div>}
      <div className="sj-handmade-step-copy"><span>{selected.title.toLocaleUpperCase('lv')} · {i+1}. SOLIS</span><p>{instruction}</p></div>
