@@ -1,9 +1,26 @@
 import { currentUser } from "../../_auth.js";
 import { sendPushToUser } from "../../_push.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
+async function ensureInteractionSchema(db){
+ const ensureColumn=async(table,column,definition)=>{
+  const info=await db.prepare("PRAGMA table_info("+table+")").all();
+  if(!(info.results||[]).some(row=>row.name===column)){
+   await db.prepare("ALTER TABLE "+table+" ADD COLUMN "+column+" "+definition).run();
+  }
+ };
+ await db.prepare("CREATE TABLE IF NOT EXISTS post_reactions(post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,reaction_key TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),PRIMARY KEY(post_id,user_id))").run();
+ await ensureColumn("post_reactions","created_at","TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))");
+ await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS post_reactions_post_user_unique ON post_reactions(post_id,user_id)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS post_comments(id TEXT PRIMARY KEY,post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS post_comment_replies(id TEXT PRIMARY KEY,comment_id TEXT NOT NULL REFERENCES post_comments(id) ON DELETE CASCADE,post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY,recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,actor_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,type TEXT NOT NULL,post_id TEXT,comment_id TEXT,reply_id TEXT,read_at TEXT,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+ for(const [column,definition] of [["post_id","TEXT"],["comment_id","TEXT"],["reply_id","TEXT"],["read_at","TEXT"],["created_at","TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))"]]) await ensureColumn("notifications",column,definition);
+ await db.prepare("CREATE INDEX IF NOT EXISTS notifications_recipient_unread_idx ON notifications(recipient_id,read_at,created_at DESC)").run();
+}
 export async function onRequest({request,env,params}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
+ await ensureInteractionSchema(env.DB);
  await env.DB.prepare("UPDATE posts SET expires_at=strftime('%Y-%m-%dT%H:%M:%fZ',created_at,CASE WHEN post_type='world_window' THEN '+30 days' ELSE '+24 hours' END) WHERE id=? AND expires_at IS NULL AND marketplace_listing_id IS NULL AND COALESCE(moderation_status,'approved')='approved'").bind(params.id).run();
  const post=await env.DB.prepare("SELECT id,user_id,visibility,recipient_id,expires_at,moderation_status,post_type FROM posts WHERE id=?").bind(params.id).first();
  if(!post||post.moderation_status!=="approved"||(post.expires_at&&post.expires_at<=new Date().toISOString())||(post.visibility==="friend"&&post.user_id!==user.id&&post.recipient_id!==user.id))return json({error:"Šis ieraksts vairs nav pieejams."},404);
