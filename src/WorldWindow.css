@@ -96,3 +96,27 @@
 .sj-world-comment-input-wrap input{min-width:0;padding-right:30px!important}
 .sj-world-comment-input-wrap .sj-world-inline-emoji{position:absolute;right:5px;top:50%;transform:translateY(-50%)}
 .sj-world-comment form,.sj-world-comment-form{align-items:center}
+
+
+/* Match the same plain emoji icon and neutral picker used across Savējie. */
+.sj-world-emoji-toggle,.sj-world-inline-emoji,.sj-world-reaction-trigger{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:26px!important;width:26px!important;height:26px!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ color:#d4d0cc!important;box-shadow:none!important;cursor:pointer!important
+}
+.sj-world-emoji-toggle:hover,.sj-world-inline-emoji:hover,.sj-world-reaction-trigger:hover{
+ border:0!important;background:transparent!important;color:#fff!important
+}
+.sj-world-emoji-picker,.sj-world-reaction-picker,.sj-world-comment-emoji-picker{
+ border:1px solid #49484b!important;border-radius:10px!important;
+ background:#202023!important;box-shadow:0 12px 30px #0009!important
+}
+.sj-world-emoji-picker button,.sj-world-reaction-picker button,.sj-world-comment-emoji-picker button{
+ border:0!important;border-radius:5px!important;background:transparent!important;
+ box-shadow:none!important;transform:none!important
+}
+.sj-world-emoji-picker button:hover,.sj-world-reaction-picker button:hover,
+.sj-world-reaction-picker button.active,.sj-world-comment-emoji-picker button:hover{
+ border:0!important;background:#39383d!important;box-shadow:none!important
+}
