@@ -151,7 +151,8 @@ export async function onRequest({request,env}){
    const ext=images[file.type]||videos[file.type];
    if(!ext)return json({error:"Šo foto vai video formātu nevar pievienot."},400);
    const isVideo=!!videos[file.type];
-   if(file.size===0||file.size>50*1024*1024)return json({error:isVideo?"Video fails nedrīkst pārsniegt 50 MB.":"Fotogrāfija nedrīkst pārsniegt 50 MB."},400);
+   if(file.size===0)return json({error:"Fails ir tukšs."},400);
+   if(isVideo&&file.size>50*1024*1024)return json({error:"Video fails nedrīkst pārsniegt 50 MB."},400);
    const allowance=await storageAllowance(user.id,env);
    if(file.size>allowance.available)return json({error:`Krātuves limits sasniegts. Tavs ${allowance.plan} plāns ļauj izmantot vēl ${formatBytes(allowance.available)}. Apskati Premium plānus.`},413);
    const id=crypto.randomUUID();key="posts/"+user.id+"/"+id+"."+ext;mediaType=isVideo?"video":"image";
