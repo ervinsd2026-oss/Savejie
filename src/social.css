@@ -3655,3 +3655,8 @@ html,body,.sj-app{
 .sj-post-emoji-picker button:hover{background:#39383b}
 .sj-post-comments .sj-composer-wrap>button.sj-emoji-toggle{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:24px!important;height:24px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#c9c4bd!important;box-shadow:none!important;cursor:pointer}
 .sj-post-comments .sj-composer-wrap>button.sj-emoji-toggle:hover{background:transparent!important;color:#fff!important}
+
+
+/* The comment emoji control is a simple glyph, not a gold button tile. */
+.sj-post-comments .sj-composer-wrap>button.sj-emoji-toggle{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:24px!important;height:24px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#c9c4bd!important;box-shadow:none!important;cursor:pointer}
+.sj-post-comments .sj-composer-wrap>button.sj-emoji-toggle:hover{background:transparent!important;color:#fff!important}
