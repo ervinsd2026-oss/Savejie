@@ -105,3 +105,14 @@
 .sj-quiz-category-card:disabled{cursor:not-allowed;opacity:.72;filter:saturate(.72)}
 .sj-quiz-category-card:disabled:hover{transform:none;box-shadow:none}
 .sj-quiz-category-card:disabled .sj-quiz-card-copy strong{color:#d8b779}
+
+/* Photographic hero matching the visual treatment of Recipes and Handmade */
+.sj-quiz-hero{min-height:255px;padding:0 0 0 34px;gap:26px;background:linear-gradient(105deg,#302016 0%,#171719 58%,#171719 100%)}
+.sj-quiz-hero-copy{padding:30px 0;flex:1;max-width:620px}
+.sj-quiz-hero-photo{position:relative;align-self:stretch;flex:0 0 39%;min-height:255px;overflow:hidden;border-radius:0 21px 21px 0}
+.sj-quiz-hero-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#17171935,transparent 36%),linear-gradient(0deg,#100e0dc9,transparent 55%)}
+.sj-quiz-hero-photo img{width:100%;height:100%;min-height:255px;position:absolute;inset:0;object-fit:cover;object-position:center 48%;display:block}
+.sj-quiz-hero-photo-caption{position:absolute;z-index:1;left:22px;right:18px;bottom:20px;display:grid;gap:5px;text-shadow:0 2px 8px #000}
+.sj-quiz-hero-photo-caption span{font-size:9px;letter-spacing:1.6px;font-weight:850;color:#f3c477}
+.sj-quiz-hero-photo-caption b{font-size:17px;color:#fff4e5}
+@media(max-width:700px){.sj-quiz-hero{padding:0;display:flex;flex-direction:column;gap:0}.sj-quiz-hero-copy{padding:23px 20px 17px;max-width:none}.sj-quiz-hero-photo{width:100%;flex:0 0 auto;min-height:170px;height:170px;border-radius:0 0 21px 21px}.sj-quiz-hero-photo img{min-height:170px}.sj-quiz-hero-photo-caption{left:18px;bottom:14px}.sj-quiz-hero-photo-caption b{font-size:15px}}
