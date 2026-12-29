@@ -4315,3 +4315,26 @@ html,body,.sj-app{
    flex:0 0 auto!important;
  }
 }
+
+
+/* Plain emoji controls in Daily Question and Idea for Savējie: no gold tile or frame. */
+.sj-right-prompt .sj-quick-emoji-toggle,
+.sj-right-inspiration .sj-quick-emoji-toggle{
+ width:28px!important;
+ height:28px!important;
+ border:0!important;
+ border-radius:50%!important;
+ background:transparent!important;
+ color:#d8c6a9!important;
+ box-shadow:none!important;
+}
+.sj-right-prompt .sj-quick-emoji-toggle:hover,
+.sj-right-prompt .sj-quick-emoji-toggle[aria-expanded=true],
+.sj-right-inspiration .sj-quick-emoji-toggle:hover,
+.sj-right-inspiration .sj-quick-emoji-toggle[aria-expanded=true]{
+ border:0!important;
+ background:rgba(255,255,255,.07)!important;
+ color:#f0d7ad!important;
+ box-shadow:none!important;
+ transform:none!important;
+}
