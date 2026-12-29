@@ -3937,3 +3937,27 @@ html,body,.sj-app{
 .sj-radio-status{display:flex;align-items:center;gap:7px;margin-top:8px;color:#aaa;font-size:10px;line-height:1.4}
 .sj-radio-live-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#c59a5b;box-shadow:0 0 8px rgba(197,154,91,.55)}
 @media(max-width:700px){.sj-right-radio{display:none!important}}
+
+
+/* Desktop layout: daily question and Latvia radio are two equal neighboring cards. */
+@media(min-width:1200px){
+ .sj-layout{grid-template-columns:235px minmax(0,1fr) 390px}
+ .sj-right-top-widgets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:10px}
+ .sj-right-top-widgets>.sj-right-card{min-width:0;height:100%;padding:15px 13px}
+ .sj-right-top-widgets .sj-right-card h3{font-size:14px;line-height:1.35}
+ .sj-right-top-widgets .sj-right-card p{font-size:10px;line-height:1.55}
+ .sj-right-top-widgets .sj-quick-post-actions{flex-wrap:wrap;gap:6px}
+ .sj-right-top-widgets .sj-quick-post-actions button{font-size:10px;padding:8px 7px}
+ .sj-right-top-widgets .sj-quick-emoji-field textarea{font-size:11px}
+ .sj-right-top-widgets .sj-radio-audio{height:34px}
+}
+@media(min-width:1200px) and (max-width:1450px){
+ .sj-layout{grid-template-columns:210px minmax(0,1fr) 350px;gap:18px;padding-left:18px;padding-right:18px}
+ .sj-right-top-widgets{gap:8px}
+ .sj-right-top-widgets>.sj-right-card{padding:13px 10px}
+}
+@media(max-width:1199px){
+ .sj-right-top-widgets{display:grid;grid-template-columns:1fr;gap:14px}
+ .sj-right-radio{display:block!important}
+}
+@media(max-width:700px){.sj-right-radio{display:none!important}}
