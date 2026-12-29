@@ -3,7 +3,8 @@ import {Globe2,MapPin,Plus,Image as ImageIcon,Video,Heart,MessageCircle,Send,Tra
 import './WorldWindow.css'
 
 const categories=[['Ikdiena','Ikdiena'],['Vieta','Skaista vieta'],['Tradīcijas','Tradīcijas'],['Fotoattēls','Fotogrāfija'],['Video','Video']]
-const reactionChoices=[['heart_bloom','❤️'],['love_eyes','😍'],['clap','👏'],['fire','🔥'],['earth','🌍']]\nconst composeEmojis=['😀','😂','🥰','😍','😘','😊','😉','😎','🤗','😭','😮','🙏','👏','👍','❤️','💛','🔥','🌍','🌸','✨','🎉','☀️','🌈','🏞️']
+const reactionChoices=[['heart_bloom','❤️'],['love_eyes','😍'],['clap','👏'],['fire','🔥'],['earth','🌍']]
+const composeEmojis=['😀','😂','🥰','😍','😘','😊','😉','😎','🤗','😭','😮','🙏','👏','👍','❤️','💛','🔥','🌍','🌸','✨','🎉','☀️','🌈','🏞️']
 const emojiFor=key=>reactionChoices.find(x=>x[0]===key)?.[1]||'✨'
 const dateText=value=>{try{return new Intl.DateTimeFormat('lv-LV',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(value))}catch{return ''}}
 async function readJson(response){const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Pieprasījums neizdevās.');return data}
