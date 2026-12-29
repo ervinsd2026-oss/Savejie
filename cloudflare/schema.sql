@@ -233,3 +233,21 @@ ALTER TABLE posts ADD COLUMN recipient_id TEXT;
 ALTER TABLE posts ADD COLUMN expires_at TEXT;
 CREATE INDEX IF NOT EXISTS posts_special_expiry_idx ON posts(expires_at);
 CREATE INDEX IF NOT EXISTS posts_recipient_idx ON posts(recipient_id,created_at DESC);
+
+
+CREATE TABLE IF NOT EXISTS community_handmade_ideas (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  category TEXT NOT NULL,
+  cost_text TEXT NOT NULL DEFAULT '',
+  materials_text TEXT NOT NULL,
+  steps_json TEXT NOT NULL,
+  image_key TEXT NOT NULL,
+  image_type TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS community_handmade_expiry_idx
+  ON community_handmade_ideas(expires_at,created_at DESC);
