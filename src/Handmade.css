@@ -20,3 +20,51 @@
 .sj-handmade-cost{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:18px;padding:14px;border:1px solid #684b2d;border-radius:12px;background:radial-gradient(circle at 100% 0,#7a512633,transparent 55%),#211d1a;color:#e8c38d}.sj-handmade-cost strong{color:#ffd18a;font-size:17px}.sj-handmade-cost small{grid-column:1/-1;color:#a99b8d;font-size:10px;line-height:1.5}.sj-handmade-empty{padding:50px 15px;border:1px dashed #514033;border-radius:16px;color:#bcae9f;text-align:center}
 @media(max-width:900px){.sj-handmade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sj-handmade-hero{grid-template-columns:1fr .8fr}.sj-handmade-detail-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.sj-handmade{padding-top:2px}.sj-handmade-hero{grid-template-columns:1fr;min-height:0}.sj-handmade-hero-copy{padding:24px 20px 20px}.sj-handmade-hero h1{font-size:32px}.sj-handmade-hero-photo{min-height:165px}.sj-handmade-hero-photo:after{background:linear-gradient(0deg,#211c1c22,transparent)}.sj-handmade-stats{gap:10px}.sj-handmade-stats span{font-size:9px}.sj-handmade-toolbar{margin:18px 0 22px}.sj-handmade-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}.sj-handmade-grid{grid-template-columns:1fr;gap:13px}.sj-handmade-card-image{height:205px}.sj-handmade-section-head h2{font-size:19px}.sj-handmade-detail-hero,.sj-handmade-detail-copy{min-height:360px}.sj-handmade-detail-copy{padding:23px 19px;justify-content:end}.sj-handmade-detail-hero .sj-handmade-detail-shade{background:linear-gradient(0deg,#151313f2 0%,#171413a8 62%,#17141322 100%)}.sj-handmade-meta{gap:10px}.sj-handmade-meta span{font-size:10px}.sj-handmade-thumbs img{height:88px}.sj-handmade-panel{padding:16px}}
+
+
+/* Step-by-step tutorial cards — fixed finished-work photo above, swipe controls below */
+.sj-handmade-detail-hero{min-height:410px}
+.sj-handmade-detail-hero>img{object-position:center 45%}
+.sj-handmade-photo-pending,.sj-handmade-card-photo-pending,.sj-handmade-step-photo-pending{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;width:100%;height:100%;min-height:220px;background:radial-gradient(ellipse at 50% 10%,#73502d55,transparent 58%),linear-gradient(140deg,#28211f,#171719);color:#c9b9a8;font-size:12px;text-align:center}
+.sj-handmade-photo-pending svg,.sj-handmade-card-photo-pending svg,.sj-handmade-step-photo-pending svg{color:#d9a65f}
+.sj-handmade-card-photo-pending{min-height:190px}
+.sj-handmade-tutorial{margin-top:18px;padding:22px;border:1px solid #49372b;border-radius:18px;background:radial-gradient(ellipse at 100% 0%,#6a452d2e,transparent 48%),linear-gradient(145deg,#262220,#1a1a1b)}
+.sj-handmade-tutorial-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.sj-handmade-tutorial-heading h2{margin:6px 0 0;color:#f4e7d8;font-size:23px}
+.sj-handmade-tutorial-heading>b{color:#ffd18a;font-size:22px;font-variant-numeric:tabular-nums}
+.sj-handmade-tutorial-heading>b i{color:#a99b8d;font-size:13px;font-style:normal}
+.sj-handmade-step-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:245px;overflow:hidden;border:1px solid #55402c;border-radius:14px;background:#1b1918}
+.sj-handmade-step-photo,.sj-handmade-step-photo-pending{width:100%;height:100%;min-height:245px;object-fit:cover}
+.sj-handmade-step-copy{align-self:center;padding:25px}
+.sj-handmade-step-copy>span{font-size:9px;letter-spacing:1.4px;font-weight:800;color:#d9a65f}
+.sj-handmade-step-copy p{margin:12px 0 0;color:#e3d6c9;font-size:14px;line-height:1.8}
+.sj-handmade-step-progress{height:3px;margin:17px 0 13px;border-radius:4px;background:#40352d;overflow:hidden}
+.sj-handmade-step-progress span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#a8753c,#f0c17b);transition:width .2s}
+.sj-handmade-step-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sj-handmade-step-controls>button{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #60472e;border-radius:9px;background:#29211c;color:#f0c17b;font-size:11px;font-weight:700;cursor:pointer}
+.sj-handmade-step-controls>button:disabled{opacity:.35;cursor:not-allowed}
+.sj-handmade-step-controls>div{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.sj-handmade-step-controls>div button{width:31px;height:31px;border:1px solid #55402c;border-radius:9px;background:#211d1a;color:#cbb9a5;font-size:10px;font-weight:800;cursor:pointer}
+.sj-handmade-step-controls>div button.active{border-color:#d29a55;background:linear-gradient(135deg,#604126,#39291d);color:#ffe0a7}
+.sj-handmade-materials{display:grid;gap:11px;padding:0;margin:0;list-style:none}
+.sj-handmade-materials li{display:flex;align-items:flex-start;gap:9px;padding-bottom:10px;border-bottom:1px solid #39312b;color:#d6c9bc;font-size:12px;line-height:1.6}
+.sj-handmade-materials svg{flex:0 0 auto;margin-top:2px;color:#e8b66d}
+.sj-handmade-panel ol{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.sj-handmade-panel ol li{display:block;border:1px solid #39312b;border-radius:11px;background:#201d1b;overflow:hidden}
+.sj-handmade-panel ol li.current{border-color:#93683c;background:#2b231d}
+.sj-handmade-panel ol li button{display:grid;grid-template-columns:34px 1fr;gap:11px;width:100%;padding:12px;border:0;background:transparent;text-align:left;cursor:pointer}
+.sj-handmade-panel ol li button>span{width:30px;height:30px;display:grid;place-items:center;border:1px solid #77532f;border-radius:9px;background:linear-gradient(145deg,#49321f,#2b211b);color:#ffd18a;font-size:10px;font-weight:800}
+.sj-handmade-panel ol li button p{margin:2px 0 0;color:#d1c5b8;font-size:11px;line-height:1.7}
+@media(max-width:650px){
+ .sj-handmade-detail-hero{min-height:360px}
+ .sj-handmade-tutorial{padding:15px}
+ .sj-handmade-tutorial-heading h2{font-size:20px}
+ .sj-handmade-step-card{grid-template-columns:1fr}
+ .sj-handmade-step-photo,.sj-handmade-step-photo-pending{min-height:190px;max-height:230px}
+ .sj-handmade-step-copy{padding:17px}
+ .sj-handmade-step-copy p{font-size:12px}
+ .sj-handmade-step-controls{gap:7px}
+ .sj-handmade-step-controls>button{padding:8px;font-size:10px}
+ .sj-handmade-step-controls>div{gap:4px}
+ .sj-handmade-step-controls>div button{width:27px;height:27px}
+}
