@@ -3,6 +3,24 @@ import { Megaphone } from 'lucide-react'
 import './auth.css'
 import { EUROPEAN_COUNTRIES } from './countryTimeZones.js'
 
+const SHARED_RETURN_KEY = 'savejie_shared_return'
+function getSharedReturnUrl(){
+ const params=new URLSearchParams(window.location.search)
+ const section=params.get('section')
+ const key=section==='recipes'?'recipe':section==='handmade'?'handmade':section==='practical-tips'?'tip':null
+ if(!key)return null
+ const id=params.get(key)
+ if(!id||! /^[a-zA-Z0-9_-]{1,120}$/.test(id))return null
+ const clean=new URLSearchParams({section,[key]:id})
+ return window.location.pathname+'?'+clean.toString()+window.location.hash
+}
+function restoreSharedReturnUrl(){
+ const target=getSharedReturnUrl()||window.sessionStorage.getItem(SHARED_RETURN_KEY)
+ if(target)window.history.replaceState({},'',target)
+ else window.history.replaceState({},'',window.location.pathname)
+ window.sessionStorage.removeItem(SHARED_RETURN_KEY)
+}
+
 const PHONE_COUNTRY_CODES = [
 ['LV','+371'],['AL','+355'],['AD','+376'],['AT','+43'],['BY','+375'],['BE','+32'],['BA','+387'],['BG','+359'],['CZ','+420'],['DK','+45'],['FR','+33'],['GR','+30'],['HR','+385'],['EE','+372'],['IE','+353'],['IS','+354'],['IT','+39'],['CY','+357'],['XK','+383'],['LI','+423'],['LT','+370'],['LU','+352'],['MT','+356'],['MD','+373'],['MC','+377'],['NL','+31'],['NO','+47'],['PL','+48'],['PT','+351'],['RO','+40'],['SM','+378'],['RS','+381'],['SK','+421'],['SI','+386'],['FI','+358'],['ES','+34'],['CH','+41'],['TR','+90'],['UA','+380'],['HU','+36'],['GB','+44'],['DE','+49'],['SE','+46'],['ME','+382'],['MK','+389'],['RU','+7'],['VA','+39']
 ]
@@ -47,6 +65,8 @@ export default function AuthGate({ children }) {
     const params=new URLSearchParams(window.location.search)
     const verifyToken=params.get('verify')
     const initialize=async()=>{
+      const sharedDestination=getSharedReturnUrl()
+      if(sharedDestination)window.sessionStorage.setItem(SHARED_RETURN_KEY,sharedDestination)
       if(verifyToken){
         try{
           const response=await fetch('/api/auth/verify-email',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({token:verifyToken})})
@@ -63,7 +83,7 @@ export default function AuthGate({ children }) {
       try{
         const response=await fetch('/api/auth/me',{credentials:'same-origin'})
         const data=await readApiResponse(response)
-        setUser(data.user||null)
+        setUser(data.user||null);if(data.user)window.sessionStorage.removeItem(SHARED_RETURN_KEY)
       }catch(err){setError(err.message || 'Neizdevās pieslēgties serverim. Mēģini vēlreiz.')}
       finally{setLoading(false)}
     }
@@ -138,9 +158,9 @@ export default function AuthGate({ children }) {
           setNotice(data.message||'Konts izveidots. Pārbaudi savu e-pastu un apstiprini adresi.')
         }else if(data.user){
           setNeedsVerification(false)
-          // After a successful login or direct registration, always start at the home feed.
-          // Remove stale deep-link parameters such as ?section=recipes&recipe=...
-          window.history.replaceState({},'',window.location.pathname)
+          // Restore a safe in-app destination when the visitor arrived through a shared recipe,
+          // handmade idea or practical tip link. This also survives email verification on the same device.
+          restoreSharedReturnUrl()
           setUser(data.user)
         }else throw new Error('Serveris neapstiprināja pieprasījumu. Mēģini vēlreiz.')
       }
