@@ -112,3 +112,7 @@
 .sj-community-checkout-preview>strong{display:flex;justify-content:space-between;gap:12px;color:#f5e8d8;font-size:12px}
 .sj-community-checkout-preview>strong b{color:#f0c17b;font-size:14px}
 .sj-community-checkout-preview>small{color:#b9aa9b;font-size:10px;line-height:1.55}
+
+
+/* Recipe sharing controls */
+.sj-recipe-detail-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;position:relative;z-index:5}.sj-recipe-share-wrap{position:relative}.sj-recipe-share-button{width:42px;height:42px;border-radius:13px;border:1px solid rgba(218,180,105,.3);background:#19191d;color:#e8c77e;display:grid;place-items:center;cursor:pointer}.sj-recipe-share-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:220px;padding:10px;border:1px solid rgba(218,180,105,.25);border-radius:14px;background:#17171b;box-shadow:0 14px 36px rgba(0,0,0,.35);display:grid;gap:4px;z-index:30}.sj-recipe-share-menu strong{color:#e8c77e;padding:7px 9px 9px;font-size:13px}.sj-recipe-share-menu button{border:0;border-radius:8px;background:transparent;color:#f4f0e8;text-align:left;padding:10px;cursor:pointer;font:inherit;font-size:14px}.sj-recipe-share-menu button:hover{background:rgba(218,180,105,.12)}.sj-recipe-share-notice{margin:0 0 12px;padding:10px 13px;border-radius:10px;background:rgba(218,180,105,.1);color:#e8d5a9;font-size:13px;overflow-wrap:anywhere}
