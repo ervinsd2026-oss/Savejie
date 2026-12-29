@@ -7,20 +7,38 @@ const crafts = [
     "id": 1,
     "title": "Papīra rožu pušķis",
     "category": "Dekori",
-    "cost": "2–5 €",
-    "materials": "Krāsains papīrs, šķēres, līme, floristikas stieple",
+    "cost": "3–7 €",
+    "materials": "Rozā un zaļš biezais papīrs, šķēres, zīmulis, līme, floristikas stieple vai koka iesmiņi, zaļā floristikas lente, dekoratīvais ietinamais papīrs.",
     "steps": [
-      "Izgriez ziedlapiņas",
-      "viegli sarullē malas",
-      "salīmē tās ap centru",
-      "piestiprini kātiņu",
-      "sakārto pušķī."
+      "Sagatavo papīru un izgriez vairākas ziedlapu formas. Katram ziedam vajadzīgas mazākas ziedlapiņas vidum un lielākas ārējai kārtai.",
+      "Ar zīmuli vai apaļu kociņu viegli ieloki ziedlapu malas, lai tās iegūtu dabisku izliekumu.",
+      "No nelielas papīra strēmeles izveido zieda centru. Apkārt tam pielīmē mazākās ziedlapiņas, pēc tam pakāpeniski pievieno lielākās.",
+      "Pie zieda pamatnes piestiprini floristikas stiepli vai koka iesmiņu. Aptin kātiņu ar zaļu floristikas lenti un pievieno papīra lapiņas.",
+      "Atkārto, līdz izveidots vēlamais rožu skaits. Sakārto ziedus dažādos augstumos, nostiprini kātiņus kopā un aptin pušķi ar dekoratīvo papīru."
     ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
+    "description": "Izveido papīra ziedu pušķi: izgriez un veido ziedlapiņas, saliec tās rožu formā, piestiprini kātiņus un sakārto ziedus pušķī.",
     "images": [
-      "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?w=1200&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=1200&auto=format&fit=crop&q=85"
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Bouquet_di_Fiori_Finti.jpg",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Collection_of_Paper_Flowers.jpg",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/A_collection_of_paper_flowers_02.jpg"
+    ],
+    "time": "60–90 min",
+    "imageCredits": [
+      {
+        "author": "Paolobros2000",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Bouquet_di_Fiori_Finti.jpg"
+      },
+      {
+        "author": "Olugold",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Collection_of_Paper_Flowers.jpg"
+      },
+      {
+        "author": "Olugold",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:A_collection_of_paper_flowers_02.jpg"
+      }
     ]
   },
   {
@@ -959,64 +977,6 @@ const crafts = [
       "izveido caurumu",
       "uzraksti vēlējumu",
       "piesien auklu."
-    ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [
-      "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?w=1200&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=1200&auto=format&fit=crop&q=85"
-    ]
-  },
-  {
-    "id": 51,
-    "title": "Mini terārijs stikla traukā",
-    "category": "Augi",
-    "cost": "4–12 €",
-    "materials": "Stikla trauks, drenāžas akmentiņi, augsne, piemēroti augi",
-    "steps": [
-      "Ievieto drenāžas slāni",
-      "pievieno augsni",
-      "iestādi mazus piemērotus augus",
-      "viegli aplaisti un novieto atbilstošā gaismā."
-    ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [
-      "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?w=1200&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=1200&auto=format&fit=crop&q=85"
-    ]
-  },
-  {
-    "id": 52,
-    "title": "Rokām veidota māla rotu bļodiņa",
-    "category": "Mājai",
-    "cost": "3–8 €",
-    "materials": "Gaisā cietējošs māls, rullītis, krāsa",
-    "steps": [
-      "Izrullē mālu",
-      "izgriez apli",
-      "ievieto bļodiņā, lai iegūtu formu",
-      "ļauj pilnībā sacietēt",
-      "dekorē."
-    ],
-    "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
-    "images": [
-      "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?w=1200&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&auto=format&fit=crop&q=85",
-      "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=1200&auto=format&fit=crop&q=85"
-    ]
-  },
-  {
-    "id": 53,
-    "title": "Svētku konfeti aploksne ar vēstuli",
-    "category": "Papīra darbi",
-    "cost": "1–3 €",
-    "materials": "Aploksne, krāsains papīrs, šķēres, vēstule",
-    "steps": [
-      "Sagriez papīru mazās formās",
-      "sagatavo personīgu vēstuli",
-      "ievieto aploksnē",
-      "pievieno konfeti un aizlīmē."
     ],
     "description": "Radoša, paša gatavota dāvana ar vienkāršiem materiāliem un personisku pieskārienu.",
     "images": [
