@@ -4104,3 +4104,8 @@ html,body,.sj-app{
  }
  .sj-layout{align-items:start}
 }
+
+
+/* Make the header Sākums label as readable as the left navigation labels. */
+.sj-brand-home-label{font-size:14px!important;font-weight:600;letter-spacing:0;}
+@media(max-width:700px){.sj-brand-home-label{font-size:14px!important;}}
