@@ -5,7 +5,7 @@ export async function onRequest({request,env,params}){
  const user=await currentUser(request,env);
  if(!user)return json({error:"Lai turpinātu, pieslēdzies savam kontam."},401);
  await env.DB.prepare("UPDATE posts SET expires_at=strftime('%Y-%m-%dT%H:%M:%fZ',created_at,'+24 hours') WHERE id=? AND expires_at IS NULL AND marketplace_listing_id IS NULL AND COALESCE(moderation_status,'approved')='approved'").bind(params.id).run();
- const post=await env.DB.prepare("SELECT id,user_id,visibility,recipient_id,expires_at,moderation_status FROM posts WHERE id=?").bind(params.id).first();
+ const post=await env.DB.prepare("SELECT id,user_id,visibility,recipient_id,expires_at,moderation_status,post_type FROM posts WHERE id=?").bind(params.id).first();
  if(!post||post.moderation_status!=="approved"||(post.expires_at&&post.expires_at<=new Date().toISOString())||(post.visibility==="friend"&&post.user_id!==user.id&&post.recipient_id!==user.id))return json({error:"Šis ieraksts vairs nav pieejams."},404);
  if(request.method==="GET"){
   const [comments,replies,counts,reactions]=await Promise.all([
@@ -45,8 +45,8 @@ export async function onRequest({request,env,params}){
    const plan=await env.DB.prepare("SELECT subscription_plan,subscription_status,subscription_ends_at FROM users WHERE id=?").bind(user.id).first();
    const activePlan=(plan?.subscription_status==="active"&&(!plan.subscription_ends_at||plan.subscription_ends_at>new Date().toISOString()))?plan.subscription_plan:"free";
    if(!allowed.includes(key)&&!/^flag-[A-Z]{2}$/.test(key))return json({error:"Šī reakcija nav pieejama."},400);
-   if(activePlan==="free")return json({error:"Īpašās reakcijas pieejamas Premium abonentiem."},403);
-   if(plusOnly.includes(key)&&activePlan!=="premium_plus")return json({error:"Šī ekskluzīvā reakcija pieejama tikai Premium Plus."},403);
+   if(activePlan==="free"&&post.post_type!=="world_window")return json({error:"Īpašās reakcijas pieejamas Premium abonentiem."},403);
+   if(post.post_type!=="world_window"&&plusOnly.includes(key)&&activePlan!=="premium_plus")return json({error:"Šī ekskluzīvā reakcija pieejama tikai Premium Plus."},403);
    const existing=await env.DB.prepare("SELECT reaction_key FROM post_reactions WHERE post_id=? AND user_id=?").bind(params.id,user.id).first();
    if(existing?.reaction_key===key)await env.DB.prepare("DELETE FROM post_reactions WHERE post_id=? AND user_id=?").bind(params.id,user.id).run();
    else await env.DB.prepare("INSERT INTO post_reactions (post_id,user_id,reaction_key) VALUES (?,?,?) ON CONFLICT(post_id,user_id) DO UPDATE SET reaction_key=excluded.reaction_key,created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(params.id,user.id,key).run();
