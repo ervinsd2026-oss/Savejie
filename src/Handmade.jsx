@@ -384,7 +384,8 @@ const crafts = [
     "description": "Kaltētu ziedu grāmatzīme saglabā nelielu dabas detaļu starp grāmatas lapām. Izvēlies pilnīgi sausus, plakanus ziedus un nostiprini tos tā, lai grāmatzīme būtu gluda un izturīga.",
     "images": [commonsImage("Pressed flower.jpg")],
     "imageCredits": [{"author":"Geo Lightspeed7","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Pressed_flower.jpg"}],
-    "stepImages": []
+    "stepImages": [commonsImage("Pressed flower.jpg")],
+    "stepImageCredits": [{"author":"Geo Lightspeed7","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Pressed_flower.jpg"}]
   },
   {
     "id": 22,
