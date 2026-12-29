@@ -21,35 +21,35 @@ const CATEGORIES = {
 };
 
 function decode(value = '') {
-  return value.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')
+  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).trim();
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).trim();
 }
 function tag(block, name) {
-  const escaped = name.replace(':', '\\\\:');
-  const match = block.match(new RegExp('<' + escaped + '(?:\\\\s[^>]*)?>([\\s\\S]*?)<\\\\/' + escaped + '>', 'i'));
+  const escaped = name.replace(':', '\\:');
+  const match = block.match(new RegExp('<' + escaped + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + escaped + '>', 'i'));
   return match ? decode(match[1]) : '';
 }
 function attr(block, tagName, attributeName) {
-  const escaped = tagName.replace(':', '\\\\:');
-  const match = block.match(new RegExp('<' + escaped + '\\\\b[^>]*>', 'i'));
+  const escaped = tagName.replace(':', '\\:');
+  const match = block.match(new RegExp('<' + escaped + '\\b[^>]*>', 'i'));
   if (!match) return '';
   const wanted = attributeName.toLowerCase();
-  const found = match[0].matchAll(/([:\\w-]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g);
+  const found = match[0].matchAll(/([:\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g);
   for (const item of found) if (item[1].toLowerCase() === wanted) return decode(item[2] ?? item[3] ?? '');
   return '';
 }
 function cleanText(value) {
-  return decode(value.replace(/<script[\\s\\S]*?<\\/script>/gi, ' ').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ')).slice(0, 320);
+  return decode(value.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).slice(0, 320);
 }
 function safeUrl(value, base) {
   try { const url = new URL(value, base); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; }
 }
 function parseFeed(xml, source) {
-  const rss = xml.match(/<item\\b[\\s\\S]*?<\\/item>/gi) || [];
-  const atom = xml.match(/<entry\\b[\\s\\S]*?<\\/entry>/gi) || [];
+  const rss = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
+  const atom = xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || [];
   const entries = rss.length ? rss : atom;
   return entries.map(entry => {
     const isAtom = !rss.length;
@@ -60,7 +60,7 @@ function parseFeed(xml, source) {
     const media = attr(entry, 'media:content', 'url') || attr(entry, 'media:thumbnail', 'url');
     const enclosure = attr(entry, 'enclosure', 'url');
     const enclosureType = attr(entry, 'enclosure', 'type').toLowerCase();
-    const imageMatch = rawDescription.match(/<img\\b[^>]*>/i);
+    const imageMatch = rawDescription.match(/<img\b[^>]*>/i);
     let image = media || (enclosureType.startsWith('image/') ? enclosure : '');
     if (!image && imageMatch) image = (imageMatch[0].match(/(?:src|data-src)=["']([^"']+)/i) || [])[1] || '';
     const url = safeUrl(link, source.url);
@@ -72,11 +72,11 @@ function parseFeed(xml, source) {
 function belongsToCategory(article, category) {
   const text = (article.title + ' ' + (article.description || '') + ' ' + (article.platform || '')).toLowerCase();
   const rules = {
-    playstation: /playstation|\\bps[45]\\b|ps5|ps4|sony interactive|dual[s]ense/,
-    xbox: /\\bxbox\\b|game pass|microsoft gaming/,
-    pc: /pc gaming|steam|\\bpc\\b|nvidia|geforce|amd radeon|windows gaming/,
+    playstation: /playstation|\bps[45]\b|ps5|ps4|sony interactive|dualsense/,
+    xbox: /\bxbox\b|game pass|microsoft gaming/,
+    pc: /pc gaming|steam|\bpc\b|nvidia|geforce|amd radeon|windows gaming/,
     nintendo: /nintendo|switch 2|switch oled|mario|zelda|pokemon/,
-    esports: /esports|e-sports|counter[- ]?strike|\\bcs2\\b|valorant|league of legends|dota 2|tournament|championship/,
+    esports: /esports|e-sports|counter[- ]?strike|\bcs2\b|valorant|league of legends|dota 2|tournament|championship/,
     straumetaji: /streamer|streaming|twitch|youtube gaming|kick streamer|creator/
   };
   return !rules[category] || rules[category].test(text);
