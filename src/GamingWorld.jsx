@@ -62,7 +62,7 @@ export default function GamingWorld() {
   return <section className="sj-reading-room sj-gaming-world">
     <header className="sj-reading-hero">
       <div className="sj-reading-hero-icon"><Gamepad2 size={25}/></div>
-      <div><span>SPĒĻU JAUNUMI VIENUViet</span><h1>Gaming pasaule</h1><p>Jaunākās ziņas par konsolēm, datorspēlēm, turnīriem un spēļu kopienu.</p></div>
+      <div><span>JAUNUMI NO SPĒĻU PASAULES</span><h1>Gaming pasaule</h1><p>Jaunākās ziņas par konsolēm, datorspēlēm, turnīriem un spēļu kopienu.</p></div>
     </header>
     <div className="sj-reading-tabs" role="tablist" aria-label="Gaming pasaules kategorijas">
       {TABS.map(([id, label, Icon]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><Icon size={16}/>{label}</button>)}
