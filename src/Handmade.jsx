@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Search, Gift, Heart, Sparkles, Check, Plus, X, MoreHorizontal, Share2, Copy, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Search, Gift, Heart, Sparkles, Check, Plus, X, MoreHorizontal, Copy, Trash2 } from 'lucide-react'
 import './Handmade.css'
 
 const commonsImage = file => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=1000'
@@ -552,7 +552,7 @@ const crafts = [
     "stepImageCredits": [null, null, null, {"author":"Dicemanic","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Beginning_a_friendship_bracelet.jpg"}]
   }
 ]
-const categories=["Visas idejas","Dekori","Kartītes","Rotas","Foto dāvanas","Šūšana","Iesaiņošana","Papīra darbi","Augi","Virtuve"]
+const categories=["Visas idejas","Dekori","Kartītes","Rotas","Foto dāvanas","Šūšana","Iesaiņošana","Papīra darbi","Augi","Virtuve","Pašaprūpe"]
 
 export default function Handmade(){
  const [query,setQuery]=useState('')
@@ -589,12 +589,12 @@ export default function Handmade(){
    <div className="sj-handmade-detail-copy"><span>DĀVANAS PAŠU ROKĀM · {selected.category.toLocaleUpperCase('lv')}</span><h1>{selected.title}</h1><p>{selected.description}</p><div className="sj-handmade-meta"><span>Izmaksas: {selected.cost}</span></div></div>
   </section>
   <div className="sj-handmade-detail-grid">
-   <section className="sj-handmade-panel"><span className="sj-handmade-kicker">SAGATAVO PIRMS SĀC</span><h2>Nepieciešamie materiāli</h2><ul className="sj-handmade-materials">{selected.materials.split(',').map((m,i)=><li key={i}><Check size={15}/>{m.trim()}</li>)}</ul><div className="sj-handmade-cost"><b>Aptuvenās izmaksas</b><strong>{selected.cost}</strong><small>Atkarīgas no izvēlētajiem materiāliem un tā, kas jau ir mājās.</small></div></section>
+   <section className="sj-handmade-panel"><span className="sj-handmade-kicker">SAGATAVO PIRMS SĀC</span><h2>Nepieciešamie materiāli</h2><ul className="sj-handmade-materials">{selected.materials.split(/\\r?\\n|,/).map((m,i)=><li key={i}><Check size={15}/>{m.trim()}</li>)}</ul><div className="sj-handmade-cost"><b>Aptuvenās izmaksas</b><strong>{selected.cost}</strong><small>Atkarīgas no izvēlētajiem materiāliem un tā, kas jau ir mājās.</small></div></section>
    <section className="sj-handmade-panel"><span className="sj-handmade-kicker">PILNA PAMĀCĪBA</span><h2>Pagatavošanas instrukcija</h2><ol>{selected.steps.map((s,i)=><li key={i}><span>{String(i+1).padStart(2,'0')}</span><p>{s}</p></li>)}</ol></section>
   </div>
   <section className="sj-handmade-extra-help"><div><span className="sj-handmade-kicker">VAJAG VĒL SKAIDROJUMU?</span><h2>Vēlies redzēt, kā to dara?</h2><p>Ja ar rakstisko instrukciju nepietiek, vari sameklēt papildu video pamācības šīs idejas izgatavošanai.</p></div><a href={"https://www.youtube.com/results?search_query="+encodeURIComponent(selected.title+" pamācība kā pagatavot")} target="_blank" rel="noreferrer">Meklēt video pamācību <ArrowRight size={16}/></a></section>
  </div>:<>
-  <section className="sj-handmade-hero"><div className="sj-handmade-hero-copy"><span className="sj-handmade-kicker">RADOŠAS IDEJAS TAVIEM CILVĒKIEM</span><h1>Dāvanas <em>pašu rokām</em></h1><p>Atrodi iedvesmu, izveido ko īpašu un iepriecini savējos ar paša gatavotu dāvanu.</p><div className="sj-handmade-stats"><span><Gift size={15}/> 30 idejas</span><span><Sparkles size={15}/> Ar skaidrām instrukcijām</span><span><Heart size={15}/> No sirds</span></div></div><div className="sj-handmade-hero-photo">{crafts[0].images?.[0]?<img src={crafts[0].images[0]} alt="Papīra ziedu pušķis"/>:<div className="sj-handmade-photo-pending">Dāvanas pašu rokām</div>}</div></section>
+  <section className="sj-handmade-hero"><div className="sj-handmade-hero-copy"><span className="sj-handmade-kicker">RADOŠAS IDEJAS TAVIEM CILVĒKIEM</span><h1>Dāvanas <em>pašu rokām</em></h1><p>Atrodi iedvesmu, izveido ko īpašu un iepriecini savējos ar paša gatavotu dāvanu.</p><div className="sj-handmade-stats"><span><Gift size={15}/> {allCrafts.length} idejas</span><span><Sparkles size={15}/> Ar skaidrām instrukcijām</span><span><Heart size={15}/> No sirds</span></div></div><div className="sj-handmade-hero-photo">{crafts[0].images?.[0]?<img src={crafts[0].images[0]} alt="Papīra ziedu pušķis"/>:<div className="sj-handmade-photo-pending">Dāvanas pašu rokām</div>}</div></section>
   <div className="sj-handmade-toolbar"><label><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Meklē dāvanu ideju…"/></label><div className="sj-handmade-filters">{categories.map(c=><button type="button" key={c} className={category===c?'active':''} onClick={()=>setCategory(c)}>{c}</button>)}</div></div>
   <section className="sj-handmade-community-cta"><div><span className="sj-handmade-kicker">TAVA RADOŠĀ IDEJA VAR IEDVESMOT CITUS</span><h2>Padalies ar savu darinājumu</h2><p>Pievieno fotogrāfiju, materiālus un izgatavošanas soļus — iedvesmo arī citus Savējos.</p></div><button type="button" onClick={()=>{setShowForm(v=>!v);setFormError('');setFormSuccess('')}}><Plus size={18}/>{showForm?'Aizvērt formu':'Pievienot savu ideju'}</button></section>
   {formSuccess&&<div className="sj-handmade-form-success">{formSuccess}</div>}
@@ -613,7 +613,7 @@ export default function Handmade(){
    <p className="sj-handmade-form-note">Pievienošana ir bez maksas visiem lietotājiem. Tava ideja būs redzama 30 dienas un pēc tam automātiski tiks dzēsta.</p>
    <button className="sj-handmade-submit" type="submit" disabled={sending}>{sending?'Publicē...':'Publicēt ideju'}</button>
   </form>}
-  <div className="sj-handmade-section-head"><div><span>IEDVESMOJIES UN RADI</span><h2>Dāvanu idejas</h2></div><small>{visible.length} no {crafts.length} idejām</small></div>
+  <div className="sj-handmade-section-head"><div><span>IEDVESMOJIES UN RADI</span><h2>Dāvanu idejas</h2></div><small>{visible.length} no {allCrafts.length} idejām</small></div>
   <div className="sj-handmade-grid">{visible.map(x=><article className="sj-handmade-card" key={x.id}><button type="button" className="sj-handmade-card-image" onClick={()=>open(x)} aria-label={'Atvērt ideju '+x.title}>{x.images?.[0]?<><img src={x.images[0]} alt={x.title} loading="lazy"/>{x.imageCredits?.[0]&&<small className="sj-handmade-card-credit">Foto: {x.imageCredits[0].author}</small>}</>:<div className="sj-handmade-card-photo-pending"><Gift size={25}/><span>Fotogrāfija tiek sagatavota</span></div>}</button><button type="button" className="sj-handmade-card-copy" onClick={()=>open(x)}><span className="sj-handmade-card-tag">{x.category}</span><h3>{x.title}</h3><p>{x.description}</p><span className="sj-handmade-card-meta"><span><Gift size={14}/>{x.cost}</span></span></button><button type="button" className="sj-handmade-open-link" onClick={()=>open(x)}>Apskatīt ideju <span>→</span></button></article>)}</div>
   {visible.length===0&&<div className="sj-handmade-empty">Nevienu ideju neatradām. Pamēģini citu meklēšanas vārdu.</div>}
  </>}
