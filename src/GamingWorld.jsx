@@ -25,6 +25,7 @@ export default function GamingWorld() {
   const [updatedAt, setUpdatedAt] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [failedImages, setFailedImages] = useState({});
+  const visibleArticles = articles.filter(article => !failedImages[article.url]);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -74,9 +75,10 @@ export default function GamingWorld() {
       </div>
       {loading && <div className="sj-reading-state"><RefreshCw className="spinning" size={22}/> Ielādē jaunākās spēļu ziņas…</div>}
       {!loading && error && <div className="sj-reading-state error">{error}<button type="button" onClick={() => setRefreshKey(v => v + 1)}>Mēģināt vēlreiz</button></div>}
-      {!loading && !error && !articles.length && <div className="sj-reading-state">Pašlaik šajā kategorijā nav pieejamu jaunumu. Pamēģini vēlāk.</div>}
-      {!loading && !error && articles.length > 0 && <div className="sj-reading-articles">{articles.map((article, index) => <article className={'sj-reading-article-card ' + (index === 0 ? 'featured' : '')} key={article.url}>
-        {article.imageUrl && !failedImages[article.url] ? <a className="sj-reading-image" href={article.url} target="_blank" rel="noopener noreferrer"><img src={article.imageUrl} alt={article.title} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" onError={() => setFailedImages(current => ({...current, [article.url]: true}))}/></a> : <a className="sj-reading-image sj-reading-image-placeholder" href={article.url} target="_blank" rel="noopener noreferrer"><Gamepad2 size={28}/><span>{article.source || 'Gaming jaunumi'}</span><small>Attēls šim rakstam nav pieejams</small></a>}
+      {!loading && !error && !articles.length && <div className="sj-reading-state">Pašlaik nav pieejamu jaunumu ar attēliem. Pamēģini vēlāk.</div>}
+      {!loading && !error && articles.length > 0 && !visibleArticles.length && <div className="sj-reading-state">Šobrīd neizdevās ielādēt rakstu attēlus. Lūdzu, nospied “Atjaunot”.</div>}
+      {!loading && !error && visibleArticles.length > 0 && <div className="sj-reading-articles">{visibleArticles.map((article, index) => <article className={'sj-reading-article-card ' + (index === 0 ? 'featured' : '')} key={article.url}>
+        <a className="sj-reading-image" href={article.url} target="_blank" rel="noopener noreferrer"><img src={article.imageUrl} alt={article.title} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" onError={() => setFailedImages(current => ({...current, [article.url]: true}))}/></a>
         <div className="sj-reading-article-body"><span>{article.source}{article.platform ? ' · ' + article.platform : ''}</span><h3><a href={article.url} target="_blank" rel="noopener noreferrer">{article.title}<ExternalLink size={14}/></a></h3>{article.description && <p className="sj-reading-summary">{article.description}</p>}<small><Clock3 size={12}/>{formatDate(article.publishedAt)}</small></div>
       </article>)}</div>}
       <p className="sj-reading-credit">Ziņu virsraksti, īsie apraksti un attēli tiek iegūti no norādīto izdevēju publiskajām RSS plūsmām. Katras ziņas saite ved uz oriģinālo avotu. Pilns raksta saturs paliek attiecīgā izdevēja vietnē.</p>
