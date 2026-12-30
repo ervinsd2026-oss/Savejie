@@ -1,8 +1,8 @@
 import React from 'react';
-import { ExternalLink, Sprout } from 'lucide-react';
+import { Sprout, ShieldCheck, ExternalLink } from 'lucide-react';
 import './big-farm.css';
 
-const GAME_URL = 'https://lp.bigfarm.goodgamestudios.com/?lp=bdlp';
+const PUBLISHER_URL = 'https://publishers.goodgamestudios.com/';
 
 export default function BigFarm() {
   return (
@@ -13,22 +13,17 @@ export default function BigFarm() {
           <h1>Lielā <em>ferma</em></h1>
           <p>Izveido un attīsti savu saimniecību — sēj, novāc ražu, rūpējies par dzīvniekiem un paplašini savu fermu.</p>
         </div>
-        <a className="sj-big-farm-open" href={GAME_URL} target="_blank" rel="noopener noreferrer">
-          Atvērt atsevišķā logā <ExternalLink size={16} />
-        </a>
       </header>
-      <div className="sj-big-farm-stage">
-        <iframe
-          title="Goodgame Big Farm — Lielā ferma"
-          src={GAME_URL}
-          width="800"
-          height="600"
-          loading="lazy"
-          allowFullScreen
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
+      <div className="sj-big-farm-stage sj-big-farm-pending">
+        <div className="sj-big-farm-pending-card">
+          <div className="sj-big-farm-pending-icon"><ShieldCheck size={30} /></div>
+          <span>GOODGAME BIG FARM</span>
+          <h2>Spēles pieslēgšana tiek sagatavota</h2>
+          <p>Goodgame Studios ļauj ievietot spēli mājaslapās, izmantojot oficiālo spēles logu. Vispirms Savējiem jāsaņem publicētāja programmas apstiprinājums. Pēc tam spēle būs pieejama šeit lielā izmērā, nepametot Savējo mājaslapu.</p>
+          <a href={PUBLISHER_URL} target="_blank" rel="noopener noreferrer">Goodgame publicētāju programma <ExternalLink size={15} /></a>
+        </div>
       </div>
-      <p className="sj-big-farm-note">Spēle darbojas Goodgame Studios vidē. Vari spēlēt šeit un jebkurā brīdī atgriezties Savējos, izmantojot lapas izvēlni.</p>
+      <p className="sj-big-farm-note">Pēc Goodgame Studios apstiprinājuma šajā vietā tiks ielādēta pilna spēles versija.</p>
     </section>
   );
 }
