@@ -6,3 +6,16 @@
 @media(max-width:600px){.sjcg-sol-top{grid-template-columns:50px 50px 1fr;gap:6px}.sjcg-empty-slot{width:43px;height:64px}.sjcg-sol-piles{gap:4px;min-height:205px}.sjcg-sol-card,.sjcg-sol-card .sjcg-card{height:64px}.sjcg-sol-card .sjcg-card b{font-size:10px}.sjcg-sol-card .sjcg-card span{font-size:14px}.sjcg-war-cards{gap:12px}.sjcg-online-war{justify-content:flex-start}.sjcg-room-code{align-items:flex-start}}
 
 .sjcg-card.selected{outline:2px solid #e8bb78;outline-offset:2px;transform:translateY(-3px)}.sjcg-war-cards .sjcg-card{cursor:default}
+
+/* Premium playing-card artwork for the game catalogue */
+.sjcg-game-art{overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 115%,#98704455,transparent 58%),linear-gradient(145deg,#182b25,#101916 58%,#29201b)}
+.sjcg-art-cards{position:relative;width:126px;height:82px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 9px 8px #0009)}
+.sjcg-art-card{position:absolute;width:47px;height:67px;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;border:1px solid #e8ddc8;border-radius:5px;background:linear-gradient(145deg,#fffdf7,#e9dfcb);color:#171717;font-family:Georgia,serif;font-size:16px;font-weight:700;box-shadow:0 3px 8px #0008,inset 0 0 0 2px #fff}
+.sjcg-art-card span{font-size:21px;line-height:1}
+.sjcg-art-card.left{transform:translateX(-31px) rotate(-17deg);color:#a52c36}
+.sjcg-art-card.center{z-index:2;transform:translateY(-5px) rotate(1deg);border-color:#d6b77d}
+.sjcg-art-card.right{transform:translateX(31px) rotate(17deg);color:#a52c36}
+.sjcg-art-card.center span{color:#161616}
+.sjcg-game-art small{z-index:3;padding:4px 7px;border:1px solid #b08a5a66;border-radius:20px;background:#151713cc;color:#e5c28d}
+.sjcg-game:hover .sjcg-art-cards{transform:translateY(-2px) scale(1.04);transition:transform .2s}
+@media(max-width:650px){.sjcg-art-cards{transform:scale(.88)}}
