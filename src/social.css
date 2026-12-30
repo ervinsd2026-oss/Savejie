@@ -4736,3 +4736,67 @@ html,body,.sj-app{
   .sj-app{min-height:100dvh!important;}
   .sj-layout{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important;}
 }
+
+
+/* Mobile scrolling fix v2: use the app shell as the single vertical scroll surface.
+   This works consistently in mobile browsers and installed PWAs while keeping
+   the sticky header, fixed bottom navigation and independently scrollable drawer. */
+@media (max-width:700px){
+  html,
+  body{
+    width:100%!important;
+    height:100%!important;
+    min-height:100%!important;
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+  }
+  #root{
+    width:100%!important;
+    height:100%!important;
+    min-height:100%!important;
+    overflow:hidden!important;
+  }
+  #root > .sj-app{
+    position:relative!important;
+    display:block!important;
+    width:100%!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+    scrollbar-width:none;
+  }
+  #root > .sj-app::-webkit-scrollbar{display:none}
+  .sj-top{
+    position:sticky!important;
+    top:0!important;
+    z-index:100!important;
+  }
+  .sj-layout{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;
+  }
+  .sj-main{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overscroll-behavior: auto!important;
+    touch-action:pan-y!important;
+  }
+  .sj-site-footer{
+    position:relative!important;
+    margin-bottom:calc(76px + env(safe-area-inset-bottom))!important;
+  }
+}
