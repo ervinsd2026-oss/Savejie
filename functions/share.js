@@ -9,7 +9,7 @@ export async function onRequest({request}) {
   const image=safeHttpUrl(requestUrl.searchParams.get("image"),publicOrigin);
   const allowedHost=host=>host==="www.savējie.id.lv"||host==="savējie.id.lv"||host==="www.xn--savjie-r3a.id.lv"||host==="xn--savjie-r3a.id.lv"||host.endsWith(".savejie.pages.dev");
   if(!destination||!allowedHost(destination.hostname))return new Response("Nederīga kopīgošanas saite.",{status:400,headers:{"content-type":"text/plain; charset=utf-8"}});
-  const imageUrl=image?(requestUrl.searchParams.get("mobile")==="1"?new URL("/share-image?url="+encodeURIComponent(image.toString()),publicOrigin).toString():image.toString()):new URL("/icon.svg",publicOrigin).toString();
+  const imageUrl=image?image.toString():new URL("/icon.svg",publicOrigin).toString();
   const shareUrl=requestUrl.toString();
   const userAgent=request.headers.get("user-agent")||"";
   const isSocialCrawler=/facebookexternalhit|facebot|whatsapp|twitterbot|linkedinbot|pinterest|telegrambot|slackbot|discordbot/i.test(userAgent);
