@@ -8,6 +8,11 @@ const CROPS = {
   corn: { name: 'Kukurūza', emoji: '🌽', growSeconds: 420, sell: 24, seed: 12 }
 };
 const SEED_KEYS = { wheat: 'wheat_seed', carrot: 'carrot_seed', corn: 'corn_seed' };
+const ANIMALS = {
+  chicken: { name: 'Vista', emoji: '🐔', price: 65, product: 'egg', productName: 'Olas', feed: 'wheat', growSeconds: 180, sell: 9 },
+  cow: { name: 'Govs', emoji: '🐄', price: 220, product: 'milk', productName: 'Piens', feed: 'corn', growSeconds: 360, sell: 18 },
+  sheep: { name: 'Aita', emoji: '🐑', price: 180, product: 'wool', productName: 'Vilna', feed: 'wheat', growSeconds: 540, sell: 16 }
+};
 const fmt = seconds => seconds <= 0 ? 'Gatavs!' : seconds >= 60 ? Math.ceil(seconds / 60) + ' min' : seconds + ' s';
 const PLOT_POSITIONS = Array.from({length:49},(_,i)=>{const row=Math.floor(i/7),col=i%7;return [480+col*88-row*44,70+col*44+row*44];});
 
@@ -113,11 +118,29 @@ export default function FarmGame() {
     <div className="sj-farm-toolbar"><button type="button" className={tool==='plant'?'active':''} onClick={()=>setTool('plant')}><Sprout size={15}/> Sēt</button><button type="button" className={tool==='harvest'?'active':''} onClick={()=>setTool('harvest')}><Shovel size={15}/> Novākt</button><button type="button" onClick={load} disabled={busy}><RefreshCw size={15}/> Saglabāt / atjaunot</button></div>
     {tool==='plant'&&<div className="sj-farm-crop-picker" aria-label="Izvēlies sēklas">{Object.entries(CROPS).map(([id,item])=><button key={id} type="button" className={crop===id?'active':''} onClick={()=>setCrop(id)}>{item.emoji} {item.name} <small>{inventory[SEED_KEYS[id]]||0} sēklas</small></button>)}</div>}
     <FarmMap farm={farm} plotInfo={plotInfo} onPlot={onPlot} busy={busy} zoom={zoom} setZoom={setZoom}/>
+    <section className="sj-farm-livestock">
+      <div className="sj-farm-livestock-head"><div><h2>Dzīvnieku sēta</h2><p>Baro dzīvniekus, sagaidi produktus un nogādā tos tirgū.</p></div><span>{(farm.animals||[]).length}/20 dzīvnieki</span></div>
+      <div className="sj-farm-animal-grid">
+        {Object.entries(ANIMALS).map(([type,a])=><article className="sj-farm-animal-card" key={type}>
+          <div className="sj-farm-animal-icon">{a.emoji}</div><div className="sj-farm-animal-info"><strong>{a.name}</strong><small>{a.productName} · {Math.ceil(a.growSeconds/60)} min pēc barošanas</small></div>
+          <button type="button" disabled={busy||(farm.animals||[]).length>=20||farm.coins<a.price} onClick={()=>run('buy-animal',{animal:type})}>Pirkt · {a.price} 🪙</button>
+        </article>)}
+      </div>
+      <div className="sj-farm-owned-animals">
+        {(farm.animals||[]).map(animal=>{const a=ANIMALS[animal.type];const remaining=animal.readyAt?Math.max(0,Math.ceil((Date.parse(animal.readyAt)-now)/1000)):0;const ready=!!animal.readyAt&&remaining===0;return <article className="sj-farm-owned-animal" key={animal.id}>
+          <span className="sj-farm-owned-icon">{a?.emoji||'🐾'}</span><div className="sj-farm-owned-info"><strong>{a?.name||'Dzīvnieks'} #{animal.id}</strong><small>{ready?'Produkts gatavs!':animal.readyAt?'Ražo produktu · '+fmt(remaining):'Gaida barību'}</small></div>
+          {ready?<button type="button" disabled={busy} onClick={()=>run('collect-animal',{animalId:animal.id})}>Savākt {a.productName}</button>:<button type="button" disabled={busy||!!animal.readyAt||!(inventory[a?.feed] > 0)} onClick={()=>run('feed-animal',{animalId:animal.id})}>Barot · {a?.feed==='wheat'?'kvieši':'kukurūza'}</button>}
+        </article>})}
+      </div>
+      <div className="sj-farm-product-stock"><strong>Dzīvnieku produkti:</strong> {ANIMALS.chicken.emoji} Olas: {inventory.egg||0} · {ANIMALS.cow.emoji} Piens: {inventory.milk||0} · {ANIMALS.sheep.emoji} Vilna: {inventory.wool||0}
+        {Object.entries(ANIMALS).map(([type,a])=><button key={type} type="button" disabled={busy||!(inventory[a.product]>0)} onClick={()=>run('sell-product',{animal:type,amount:Math.min(10,inventory[a.product]||0)})}>Pārdot {a.productName}</button>)}
+      </div>
+    </section>
     <div className="sj-farm-panels">
       <section className="sj-farm-panel"><h2><Warehouse size={17}/> Noliktava</h2><div className="sj-farm-inventory">{Object.entries(CROPS).map(([id,item])=><span className="sj-farm-item" key={id}>{item.emoji} {item.name}: {inventory[id]||0}</span>)}{Object.entries(CROPS).map(([id,item])=><span className="sj-farm-item" key={id+'-seed'}>🌱 {item.name} sēklas: {inventory[SEED_KEYS[id]]||0}</span>)}</div></section>
       <section className="sj-farm-panel"><h2><Store size={17}/> Bodīte · sēklas</h2><div className="sj-farm-shop">{Object.entries(CROPS).map(([id,item])=><div className="sj-farm-shop-row" key={id}><span>{item.emoji} {item.name} sēklas · {item.seed} 🪙</span><button type="button" disabled={busy||farm.coins<item.seed*5} onClick={()=>run('buy-seeds',{crop:id,amount:5})}>Pirkt 5</button></div>)}</div></section>
       <section className="sj-farm-panel"><h2><ShoppingBasket size={17}/> Ražas tirgus</h2><div className="sj-farm-shop">{Object.entries(CROPS).map(([id,item])=><div className="sj-farm-shop-row" key={id}><span>{item.emoji} {item.name}: {inventory[id]||0} · {item.sell} 🪙/gab.</span><button type="button" disabled={busy||!(inventory[id]>0)} onClick={()=>run('sell',{crop:id,amount:Math.min(10,inventory[id]||0)})}>Pārdot līdz 10</button></div>)}</div></section>
-      <section className="sj-farm-panel"><h2><Fence size={17}/> Saimniecības attīstība</h2><p className="sj-farm-hint">Papildu dobes, dzīvnieku novietnes, darbnīcas un jaunas zemes būs nākamajās attīstības kārtās. Pašlaik saimniecībā ir {farm.plots.length} apstrādājamas dobes.</p><button className="sj-farm-action" type="button" disabled={busy||farm.plots.length>=49} onClick={()=>run('expand')}>Atvērt jaunu dobi · {80+Math.max(0,farm.plots.length-16)*35} 🪙</button></section>
+      <section className="sj-farm-panel"><h2><Fence size={17}/> Saimniecības attīstība</h2><p className="sj-farm-hint">Pašlaik saimniecībā ir {farm.plots.length} apstrādājamas dobes. Jaunas teritorijas vari atvērt, uzkrājot monētas un pieredzi.</p><button className="sj-farm-action" type="button" disabled={busy||farm.plots.length>=49} onClick={()=>run('expand')}>Atvērt jaunu dobi · {80+Math.max(0,farm.plots.length-25)*35} 🪙</button></section>
     </div>
     {(notice||error)&&<p className={'sj-farm-message'+(error?' error':'')} role="status">{error||notice}</p>}
     <p className="sj-farm-hint">Saimniecības darbības, raža, monētas un pieredze tiek saglabātas tavā Savējo kontā. Raža turpina augt arī tad, kad neesi spēlē.</p>
