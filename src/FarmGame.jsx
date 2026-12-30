@@ -8,11 +8,6 @@ const CROPS = {
   corn: { name: 'Kukurūza', emoji: '🌽', growSeconds: 420, sell: 24, seed: 12 }
 };
 const SEED_KEYS = { wheat: 'wheat_seed', carrot: 'carrot_seed', corn: 'corn_seed' };
-const ANIMALS = {
-  chicken: { name: 'Vista', emoji: '🐔', price: 65, product: 'egg', productName: 'Olas', feed: 'wheat', growSeconds: 180, sell: 9 },
-  cow: { name: 'Govs', emoji: '🐄', price: 220, product: 'milk', productName: 'Piens', feed: 'corn', growSeconds: 360, sell: 18 },
-  sheep: { name: 'Aita', emoji: '🐑', price: 180, product: 'wool', productName: 'Vilna', feed: 'wheat', growSeconds: 540, sell: 16 }
-};
 const fmt = seconds => seconds <= 0 ? 'Gatavs!' : seconds >= 60 ? Math.ceil(seconds / 60) + ' min' : seconds + ' s';
 const PLOT_POSITIONS = Array.from({length:49},(_,i)=>{const row=Math.floor(i/7),col=i%7;return [480+col*88-row*44,70+col*44+row*44];});
 
@@ -79,23 +74,18 @@ function FarmMap({farm,plotInfo,onPlot,busy,zoom,setZoom}) {
         <path d="M10 147 Q70 123 143 148" fill="none" stroke="#d8f4e8" strokeWidth="4" opacity=".7"/>
         <g opacity=".95"><path d="M110 174 L188 174" stroke="#875b34" strokeWidth="12"/><path d="M120 164V184 M140 164V184 M160 164V184 M180 164V184" stroke="#e2c18a" strokeWidth="4"/></g>
         <Building x={245} y={220} label="SAIMNIEKA MĀJA"/>
-        <Building x={790} y={390} type="barn" label="LIELĀ KŪTS"/>
-        <g transform="translate(870 120)" filter="url(#shadow)"><ellipse cy="28" rx="46" ry="12" fill="#34572e" opacity=".3"/><path d="M-30 20V-30H30V20Z" fill="#e9d4a0" stroke="#8a613a" strokeWidth="4"/><path d="M-40 -30L0 -60L40 -30Z" fill="#8d4b34" stroke="#633b2c" strokeWidth="4"/><path d="M0 -60V-105 M-43 -60L43 -60 M-31 -91L31 -29 M31 -91L-31 -29" stroke="#f4e5bd" strokeWidth="6" strokeLinecap="round"/><circle cy="-60" r="7" fill="#79502e"/><text y="42" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff5d9">VĒJADZIRNAVAS</text></g>
+                <g transform="translate(870 120)" filter="url(#shadow)"><ellipse cy="28" rx="46" ry="12" fill="#34572e" opacity=".3"/><path d="M-30 20V-30H30V20Z" fill="#e9d4a0" stroke="#8a613a" strokeWidth="4"/><path d="M-40 -30L0 -60L40 -30Z" fill="#8d4b34" stroke="#633b2c" strokeWidth="4"/><path d="M0 -60V-105 M-43 -60L43 -60 M-31 -91L31 -29 M31 -91L-31 -29" stroke="#f4e5bd" strokeWidth="6" strokeLinecap="round"/><circle cy="-60" r="7" fill="#79502e"/><text y="42" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff5d9">VĒJADZIRNAVAS</text></g>
         <g transform="translate(530 470)" filter="url(#shadow)"><ellipse cy="12" rx="54" ry="13" fill="#33532d" opacity=".3"/><path d="M-43 0L0 -25L43 0L0 25Z" fill="#c6a16a" stroke="#7d5837" strokeWidth="3"/><path d="M-28 -2L0 -17L28 -2" stroke="#f4e1b7" strokeWidth="4" fill="none"/><text y="43" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff5d9">AKU</text></g>
         <g transform="translate(400 430)" filter="url(#shadow)"><ellipse cy="12" rx="35" ry="9" fill="#35552c" opacity=".3"/><path d="M-28 -5Q-35 -34 0 -38Q35 -34 28 -5Z" fill="#e0c38a" stroke="#87633c" strokeWidth="3"/><path d="M-25 -5H25" stroke="#795333" strokeWidth="5"/><path d="M-12 -7V13 M12 -7V13" stroke="#765332" strokeWidth="4"/><text y="34" textAnchor="middle" fontSize="10" fill="#fff6d8" fontWeight="800">SIENA</text></g>
         <g transform="translate(620 475)" filter="url(#shadow)"><ellipse cy="18" rx="44" ry="10" fill="#35552c" opacity=".3"/><path d="M-36 8L-26 -24H26L36 8Z" fill="#c6a46a" stroke="#765331" strokeWidth="3"/><path d="M-22 -24L-16 -42H16L22 -24" fill="#eee0bd" stroke="#765331" strokeWidth="3"/><text y="31" textAnchor="middle" fontSize="10" fill="#fff6d8" fontWeight="800">NOLIKTAVA</text></g>
         <g transform="translate(160 350)" filter="url(#shadow)"><ellipse cy="12" rx="42" ry="10" fill="#34552d" opacity=".3"/><path d="M-28 3V-17H28V3Z" fill="#b9d1c2" stroke="#735236" strokeWidth="3"/><path d="M-34 -17L0 -39L34 -17Z" fill="#a64d36" stroke="#70432f" strokeWidth="3"/><rect x="-8" y="-10" width="16" height="13" fill="#765033"/></g>
         <Tree x={95} y={300} scale={1.25}/><Tree x={145} y={250}/><Tree x={340} y={110} scale={1.15}/><Tree x={440} y={90}/><Tree x={940} y={280} scale={1.2}/><Tree x={950} y={460}/><Tree x={690} y={90}/><Tree x={315} y={500}/>
-        <g transform="translate(700 490)" filter="url(#shadow)"><ellipse cy="12" rx="40" ry="9" fill="#34552d" opacity=".3"/><path d="M-28 -5Q-40 -34 -8 -34Q10 -47 26 -20Q40 0 17 7Z" fill="#f3eee0" stroke="#9c8a6c" strokeWidth="3"/><circle cx="17" cy="-23" r="10" fill="#f3eee0" stroke="#9c8a6c" strokeWidth="2"/><path d="M22 -31L31 -42L31 -27" fill="#f3eee0" stroke="#9c8a6c" strokeWidth="2"/><circle cx="20" cy="-25" r="2" fill="#333"/><text y="29" textAnchor="middle" fontSize="10" fill="#fff" fontWeight="800">AITA</text></g>
-        <g transform="translate(925 520)" filter="url(#shadow)"><ellipse cy="10" rx="33" ry="8" fill="#34552d" opacity=".3"/><path d="M-22 -4Q-31 -25 -7 -28Q14 -36 25 -15Q32 5 7 8Z" fill="#d8a1a1" stroke="#85545a" strokeWidth="3"/><circle cx="17" cy="-21" r="8" fill="#d8a1a1" stroke="#85545a" strokeWidth="2"/><ellipse cx="24" cy="-20" rx="5" ry="4" fill="#e8b3b0"/><text y="25" textAnchor="middle" fontSize="10" fill="#fff" fontWeight="800">CŪKA</text></g>
-        <g transform="translate(320 355)" filter="url(#shadow)"><ellipse cy="8" rx="30" ry="7" fill="#34552d" opacity=".3"/><path d="M-20 0Q-25 -19 -7 -21Q10 -28 22 -8Q27 8 4 9Z" fill="#fff2cf" stroke="#9e845c" strokeWidth="2"/><circle cx="15" cy="-15" r="7" fill="#fff2cf" stroke="#9e845c" strokeWidth="2"/><path d="M17 -22L20 -31L24 -21" fill="#fff2cf" stroke="#9e845c" strokeWidth="2"/><text y="25" textAnchor="middle" fontSize="10" fill="#fff" fontWeight="800">VISTA</text></g>
         <g transform="translate(560 520)"><path d="M-40 0L40 0M-34 -8L-34 8M-10 -8L-10 8M14 -8L14 8M38 -8L38 8" stroke="#f0d9a8" strokeWidth="5" strokeLinecap="round"/><path d="M-40 -5H40" stroke="#8a633e" strokeWidth="3"/></g>
-        <g transform="translate(100 480)" filter="url(#shadow)"><path d="M-25 0Q-30 -20 -10 -23Q8 -30 24 -10Q30 8 4 9Z" fill="#f5f0e2" stroke="#82765f" strokeWidth="2"/><circle cx="16" cy="-17" r="7" fill="#f5f0e2" stroke="#82765f" strokeWidth="2"/><path d="M18 -23L23 -32L27 -22" fill="#f5f0e2" stroke="#82765f" strokeWidth="2"/><text y="25" textAnchor="middle" fontSize="10" fill="#fff" fontWeight="800">GOVS</text></g>
         {placed.map(plot=><Field key={plot.id} plot={plot} onClick={onPlot} disabled={busy} now={Date.now()}/>)}
         <g transform="translate(480 540)" filter="url(#shadow)"><rect x="-34" y="-18" width="68" height="28" rx="6" fill="#477a42" stroke="#244d2e" strokeWidth="3"/><rect x="-15" y="-37" width="31" height="24" rx="4" fill="#83b9c9" stroke="#315b3b" strokeWidth="3"/><path d="M-10 -37L-4 -49H15L20 -37" fill="#477a42" stroke="#315b3b" strokeWidth="3"/><circle cx="-21" cy="13" r="13" fill="#30382b" stroke="#e1d5a5" strokeWidth="4"/><circle cx="23" cy="13" r="13" fill="#30382b" stroke="#e1d5a5" strokeWidth="4"/><text y="42" textAnchor="middle" fontSize="10" fontWeight="900" fill="#fff5d9">TRAKTORS</text></g>
       </svg>
     </div>
-    <div className="sj-farm-map-legend"><span>🏡 Saimnieka māja</span><span>🐄 Dzīvnieku kūts</span><span>🌱 Apstrādājamās dobes</span><span>🚜 Saimniecības tehnika</span></div>
+    <div className="sj-farm-map-legend"><span>🏡 Saimnieka māja</span><span>🌱 Apstrādājamās dobes</span><span>🚜 Saimniecības tehnika</span></div>
   </div>;
 }
 
@@ -118,24 +108,6 @@ export default function FarmGame() {
     <div className="sj-farm-toolbar"><button type="button" className={tool==='plant'?'active':''} onClick={()=>setTool('plant')}><Sprout size={15}/> Sēt</button><button type="button" className={tool==='harvest'?'active':''} onClick={()=>setTool('harvest')}><Shovel size={15}/> Novākt</button><button type="button" onClick={load} disabled={busy}><RefreshCw size={15}/> Saglabāt / atjaunot</button></div>
     {tool==='plant'&&<div className="sj-farm-crop-picker" aria-label="Izvēlies sēklas">{Object.entries(CROPS).map(([id,item])=><button key={id} type="button" className={crop===id?'active':''} onClick={()=>setCrop(id)}>{item.emoji} {item.name} <small>{inventory[SEED_KEYS[id]]||0} sēklas</small></button>)}</div>}
     <FarmMap farm={farm} plotInfo={plotInfo} onPlot={onPlot} busy={busy} zoom={zoom} setZoom={setZoom}/>
-    <section className="sj-farm-livestock">
-      <div className="sj-farm-livestock-head"><div><h2>Dzīvnieku sēta</h2><p>Baro dzīvniekus, sagaidi produktus un nogādā tos tirgū.</p></div><span>{(farm.animals||[]).length}/20 dzīvnieki</span></div>
-      <div className="sj-farm-animal-grid">
-        {Object.entries(ANIMALS).map(([type,a])=><article className="sj-farm-animal-card" key={type}>
-          <div className="sj-farm-animal-icon">{a.emoji}</div><div className="sj-farm-animal-info"><strong>{a.name}</strong><small>{a.productName} · {Math.ceil(a.growSeconds/60)} min pēc barošanas</small></div>
-          <button type="button" disabled={busy||(farm.animals||[]).length>=20||farm.coins<a.price} onClick={()=>run('buy-animal',{animal:type})}>Pirkt · {a.price} 🪙</button>
-        </article>)}
-      </div>
-      <div className="sj-farm-owned-animals">
-        {(farm.animals||[]).map(animal=>{const a=ANIMALS[animal.type];const remaining=animal.readyAt?Math.max(0,Math.ceil((Date.parse(animal.readyAt)-now)/1000)):0;const ready=!!animal.readyAt&&remaining===0;return <article className="sj-farm-owned-animal" key={animal.id}>
-          <span className="sj-farm-owned-icon">{a?.emoji||'🐾'}</span><div className="sj-farm-owned-info"><strong>{a?.name||'Dzīvnieks'} #{animal.id}</strong><small>{ready?'Produkts gatavs!':animal.readyAt?'Ražo produktu · '+fmt(remaining):'Gaida barību'}</small></div>
-          {ready?<button type="button" disabled={busy} onClick={()=>run('collect-animal',{animalId:animal.id})}>Savākt {a.productName}</button>:<button type="button" disabled={busy||!!animal.readyAt||!(inventory[a?.feed] > 0)} onClick={()=>run('feed-animal',{animalId:animal.id})}>Barot · {a?.feed==='wheat'?'kvieši':'kukurūza'}</button>}
-        </article>})}
-      </div>
-      <div className="sj-farm-product-stock"><strong>Dzīvnieku produkti:</strong> {ANIMALS.chicken.emoji} Olas: {inventory.egg||0} · {ANIMALS.cow.emoji} Piens: {inventory.milk||0} · {ANIMALS.sheep.emoji} Vilna: {inventory.wool||0}
-        {Object.entries(ANIMALS).map(([type,a])=><button key={type} type="button" disabled={busy||!(inventory[a.product]>0)} onClick={()=>run('sell-product',{animal:type,amount:Math.min(10,inventory[a.product]||0)})}>Pārdot {a.productName}</button>)}
-      </div>
-    </section>
     <div className="sj-farm-panels">
       <section className="sj-farm-panel"><h2><Warehouse size={17}/> Noliktava</h2><div className="sj-farm-inventory">{Object.entries(CROPS).map(([id,item])=><span className="sj-farm-item" key={id}>{item.emoji} {item.name}: {inventory[id]||0}</span>)}{Object.entries(CROPS).map(([id,item])=><span className="sj-farm-item" key={id+'-seed'}>🌱 {item.name} sēklas: {inventory[SEED_KEYS[id]]||0}</span>)}</div></section>
       <section className="sj-farm-panel"><h2><Store size={17}/> Bodīte · sēklas</h2><div className="sj-farm-shop">{Object.entries(CROPS).map(([id,item])=><div className="sj-farm-shop-row" key={id}><span>{item.emoji} {item.name} sēklas · {item.seed} 🪙</span><button type="button" disabled={busy||farm.coins<item.seed*5} onClick={()=>run('buy-seeds',{crop:id,amount:5})}>Pirkt 5</button></div>)}</div></section>
