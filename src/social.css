@@ -4789,3 +4789,108 @@ html,body,.sj-app{
   .post-actions{gap:4px}
   .post-actions button{min-height:36px;font-size:10px;gap:5px}
 }
+
+
+/* Clearly visible feed refresh: stronger card, media and action treatment.
+   Scoped to existing Savējie feed classes; no layout or behavior changes. */
+.sj-main .sj-post{
+  position:relative!important;
+  padding:22px!important;
+  margin-bottom:22px!important;
+  border:1px solid #725638!important;
+  border-left:3px solid #c69a62!important;
+  border-radius:21px!important;
+  background:linear-gradient(145deg,#2c2726 0%,#211e20 52%,#19191c 100%)!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,230,190,.07)!important;
+}
+.sj-main .sj-post:hover{
+  border-color:#a47b4c!important;
+  border-left-color:#e4b979!important;
+  box-shadow:0 19px 42px rgba(0,0,0,.48),0 0 0 1px rgba(214,171,111,.10)!important;
+}
+.sj-main .sj-post-head{
+  gap:14px!important;
+  padding-bottom:13px!important;
+  border-bottom:1px solid rgba(218,177,119,.18)!important;
+}
+.sj-main .sj-post-head .sj-avatar{
+  width:46px!important;
+  height:46px!important;
+  border:2px solid #d3a66d!important;
+  box-shadow:0 0 0 4px rgba(211,166,109,.12),0 5px 16px #0008!important;
+}
+.sj-main .sj-post-head .sj-profile-open-name b{
+  color:#fff5e8!important;
+  font-size:14px!important;
+}
+.sj-main .sj-post-head small{
+  color:#c0b2a5!important;
+  font-size:11px!important;
+}
+.sj-main .sj-post>p{
+  margin:17px 0!important;
+  color:#f3ece4!important;
+  font-size:14px!important;
+  line-height:1.8!important;
+}
+.sj-main .sj-post-media{
+  overflow:hidden!important;
+  margin:16px 0!important;
+  border:1px solid #826344!important;
+  border-radius:17px!important;
+  background:#111!important;
+  box-shadow:0 12px 28px #0007!important;
+}
+.sj-main .sj-post-media img,
+.sj-main .sj-post-media video{
+  display:block!important;
+  border-radius:15px!important;
+}
+.sj-main .sj-post-actions{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  gap:9px!important;
+  margin-top:17px!important;
+  padding-top:15px!important;
+  border-top:1px solid rgba(218,177,119,.25)!important;
+}
+.sj-main .sj-post-actions>button,
+.sj-main .sj-post-actions .sj-post-emoji-wrap>button,
+.sj-main .sj-post-actions .sj-post-more>button{
+  min-height:39px!important;
+  padding:9px 13px!important;
+  border:1px solid #5b4b3d!important;
+  border-radius:12px!important;
+  background:linear-gradient(145deg,#38302c,#292528)!important;
+  color:#e4d4c2!important;
+  font-size:12px!important;
+}
+.sj-main .sj-post-actions>button svg,
+.sj-main .sj-post-actions .sj-post-emoji-wrap>button svg,
+.sj-main .sj-post-actions .sj-post-more>button svg{
+  color:#e2b777!important;
+}
+.sj-main .sj-post-actions>button:hover,
+.sj-main .sj-post-actions .sj-post-emoji-wrap>button:hover,
+.sj-main .sj-post-actions .sj-post-more>button:hover{
+  border-color:#d0a16a!important;
+  background:linear-gradient(145deg,#51402f,#382d2a)!important;
+  color:#fff0d9!important;
+}
+.sj-main .sj-post-actions>button.liked{
+  border-color:#a76555!important;
+  background:linear-gradient(145deg,#54302d,#392528)!important;
+  color:#ffb39a!important;
+}
+.sj-main .sj-post-comments{
+  margin-top:14px!important;
+  padding:14px!important;
+  border:1px solid #66513d!important;
+  border-radius:16px!important;
+  background:linear-gradient(145deg,#282326,#1d1b1e)!important;
+}
+@media(max-width:700px){
+  .sj-main .sj-post{padding:16px!important;margin-bottom:16px!important;border-radius:17px!important}
+  .sj-main .sj-post-head .sj-avatar{width:42px!important;height:42px!important}
+  .sj-main .sj-post-actions>button{padding:8px 10px!important}
+}
