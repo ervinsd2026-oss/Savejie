@@ -38,7 +38,7 @@ export default function CardGamesOnline({gameId}) {
     <p>{room.game.winnerId?'🏆 Uzvarētājs: '+(room.players.find(p=>p.id===room.game.winnerId)?.display_name||'spēlētājs'):myTurn?'Tava kārta.':'Gaidi savu kārtu.'}</p>
     <div className="sjcg-hand">{room.game.myHand.map(card=><FaceCard key={card.id} card={card} disabled={busy||!myTurn||!(card.s===room.game.activeSuit||card.r===room.game.top?.r||card.r==='8')||(room.game.drawnCardId&&card.id!==room.game.drawnCardId)} onClick={()=>act({action:'play',cardId:card.id,suit})}/>)}</div>
     {room.game.myHand.some(c=>c.r==='8')&&<label className="sjcg-suit-choice">Astotnieka masts <select value={suit} onChange={e=>setSuit(e.target.value)}>{SUITS.map(x=><option key={x} value={x}>{x}</option>)}</select></label>}
-    <div className="sjcg-actions"><button type="button" disabled={busy||!myTurn||!!room.game.drawnCardId||!!room.game.winnerId} onClick={()=>act({action:'draw'})}>Paņemt kārti</button><button type="button" className="secondary" disabled={busy||!myTurn||!room.game.drawnCardId||!!room.game.winnerId} onClick={()=>act({action:'pass'})}>Pabeigt gājienu</button></div>
+    <div className="sjcg-actions"><button type="button" disabled={busy||!myTurn||!!room.game.canPass||!!room.game.winnerId} onClick={()=>act({action:'draw'})}>Paņemt kārti</button><button type="button" className="secondary" disabled={busy||!myTurn||!room.game.drawnCardId||!!room.game.winnerId} onClick={()=>act({action:'pass'})}>Pabeigt gājienu</button></div>
    </div>}
    {room.status==='finished'&&<button type="button" className="sjcg-room-leave" disabled={busy} onClick={()=>act({action:'leave'})}>Aizvērt istabu</button>}
   </div>}
