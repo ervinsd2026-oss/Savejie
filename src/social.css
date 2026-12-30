@@ -4433,3 +4433,74 @@ html,body,.sj-app{
   border:0!important;
   box-shadow:none!important;
 }
+
+
+/* Gift sending dialog: bring every blue accent back to Savējie charcoal and gold. */
+.sj-birthdays-page .sj-birthday-send-modal,
+.sj-birthday-send-modal{
+  border:1px solid #5b4430!important;
+  background:radial-gradient(circle at 50% 0%,#6a452d33,transparent 42%),linear-gradient(145deg,#28211f 0%,#1d1b1a 58%,#171719 100%)!important;
+  box-shadow:0 26px 85px #000c,0 0 28px #0005!important;
+  color:#f4eadf!important;
+}
+.sj-birthday-send-modal h2{color:#fff4e5!important}
+.sj-birthday-send-modal label{color:#d9c7b2!important}
+.sj-birthday-send-modal input,
+.sj-birthday-send-modal textarea,
+.sj-birthday-send-modal select{
+  border:1px solid #705438aa!important;
+  background:#191817!important;
+  color:#f4eadf!important;
+}
+.sj-birthday-send-modal input::placeholder,
+.sj-birthday-send-modal textarea::placeholder{color:#a99b8b!important}
+.sj-birthday-send-modal .sj-birthday-primary,
+.sj-birthday-send-modal>button:last-child{
+  border:1px solid #a77a4d!important;
+  background:linear-gradient(110deg,#8a6038,#624326)!important;
+  color:#fff4e5!important;
+  box-shadow:0 6px 16px #0004!important;
+}
+.sj-birthday-send-modal>button:last-child:disabled{
+  border-color:#705438!important;
+  background:linear-gradient(110deg,#5b4938,#403329)!important;
+  color:#cdbba6!important;
+}
+.sj-birthday-send-modal .sj-birthday-recipient-list button{
+  border:1px solid #49372b!important;
+  background:linear-gradient(145deg,#28211f,#201d1b)!important;
+  color:#f4eadf!important;
+}
+.sj-birthday-send-modal .sj-birthday-recipient-list button:hover,
+.sj-birthday-send-modal .sj-birthday-recipient-list button.selected{
+  border-color:#c49a63!important;
+  background:linear-gradient(145deg,#493522,#30251d)!important;
+}
+.sj-birthday-send-modal .sj-birthday-recipient-list button small{color:#c4b8ac!important}
+.sj-birthday-send-modal .sj-birthday-recipient-avatar{
+  border:1px solid #8a6743!important;
+  background:#29211b!important;
+  box-shadow:none!important;
+}
+.sj-birthday-send-modal .sj-birthday-selected-note{color:#d9c09c!important}
+.sj-birthday-send-modal .sj-birthday-selected-note b{color:#fff4e5!important}
+.sj-birthday-send-modal .sj-birthday-emoji-toggle{
+  border:1px solid #8a6743!important;
+  background:linear-gradient(145deg,#493522,#30251d)!important;
+  color:#e6b66e!important;
+}
+.sj-birthday-send-modal .sj-birthday-emoji-toggle:hover{
+  background:linear-gradient(145deg,#624629,#493522)!important;
+  color:#fff4e5!important;
+}
+.sj-birthday-send-modal .sj-birthday-emoji-picker{
+  border:1px solid #705438aa!important;
+  background:linear-gradient(145deg,#28211f,#1d1b1a)!important;
+}
+.sj-birthday-send-modal .sj-birthday-emoji-picker button{background:#ffffff08!important}
+.sj-birthday-send-modal .sj-birthday-emoji-picker button:hover{background:#8a603833!important}
+.sj-birthday-send-modal .sj-birthday-checkout-summary{
+  border-color:#70543888!important;
+  color:#f4eadf!important;
+}
+.sj-birthday-send-modal .sj-birthday-payment-note{color:#e6b66e!important}
