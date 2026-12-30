@@ -4399,3 +4399,25 @@ html,body,.sj-app{
 .sj-birthdays-page.sj-gifts-page .sj-birthday-gift:hover{
   transform:none!important;
 }
+
+
+/* Savējie gift catalogue: remove the colored frame from each gift tile
+   and its preview artwork, including hover/focus states. */
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift:hover,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift:focus,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift:focus-within,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-art,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-preview,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-preview:hover,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-preview:focus{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift:hover{
+  transform:none!important;
+}
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-art{
+  background:transparent!important;
+}
