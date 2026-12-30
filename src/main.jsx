@@ -5,6 +5,7 @@ import AuthGate from './AuthGate'
 import InfoPage from './InfoPage'
 import Ads from './Ads'
 import './style.css'
+import './card-ui.css'
 
 if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(error=>console.error('Savējie service worker:',error)))
 
