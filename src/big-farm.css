@@ -52,3 +52,11 @@
 .sj-big-farm-launch-copy h1,
 .sj-big-farm-launch-copy h1 em{color:#f3c66f!important;text-shadow:none!important}
 @media(max-width:700px){.sj-big-farm,.sj-sidebar nav button.sj-big-farm-desktop-only{display:none!important}}
+
+
+/* Highlight the desktop sidebar entry for Big Farm in plain gold. */
+.sj-app .sj-sidebar nav button.sj-big-farm-desktop-only,
+.sj-app .sj-sidebar nav button.sj-big-farm-desktop-only svg{color:#f3c66f!important}
+.sj-app .sj-sidebar nav button.sj-big-farm-desktop-only:hover,
+.sj-app .sj-sidebar nav button.sj-big-farm-desktop-only.active{color:#ffdc91!important;background:rgba(243,198,111,.10)!important}
+@media(max-width:700px){.sj-app .sj-sidebar nav button.sj-big-farm-desktop-only{display:none!important}}
