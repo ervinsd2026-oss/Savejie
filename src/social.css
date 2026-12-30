@@ -4354,3 +4354,22 @@ html,body,.sj-app{
  .sj-header-home{gap:4px;margin:0 2px 0 32px;padding:7px 2px;font-size:11px;border-radius:0}
  .sj-header-home svg{width:15px;height:15px}
 }
+
+
+/* Keep the separate Sākums control aligned with the visually shifted brand,
+   and give it a true ~1 cm gap after the Savējie wordmark. */
+@media(min-width:701px){
+ .sj-header-home{margin-left:26px!important}
+}
+@media(min-width:1200px){
+ .sj-header-home{transform:translateX(-1px)!important}
+}
+@media(min-width:1200px) and (max-width:1450px){
+ .sj-header-home{transform:translateX(37px)!important}
+}
+@media(min-width:1451px) and (max-width:1836px){
+ .sj-header-home{transform:translateX(calc(721px - 50vw))!important}
+}
+@media(min-width:1837px){
+ .sj-header-home{transform:translateX(-197px)!important}
+}
