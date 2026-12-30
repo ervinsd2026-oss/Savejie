@@ -18,6 +18,12 @@ export async function onRequest({ request }) {
   if (!raw) return new Response("Trūkst attēla adreses.", { status: 400 });
   let target = allowedImageUrl(raw, requestUrl);
   if (!target) return new Response("Attēla adrese nav atļauta.", { status: 400 });
+  // Unsplash "auto=format" can negotiate AVIF/WebP for some clients. Social crawlers
+  // are more reliable with a deterministic JPEG, so request JPEG explicitly.
+  if (target.hostname === "images.unsplash.com") {
+    target.searchParams.delete("auto");
+    target.searchParams.set("fm", "jpg");
+  }
   let upstream;
   for (let attempt = 0; attempt < 5; attempt++) {
     upstream = await fetch(target.toString(), {
