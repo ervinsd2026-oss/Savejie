@@ -3,6 +3,7 @@ const ALLOWED_IMAGE_HOSTS = new Set([
   "images.pexels.com",
   "cdn.pixabay.com",
   "upload.wikimedia.org",
+  "commons.wikimedia.org",
   "vegancocotte.com",
   "www.lowcarbrezepte.de",
   "lowcarbrezepte.de",
