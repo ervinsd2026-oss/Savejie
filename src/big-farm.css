@@ -69,3 +69,15 @@
     display: none !important;
   }
 }
+
+
+/* Match the desktop menu label to the gold farm title lettering. */
+.sj-app .sj-sidebar nav button.sj-big-farm-desktop-only {
+  color: #f3c66f !important;
+  font-family: Georgia, 'Palatino Linotype', serif !important;
+  font-weight: 700 !important;
+  letter-spacing: .1px;
+}
+.sj-app .sj-sidebar nav button.sj-big-farm-desktop-only svg {
+  color: #f3c66f !important;
+}
