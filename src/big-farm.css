@@ -81,3 +81,7 @@
 .sj-app .sj-sidebar nav button.sj-big-farm-desktop-only svg {
   color: #f3c66f !important;
 }
+
+
+/* Keep the original label and emphasize it with bold gold lettering. */
+.sj-app .sj-sidebar nav button.sj-big-farm-desktop-only { font-weight: 800 !important; }
