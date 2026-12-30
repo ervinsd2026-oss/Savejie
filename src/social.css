@@ -4342,7 +4342,7 @@ html,body,.sj-app{
 
 /* Home shortcut: clean text/icon control beside the Savējie brand, no gold frame. */
 .sj-mobile-home-button{display:none!important}
-.sj-header-home{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0 5px 0 -12px;padding:9px 2px;border:0!important;border-radius:0;background:transparent!important;color:#eac18a;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:none!important;transition:color .18s}
+.sj-header-home{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0 5px 0 16px;padding:9px 2px;border:0!important;border-radius:0;background:transparent!important;color:#eac18a;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:none!important;transition:color .18s}
 .sj-header-home:hover,.sj-header-home.active{border:0!important;background:transparent!important;color:#ffd18b;box-shadow:none!important}
 .sj-header-home:focus-visible{outline:2px solid rgba(234,193,138,.75);outline-offset:3px;border-radius:4px}
 .sj-header-home svg{flex:none}
@@ -4351,6 +4351,6 @@ html,body,.sj-app{
  .sj-top>.sj-brand{flex:0 0 auto!important;width:auto!important;min-width:0!important;justify-content:flex-start!important;gap:5px!important;margin:0!important;padding:0!important}
  .sj-top>.sj-brand .sj-brand-symbol{width:29px!important;height:29px!important}
  .sj-top>.sj-brand>span.notranslate{display:inline!important;font-size:18px!important;line-height:1!important;white-space:nowrap}
- .sj-header-home{gap:4px;margin:0 2px 0 4px;padding:7px 2px;font-size:11px;border-radius:0}
+ .sj-header-home{gap:4px;margin:0 2px 0 32px;padding:7px 2px;font-size:11px;border-radius:0}
  .sj-header-home svg{width:15px;height:15px}
 }
