@@ -4338,3 +4338,12 @@ html,body,.sj-app{
  box-shadow:none!important;
  transform:none!important;
 }
+
+
+/* Dedicated bottom Home control */
+.sj-mobile-home-button{display:none}
+@media(max-width:700px){
+ .sj-mobile-home-button{position:fixed;z-index:31;left:50%;bottom:10px;transform:translateX(-50%);min-width:92px;height:48px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #6d4a2b;border-radius:15px;background:linear-gradient(145deg,#28221d,#1b1a1b);color:#c9b9a5;box-shadow:0 5px 22px #0009;font:700 12px inherit;cursor:pointer}
+ .sj-mobile-home-button.active{border-color:#d99a45;background:linear-gradient(145deg,#4a321d,#30251d);color:#ffc15a;box-shadow:0 0 0 1px #b77b35aa,0 5px 22px #000a}
+ .sj-mobile-home-button svg{flex:none}
+}
