@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Bot, Cards, CircleHelp, Copy, Crown, RefreshCw, ShieldCheck, Smartphone, Users } from 'lucide-react';
+import { ArrowLeft, Bot, CircleHelp, RefreshCw, ShieldCheck, Smartphone, Users } from 'lucide-react';
 import './card-games.css';
 
 const GAMES = [
