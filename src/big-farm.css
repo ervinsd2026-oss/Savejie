@@ -40,3 +40,9 @@
 .sj-big-farm-launch-hint{display:inline-flex;align-items:center;gap:7px;color:#e6b46d;font-weight:750}
 .sj-big-farm-license{display:inline-block;margin:7px 4px 0;color:#8e8378;font-size:10px;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:700px){.sj-big-farm-launch-art{min-height:360px;padding:24px 20px}.sj-big-farm-launch-image{object-position:center}.sj-big-farm-launch-art:after{background:linear-gradient(90deg,rgba(18,15,12,.85),rgba(18,15,12,.45)),linear-gradient(0deg,rgba(18,15,12,.45),transparent 65%)}.sj-big-farm-launch-footer{align-items:flex-start;flex-direction:column;padding:14px 18px}}
+
+
+/* Farm title: decorative game-logo lettering in gold; remove the surrounding rings */
+.sj-big-farm-launch-glow{display:none}
+.sj-big-farm-launch-copy h1{font-family:Georgia,'Palatino Linotype',serif;font-weight:900;letter-spacing:-1.8px;color:#f3c66f;text-shadow:0 2px 0 #5c3714,0 5px 18px #0009}
+.sj-big-farm-launch-copy h1 em{color:#f3c66f;font-style:normal;font-weight:900}
