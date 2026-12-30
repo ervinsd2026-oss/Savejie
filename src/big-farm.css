@@ -60,3 +60,12 @@
 .sj-app .sj-sidebar nav button.sj-big-farm-desktop-only:hover,
 .sj-app .sj-sidebar nav button.sj-big-farm-desktop-only.active{color:#ffdc91!important;background:rgba(243,198,111,.10)!important}
 @media(max-width:700px){.sj-app .sj-sidebar nav button.sj-big-farm-desktop-only{display:none!important}}
+
+
+/* Hide the entire Big Farm feature on phone-sized screens. */
+@media (max-width: 767px) {
+  .sj-big-farm,
+  .sj-sidebar nav button.sj-big-farm-desktop-only {
+    display: none !important;
+  }
+}
