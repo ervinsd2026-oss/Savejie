@@ -46,3 +46,9 @@
 .sj-big-farm-launch-glow{display:none}
 .sj-big-farm-launch-copy h1{font-family:Georgia,'Palatino Linotype',serif;font-weight:900;letter-spacing:-1.8px;color:#f3c66f;text-shadow:0 2px 0 #5c3714,0 5px 18px #0009}
 .sj-big-farm-launch-copy h1 em{color:#f3c66f;font-style:normal;font-weight:900}
+
+
+/* Big Farm is desktop-only; use plain gold lettering for the title. */
+.sj-big-farm-launch-copy h1,
+.sj-big-farm-launch-copy h1 em{color:#f3c66f!important;text-shadow:none!important}
+@media(max-width:700px){.sj-big-farm,.sj-sidebar nav button.sj-big-farm-desktop-only{display:none!important}}
