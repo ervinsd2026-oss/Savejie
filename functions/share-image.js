@@ -21,7 +21,7 @@ export async function onRequest({ request }) {
   let upstream;
   for (let attempt = 0; attempt < 5; attempt++) {
     upstream = await fetch(target.toString(), {
-      headers: { "Accept": "image/jpeg,image/png,image/webp,image/gif;q=0.9,*/*;q=0.1", "User-Agent": "SavējieImageProxy/1.0" },
+      headers: { "Accept": "image/jpeg,image/png,image/gif;q=0.9,*/*;q=0.1", "User-Agent": "SavējieImageProxy/1.0" },
       redirect: "manual"
     });
     if (upstream.status < 300 || upstream.status >= 400) break;
@@ -32,7 +32,7 @@ export async function onRequest({ request }) {
   }
   if (!upstream || !upstream.ok) return new Response("Attēlu neizdevās ielādēt.", { status: 502 });
   const contentType = (upstream.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-  if (!["image/jpeg","image/png","image/webp","image/gif"].includes(contentType)) return new Response("Avots neatgrieza derīgu attēlu.", { status: 415 });
+  if (!["image/jpeg","image/png","image/gif"].includes(contentType)) return new Response("Avots neatgrieza derīgu attēlu.", { status: 415 });
   const bytes = await upstream.arrayBuffer();
   if (!bytes.byteLength) return new Response("Attēls ir tukšs.", { status: 502 });
   if (bytes.byteLength > 10 * 1024 * 1024) return new Response("Attēls ir pārāk liels.", { status: 413 });
