@@ -56,9 +56,9 @@ function applyAction(state, body) {
     return "Pārdevi " + amount + " vienības par " + (crop.sell * amount) + " monētām.";
   }
   if (action === "expand") {
-    if (state.plots.length >= 25) throw new Error("Fermā jau ir maksimālais lauciņu skaits.");
-    const nextCost = 80 + Math.max(0, state.plots.length - 9) * 35;
-    if (state.level < Math.ceil(state.plots.length / 3)) throw new Error("Lai paplašinātu fermu, sasniedz augstāku līmeni.");
+    if (state.plots.length >= 49) throw new Error("Fermā jau ir maksimālais dobes skaits.");
+    const nextCost = 80 + Math.max(0, state.plots.length - 16) * 35;
+    if (state.level < Math.ceil(state.plots.length / 4)) throw new Error("Lai paplašinātu fermu, sasniedz augstāku līmeni.");
     if (state.coins < nextCost) throw new Error("Nepietiek monētu teritorijas paplašināšanai.");
     state.coins -= nextCost;
     const nextId = state.plots.length + 1;
