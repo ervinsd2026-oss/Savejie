@@ -4531,3 +4531,20 @@ html,body,.sj-app{
   color:#fff0d9!important;
   box-shadow:none!important;
 }
+
+
+/* Gift message emoji control: keep only the smile icon, without a circular button. */
+.sj-birthday-send-modal .sj-birthday-emoji-toggle,
+.sj-birthday-send-modal .sj-birthday-emoji-toggle:hover,
+.sj-birthday-send-modal .sj-birthday-emoji-toggle:focus,
+.sj-birthday-send-modal .sj-birthday-emoji-toggle:focus-visible{
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#e6b66e!important;
+}
+.sj-birthday-send-modal .sj-birthday-emoji-toggle:hover{
+  color:#fff4e5!important;
+}
