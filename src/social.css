@@ -4421,3 +4421,15 @@ html,body,.sj-app{
 .sj-birthdays-page.sj-gifts-page .sj-birthday-gift-art{
   background:transparent!important;
 }
+
+
+/* Gift catalogue: softer champagne background instead of purple.
+   Keep the surrounding card in the site's warm charcoal-and-gold palette. */
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift{
+  background:linear-gradient(145deg,#302a24 0%,#24201c 100%)!important;
+}
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-art{
+  background:linear-gradient(145deg,#e8dfd1 0%,#d9cbb8 55%,#eee6da 100%)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
