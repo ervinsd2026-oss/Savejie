@@ -37,7 +37,10 @@ export async function onRequest({request, env}) {
   }
   let destination;
   try { destination = new URL(destinationPath, ORIGIN); } catch { return json({error:"Nederīga satura adrese."},400); }
-  if (destination.origin !== new URL(ORIGIN).origin || destination.pathname !== "/") {
+  const expectedParam = section === "recipes" ? "recipe" : section === "handmade" ? "handmade" : "tip";
+  if (destination.origin !== new URL(ORIGIN).origin || destination.pathname !== "/" ||
+      destination.searchParams.get("section") !== section ||
+      destination.searchParams.get(expectedParam) !== itemId) {
     return json({error:"Nederīga satura adrese."},400);
   }
   const now = new Date();
