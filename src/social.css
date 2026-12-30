@@ -3168,7 +3168,7 @@ html,body,.sj-app{
 .sj-reading-hero span,.sj-horoscope-heading span,.sj-reading-list-heading span{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#e3a34c}
 .sj-reading-hero h1{font-size:30px;line-height:1.15;margin:5px 0}
 .sj-reading-hero p{margin:0;color:var(--sj-muted,#a5a5b0);font-size:13px}
-.sj-reading-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 14px;margin-bottom:8px;scrollbar-width:thin}
+.sj-reading-tabs{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;padding:2px 1px 14px;margin-bottom:8px;scrollbar-width:thin}
 .sj-reading-tabs button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid var(--sj-border,rgba(255,255,255,.1));border-radius:999px;padding:9px 13px;background:var(--sj-card,rgba(255,255,255,.035));color:var(--sj-text,#eee);font-size:12px;font-weight:650;cursor:pointer}
 .sj-reading-tabs button.active{background:rgba(255,151,53,.13);border-color:rgba(255,174,91,.45);color:#ffc477}
 .sj-reading-content,.sj-horoscope-layout{border:1px solid var(--sj-border,rgba(255,255,255,.09));border-radius:20px;background:var(--sj-card,rgba(255,255,255,.025));padding:20px}
