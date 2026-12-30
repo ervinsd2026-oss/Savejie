@@ -22,11 +22,14 @@ export default function BigFarm() {
         </div>
         <div className="sj-big-farm-launch-footer">
           <span>Spēle atvērsies Goodgame Big Farm oficiālajā mājaslapā.</span>
-          <span className="sj-big-farm-image-credit">Attēls: Goodgame Studios · <span>CC BY-SA 4.0</span></span>
+          <span className="sj-big-farm-image-credit">Attēls: Goodgame Studios · CC BY-SA 4.0</span>
           <span className="sj-big-farm-launch-hint">Nospied, lai dotos uz spēli <ExternalLink size={13} /></span>
         </div>
       </a>
-      <a className="sj-big-farm-license" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">Attēla licence: Creative Commons Attribution-ShareAlike 4.0</a>
+      <div className="sj-big-farm-license">
+        Attēla autors: <a href="https://commons.wikimedia.org/wiki/File:Screenshot_Goodgame_Big_Farm.jpg" target="_blank" rel="noopener noreferrer">Goodgame Studios (Wikimedia Commons)</a> ·
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer"> CC BY-SA 4.0</a> · attēls nav pārveidots.
+      </div>
     </section>
   );
 }
