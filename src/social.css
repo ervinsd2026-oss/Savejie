@@ -4373,3 +4373,15 @@ html,body,.sj-app{
 @media(min-width:1837px){
  .sj-header-home{transform:translateX(-197px)!important}
 }
+
+
+/* Gift catalogue: remove the colored card frame and its blue hover state only. */
+.sj-gifts-page .sj-birthday-gift,
+.sj-gifts-page .sj-birthday-gift:hover,
+.sj-gifts-page .sj-birthday-gift:focus,
+.sj-gifts-page .sj-birthday-gift:focus-within{
+  border-color:transparent!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+.sj-gifts-page .sj-birthday-gift:hover{transform:none}
