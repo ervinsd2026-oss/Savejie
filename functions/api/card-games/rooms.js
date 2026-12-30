@@ -1,4 +1,4 @@
-import { currentUser } from "./_auth.js";
+import { currentUser } from "../_auth.js";
 
 const ALLOWED_GAMES = new Set(["duraks","zole","solitaire","hearts","gin-rummy","spades","poker","war","crazy-eights","savejie-challenge"]);
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
