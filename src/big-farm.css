@@ -85,3 +85,14 @@
 
 /* Keep the original label and emphasize it with bold gold lettering. */
 .sj-app .sj-sidebar nav button.sj-big-farm-desktop-only { font-weight: 800 !important; }
+
+
+/* Keep the entire image attribution in one consistent Savējie text color. */
+.sj-big-farm-license,
+.sj-big-farm-license a,
+.sj-big-farm-license a:link,
+.sj-big-farm-license a:visited,
+.sj-big-farm-license a:hover,
+.sj-big-farm-license a:active {
+  color: #8e8378 !important;
+}
