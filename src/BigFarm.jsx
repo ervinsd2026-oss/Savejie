@@ -1,29 +1,28 @@
 import React from 'react';
-import { Sprout, ShieldCheck, ExternalLink } from 'lucide-react';
+import { Sprout, ExternalLink, Play } from 'lucide-react';
 import './big-farm.css';
 
-const PUBLISHER_URL = 'https://publishers.goodgamestudios.com/';
+const GAME_URL = 'https://bigfarm.goodgamestudios.com/';
 
 export default function BigFarm() {
   return (
     <section className="sj-big-farm">
-      <header className="sj-big-farm-hero">
-        <div className="sj-big-farm-copy">
+      <a className="sj-big-farm-launch" href={GAME_URL} target="_blank" rel="noopener noreferrer" aria-label="Spēlēt Lielo fermu Goodgame Big Farm oficiālajā mājaslapā">
+        <div className="sj-big-farm-launch-art">
+          <div className="sj-big-farm-launch-glow" />
           <span className="sj-big-farm-kicker"><Sprout size={15} /> SAVĒJO SPĒĻU PASAULE</span>
-          <h1>Lielā <em>ferma</em></h1>
-          <p>Izveido un attīsti savu saimniecību — sēj, novāc ražu, rūpējies par dzīvniekiem un paplašini savu fermu.</p>
+          <div className="sj-big-farm-launch-copy">
+            <span className="sj-big-farm-original">GOODGAME BIG FARM</span>
+            <h1>Lielā <em>ferma</em></h1>
+            <p>Izveido savu saimniecību, audzē dzīvniekus, novāc ražu, attīsti ēkas un iepazīsties ar citiem spēlētājiem!</p>
+          </div>
+          <span className="sj-big-farm-play"><Play size={18} fill="currentColor" /> SPĒLĒT TAGAD <ExternalLink size={16} /></span>
         </div>
-      </header>
-      <div className="sj-big-farm-stage sj-big-farm-pending">
-        <div className="sj-big-farm-pending-card">
-          <div className="sj-big-farm-pending-icon"><ShieldCheck size={30} /></div>
-          <span>GOODGAME BIG FARM</span>
-          <h2>Spēles pieslēgšana tiek sagatavota</h2>
-          <p>Goodgame Studios ļauj ievietot spēli mājaslapās, izmantojot oficiālo spēles logu. Vispirms Savējiem jāsaņem publicētāja programmas apstiprinājums. Pēc tam spēle būs pieejama šeit lielā izmērā, nepametot Savējo mājaslapu.</p>
-          <a href={PUBLISHER_URL} target="_blank" rel="noopener noreferrer">Goodgame publicētāju programma <ExternalLink size={15} /></a>
+        <div className="sj-big-farm-launch-footer">
+          <span>Spēle atvērsies Goodgame Big Farm oficiālajā mājaslapā.</span>
+          <span className="sj-big-farm-launch-hint">Nospied, lai dotos uz spēli <ExternalLink size={13} /></span>
         </div>
-      </div>
-      <p className="sj-big-farm-note">Pēc Goodgame Studios apstiprinājuma šajā vietā tiks ielādēta pilna spēles versija.</p>
+      </a>
     </section>
   );
 }
