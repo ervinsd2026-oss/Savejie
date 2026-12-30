@@ -200,8 +200,8 @@ async function applyMove(db, room, me, body, players) {
       if(!card)throw new Error("Izvēlētā kārts nav tavā rokā.");
       if(state.drawnFromDiscard&&card.id===state.drawnCardId)throw new Error("Kārti, ko paņēmi no izmestās kaudzes, šajā gājienā izmest nedrīkst.");
       hand.splice(hand.findIndex(c=>c.id===card.id),1);state.discard.push(card);
-      const dead=ginDeadwood(hand),opponent=state.order.find(id=>id!==me.id);
-      if(dead===0||dead<=10){const other=ginDeadwood(state.hands[opponent]);state.winnerId=dead<=other?me.id:opponent;}
+      const dead=ginDeadwood(hand),opponent=state.order.find(id=>id!==me.id),other=ginDeadwood(state.hands[opponent]);
+      if(dead===0||dead<=10){state.winnerId=dead<=other?me.id:opponent;}
       else if(state.stock.length<=2){state.winnerId=dead<=other?me.id:opponent;}
       else{state.turn=(state.turn+1)%state.order.length;state.phase="draw";state.drawnCardId=null;state.drawnFromDiscard=false;}
     }else throw new Error("Nezināma Gin Rummy darbība.");
