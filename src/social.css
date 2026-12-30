@@ -4504,3 +4504,30 @@ html,body,.sj-app{
   color:#f4eadf!important;
 }
 .sj-birthday-send-modal .sj-birthday-payment-note{color:#e6b66e!important}
+
+
+/* Gift catalogue page: remove the remaining purple page/shop background entirely. */
+.sj-birthdays-page.sj-gifts-page{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+.sj-birthdays-page.sj-gifts-page>.sj-birthday-shop{
+  border:1px solid #49372b!important;
+  background:linear-gradient(145deg,#28211f 0%,#1d1b1a 58%,#171719 100%)!important;
+  box-shadow:0 12px 30px #0003!important;
+}
+.sj-birthdays-page.sj-gifts-page .sj-birthday-shop-head,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gifts{
+  background:transparent!important;
+}
+.sj-birthdays-page.sj-gifts-page .sj-birthday-filters button{
+  border-color:#554331!important;
+  background:#211e1d!important;
+  color:#d7c7b5!important;
+}
+.sj-birthdays-page.sj-gifts-page .sj-birthday-filters button.active{
+  border-color:#d0a064!important;
+  background:linear-gradient(120deg,#5b4029,#3b2b20)!important;
+  color:#fff0d9!important;
+  box-shadow:none!important;
+}
