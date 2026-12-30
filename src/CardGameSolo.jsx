@@ -4,7 +4,8 @@ import { RefreshCw, Bot } from 'lucide-react';
 const SUITS=['♠','♥','♦','♣'];
 const RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const red=s=>s==='♥'||s==='♦';
-const value=c=>RANKS.indexOf(c.r);\nconst solRank=c=>c.r==='A'?1:c.r==='K'?13:c.r==='Q'?12:c.r==='J'?11:Number(c.r);
+const value=c=>RANKS.indexOf(c.r);
+const solRank=c=>c.r==='A'?1:c.r==='K'?13:c.r==='Q'?12:c.r==='J'?11:Number(c.r);
 const deck=()=>SUITS.flatMap(s=>RANKS.map(r=>({id:r+s,r,s}))).sort(()=>Math.random()-.5);
 function PlayingCard({card,back=false,onClick,selected=false}) {
  return <button type="button" className={'sjcg-card '+(back?'back':red(card?.s)?'red':'')+(selected?' selected':'')} onClick={onClick} disabled={!onClick}>
