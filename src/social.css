@@ -4702,3 +4702,37 @@ html,body,.sj-app{
     z-index:10002!important;
   }
 }
+
+
+/* Mobile page scrolling: keep the document itself as the vertical scroll surface.
+   Fixed bottom navigation and the mobile drawer remain independently positioned. */
+@media (max-width:700px){
+  html{
+    height:auto!important;
+    min-height:100%!important;
+    overflow-x:clip!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+  }
+  body{
+    position:relative!important;
+    height:auto!important;
+    min-height:100dvh!important;
+    overflow-x:clip!important;
+    overflow-y:visible!important;
+    touch-action:pan-y;
+  }
+  #root,
+  .sj-app,
+  .sj-layout,
+  .sj-main{
+    height:auto!important;
+    min-height:0!important;
+    overflow-y:visible!important;
+    touch-action:pan-y;
+  }
+  #root{min-height:100dvh!important;}
+  .sj-app{min-height:100dvh!important;}
+  .sj-layout{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important;}
+}
