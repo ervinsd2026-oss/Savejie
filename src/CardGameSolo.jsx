@@ -57,4 +57,30 @@ function GinRummy(){
  return <div className="sjcg-table"><div className="sjcg-war-score"><span><Bot size={15}/> Dators <b>{g?.bot.length??10} kārtis</b></span><span>Raunds {g?.round??0}</span><span>Tavas kārtis <b>{g?.you.length??10}</b></span></div><div className="sjcg-middle"><div className="sjcg-pile"><small>IZMESTĀS</small>{top?<PlayingCard card={top}/>:<span>—</span>}</div><div className="sjcg-pile"><small>KAVA · {g?.stock.length??31}</small><button className="sjcg-deck" disabled={!g||g.phase!=='draw'||g.over||!g.stock.length} onClick={()=>draw(false)}>✦</button></div><button className="sjcg-room-leave" disabled={!g||g.phase!=='draw'||g.over||!g.discard.length} onClick={()=>draw(true)}>Paņemt izmesto</button></div><p className="sjcg-notice">{g?.over?(g.winner==='you'?'🏆 Tu uzvarēji!':g.winner==='bot'?'Dators uzvarēja.':'Neizšķirts.'):notice}</p><div className="sjcg-player-label"><b>Tavas kārtis</b><span>Neizmantotie punkti: {score}</span></div><div className="sjcg-hand">{(g?.you||[]).map(c=><PlayingCard key={c.id} card={c} selected={picked===c.id} onClick={()=>g?.phase==='discard'&&setPicked(c.id)}/>)}</div><div className="sjcg-actions"><button onClick={start}><RefreshCw size={15}/> {g?'Jauna spēle':'Sākt Gin Rummy'}</button><button className="secondary" disabled={!g||g.phase!=='discard'||!picked||g.over} onClick={discard}>Izmest izvēlēto kārti</button></div><small className="sjcg-rules">Izveido vienāda ranga komplektus vai vismaz trīs secīgas viena masta kārtis. Dūzis skaitās 1, bildes — 10. Ja neizmantoto punktu summa ir 10 vai mazāk, vari pieteikt spēles beigas.</small></div>;
 }
 
-export default function CardGameSolo({gameId}) { return gameId==='war'?<War/>:gameId==='solitaire'?<Solitaire/>:gameId==='gin-rummy'?<GinRummy/>:null; }
+
+const pokerRank=c=>c.r==='A'?14:c.r==='K'?13:c.r==='Q'?12:c.r==='J'?11:Number(c.r);
+function evaluatePoker(hand){
+ const vals=hand.map(pokerRank).sort((a,b)=>b-a),counts={};hand.forEach(c=>counts[c.r]=(counts[c.r]||0)+1);
+ const groups=Object.entries(counts).map(([r,n])=>({r,n,v:pokerRank({r})})).sort((a,b)=>b.n-a.n||b.v-a.v);
+ const flush=hand.every(c=>c.s===hand[0].s),unique=[...new Set(vals)].sort((a,b)=>b-a);
+ let straight=unique.length===5&&unique[0]-unique[4]===4?unique[0]:0;if(unique.join(',')==='14,5,4,3,2')straight=5;
+ let rank=0,tie=vals,label='Augstā kārts';
+ if(straight&&flush){rank=8;tie=[straight];label='Straight flush';}
+ else if(groups[0].n===4){rank=7;tie=[groups[0].v,groups[1].v];label='Četras vienādas';}
+ else if(groups[0].n===3&&groups[1].n===2){rank=6;tie=[groups[0].v,groups[1].v];label='Full house';}
+ else if(flush){rank=5;tie=vals;label='Flush';}
+ else if(straight){rank=4;tie=[straight];label='Straight';}
+ else if(groups[0].n===3){rank=3;tie=[groups[0].v,...groups.slice(1).map(x=>x.v)];label='Trīs vienādas';}
+ else if(groups[0].n===2&&groups[1].n===2){rank=2;tie=[Math.max(groups[0].v,groups[1].v),Math.min(groups[0].v,groups[1].v),groups[2].v];label='Divi pāri';}
+ else if(groups[0].n===2){rank=1;tie=[groups[0].v,...groups.slice(1).map(x=>x.v)];label='Pāris';}
+ return {rank,tie,label};
+}
+function comparePoker(a,b){if(a.rank!==b.rank)return a.rank>b.rank?1:-1;for(let i=0;i<Math.max(a.tie.length,b.tie.length);i++){const x=a.tie[i]||0,y=b.tie[i]||0;if(x!==y)return x>y?1:-1;}return 0;}
+function Poker(){
+ const [g,setG]=useState(null),[hold,setHold]=useState([]),[notice,setNotice]=useState('Sāc piecu kāršu pokeru bez naudas likmēm.');
+ const start=()=>{const d=deck();setG({you:d.slice(0,5),bot:d.slice(5,10),stock:d.slice(10),over:false,result:null});setHold([]);setNotice('Atzīmē kārtis, kuras vēlies paturēt, un nomaini pārējās.');};
+ const exchange=()=>{if(!g||g.over)return;const stock=[...g.stock],you=[...g.you.filter(c=>hold.includes(c.id))],bot=[...g.bot];const counts={};bot.forEach(c=>counts[c.r]=(counts[c.r]||0)+1);const keep=bot.filter(c=>counts[c.r]>=2);const botKept=keep.length?keep:bot.slice(0,1);const botNew=bot.filter(c=>!botKept.some(k=>k.id===c.id));const newYou=[...you,...stock.splice(0,5-you.length)],newBot=[...botKept,...stock.splice(0,5-botKept.length)];const a=evaluatePoker(newYou),b=evaluatePoker(newBot),cmp=comparePoker(a,b),result=cmp===0?'Neizšķirts':cmp>0?'Tu uzvarēji!':'Dators uzvarēja.';setG({...g,you:newYou,bot:newBot,stock,over:true,result,youRank:a.label,botRank:b.label,winner:cmp});setHold([]);setNotice(result);};
+ return <div className="sjcg-table"><div className="sjcg-war-score"><span><Bot size={15}/> Dators</span><span>Piecu kāršu pokers</span><span>Tu</span></div><div className="sjcg-opponent">{(g?.bot||Array.from({length:5})).map((c,i)=><PlayingCard key={i} back={!g?.over} card={c}/>)}</div>{g?.over&&<p className="sjcg-notice">Dators: {g.botRank} · Tu: {g.youRank} · {g.result}</p>}<div className="sjcg-player-label"><b>Tavas kārtis</b><span>Atzīmē, kuras paturēt</span></div><div className="sjcg-hand">{(g?.you||[]).map(c=><PlayingCard key={c.id} card={c} selected={hold.includes(c.id)} onClick={()=>!g?.over&&setHold(v=>v.includes(c.id)?v.filter(x=>x!==c.id):[...v,c.id])}/>)}</div><div className="sjcg-actions"><button onClick={start}><RefreshCw size={15}/> {g?'Jauna spēle':'Sākt spēli'}</button><button className="secondary" disabled={!g||g.over} onClick={exchange}>Nomainīt kārtis</button></div><small className="sjcg-rules">Izvēlies kārtis, kuras paturēt. Pārējās nomaini; dators izvēlas savas kārtis. Uzvar labākā piecu kāršu kombinācija. Bez likmēm un naudas spēles.</small></div>;
+}
+
+export default function CardGameSolo({gameId}) { return gameId==='war'?<War/>:gameId==='solitaire'?<Solitaire/>:gameId==='gin-rummy'?<GinRummy/>:gameId==='poker'?<Poker/>:null; }
