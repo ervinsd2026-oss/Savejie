@@ -35,6 +35,40 @@ const code = () => {
 const SUITS=["♠","♥","♦","♣"], RANKS=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
 const shuffledDeck=()=>SUITS.flatMap(s=>RANKS.map(r=>({id:r+s,r,s}))).sort(()=>Math.random()-.5);
 const rank=c=>RANKS.indexOf(c.r);
+const cardPoints=c=>c.r==='A'?1:['J','Q','K'].includes(c.r)?10:Number(c.r);
+function ginDeadwood(hand){
+  const used=new Set(),groups={};
+  hand.forEach(c=>(groups[c.r]??=[]).push(c));
+  Object.values(groups).filter(g=>g.length>=3).forEach(g=>g.forEach(c=>used.add(c.id)));
+  for(const suit of SUITS){
+    const run=hand.filter(c=>c.s===suit&&!used.has(c.id)).sort((a,b)=>rank(a)-rank(b));
+    let seq=[];
+    for(const card of run){
+      if(!seq.length||rank(card)===rank(seq[seq.length-1])+1)seq.push(card);
+      else{if(seq.length>=3)seq.forEach(c=>used.add(c.id));seq=[card];}
+    }
+    if(seq.length>=3)seq.forEach(c=>used.add(c.id));
+  }
+  return hand.filter(c=>!used.has(c.id)).reduce((n,c)=>n+cardPoints(c),0);
+}
+function pokerValue(c){return c.r==='A'?14:c.r==='K'?13:c.r==='Q'?12:c.r==='J'?11:Number(c.r);}
+function pokerHand(hand){
+  const vals=hand.map(pokerValue).sort((a,b)=>b-a),counts={};hand.forEach(c=>counts[c.r]=(counts[c.r]||0)+1);
+  const groups=Object.entries(counts).map(([r,n])=>({n,v:pokerValue({r})})).sort((a,b)=>b.n-a.n||b.v-a.v);
+  const flush=hand.every(c=>c.s===hand[0].s),unique=[...new Set(vals)].sort((a,b)=>b-a);
+  let straight=unique.length===5&&unique[0]-unique[4]===4?unique[0]:0;if(unique.join(',')==='14,5,4,3,2')straight=5;
+  if(straight&&flush)return {rank:8,tie:[straight],label:'Straight flush'};
+  if(groups[0].n===4)return {rank:7,tie:[groups[0].v,groups[1].v],label:'Četras vienādas'};
+  if(groups[0].n===3&&groups[1].n===2)return {rank:6,tie:[groups[0].v,groups[1].v],label:'Full house'};
+  if(flush)return {rank:5,tie:vals,label:'Flush'};
+  if(straight)return {rank:4,tie:[straight],label:'Straight'};
+  if(groups[0].n===3)return {rank:3,tie:[groups[0].v,...groups.slice(1).map(x=>x.v)],label:'Trīs vienādas'};
+  if(groups[0].n===2&&groups[1].n===2)return {rank:2,tie:[Math.max(groups[0].v,groups[1].v),Math.min(groups[0].v,groups[1].v),groups[2].v],label:'Divi pāri'};
+  if(groups[0].n===2)return {rank:1,tie:[groups[0].v,...groups.slice(1).map(x=>x.v)],label:'Pāris'};
+  return {rank:0,tie:vals,label:'Augstā kārts'};
+}
+function comparePoker(a,b){if(a.rank!==b.rank)return a.rank>b.rank?1:-1;for(let i=0;i<Math.max(a.tie.length,b.tie.length);i++){const x=a.tie[i]||0,y=b.tie[i]||0;if(x!==y)return x>y?1:-1;}return 0;}
+
 async function roomView(db, room, viewerId) {
   const result=await db.prepare(`SELECT p.user_id AS id,p.seat,u.username,u.display_name,u.avatar_url
     FROM card_game_room_players p JOIN users u ON u.id=p.user_id
@@ -47,6 +81,10 @@ async function roomView(db, room, viewerId) {
       game={type:"war",round:state.round,pot:state.pot.length,players:players.map(p=>({id:p.id,seat:p.seat,cards:state.hands[p.id]?.length||0,revealed:state.revealed[p.id]||state.lastBattle?.[p.id]||null})),myCards:state.hands[viewerId]?.length||0,hasRevealed:!!state.revealed[viewerId],winnerId:state.winnerId||null};
     } else if (["crazy-eights","savejie-challenge"].includes(room.game_id)) {
       game={type:"crazy-eights",top:state.discard.at(-1),activeSuit:state.activeSuit,deckCount:state.deck.length,currentPlayerId:state.order[state.turn],winnerId:state.winnerId||null,hasDrawn:!!state.drawnCardId,drawnCardId:state.drawnCardId||null,players:players.map(p=>({id:p.id,seat:p.seat,cards:state.hands[p.id]?.length||0})),myHand:state.hands[viewerId]||[],canPlay:(state.hands[viewerId]||[]).some(c=>c.s===state.activeSuit||c.r===state.discard.at(-1)?.r||c.r==="8"),canPass:!!state.drawnCardId||(!state.deck.length&&!(state.hands[viewerId]||[]).some(c=>c.s===state.activeSuit||c.r===state.discard.at(-1)?.r||c.r==="8"))};
+    } else if (room.game_id==="gin-rummy") {
+      game={type:"gin-rummy",top:state.discard.at(-1),deckCount:state.stock.length,currentPlayerId:state.order[state.turn],phase:state.phase,winnerId:state.winnerId||null,drawnCardId:state.drawnCardId||null,players:players.map(p=>({id:p.id,seat:p.seat,cards:state.hands[p.id]?.length||0,deadwood:ginDeadwood(state.hands[p.id]||[])})),myHand:state.hands[viewerId]||[],myDeadwood:ginDeadwood(state.hands[viewerId]||[])};
+    } else if (room.game_id==="poker") {
+      game={type:"poker",players:players.map(p=>({id:p.id,seat:p.seat,cards:state.hands[p.id]?.length||0,exchanged:!!state.exchanged[p.id],handLabel:state.results?.[p.id]?.label||null})),myHand:state.hands[viewerId]||[],myExchanged:!!state.exchanged[viewerId],allExchanged:players.every(p=>state.exchanged[p.id]),winnerId:state.winnerId||null,deckCount:state.stock.length};
     }
   }
   return {...room,game_state:undefined,viewerId,players,game};
@@ -63,6 +101,16 @@ function startGame(gameId, players) {
     for (const id of order) hands[id]=deck.splice(0,handSize);
     const first=deck.shift();
     return {hands,deck,discard:[first],activeSuit:first.s,order,turn:0,drawnCardId:null,winnerId:null};
+  }
+  if (gameId==="gin-rummy") {
+    if(players.length!==2)throw new Error("Gin Rummy tiešsaistē spēlē divi dalībnieki.");
+    const hands={};for(const id of order)hands[id]=deck.splice(0,10);
+    return {hands,stock:deck.slice(0,-1),discard:[deck.at(-1)],order,turn:0,phase:"draw",drawnCardId:null,drawnFromDiscard:false,winnerId:null};
+  }
+  if (gameId==="poker") {
+    if(players.length!==2)throw new Error("Pokeru tiešsaistē spēlē divi dalībnieki.");
+    const hands={};for(const id of order)hands[id]=deck.splice(0,5);
+    return {hands,stock:deck,order,exchanged:{},winnerId:null,results:null};
   }
   throw new Error("Tiešsaistes režīms šai spēlei vēl nav pieejams. Pašlaik tiešsaistē var spēlēt Karu un Crazy Eights.");
 }
@@ -133,6 +181,45 @@ async function applyMove(db, room, me, body, players) {
       if (drawn&&(drawn.s===state.activeSuit||drawn.r===top.r||drawn.r==="8")) throw new Error("Paņemto kārti vari izspēlēt.");
       state.drawnCardId=null; state.turn=(state.turn+1)%state.order.length;
     } else throw new Error("Nezināma spēles darbība.");
+  } else if (room.game_id==="gin-rummy") {
+    if(state.winnerId)throw new Error("Spēle jau ir beigusies.");
+    if(state.order[state.turn]!==me.id)throw new Error("Pagaidi savu kārtu.");
+    if(body.action==="draw"){
+      if(state.phase!=="draw")throw new Error("Vispirms izmet kārti.");
+      if(body.source==="discard"){
+        if(!state.discard.length)throw new Error("Nav kāršu izmestajā kaudzē.");
+        const card=state.discard.pop();state.hands[me.id].push(card);state.drawnCardId=card.id;state.drawnFromDiscard=true;
+      }else{
+        if(!state.stock.length){const winner=state.order.reduce((best,id)=>ginDeadwood(state.hands[id])<ginDeadwood(state.hands[best])?id:best,state.order[0]);state.winnerId=winner;}
+        else{const card=state.stock.shift();state.hands[me.id].push(card);state.drawnCardId=card.id;state.drawnFromDiscard=false;}
+      }
+      state.phase="discard";
+    }else if(body.action==="discard"){
+      if(state.phase!=="discard")throw new Error("Vispirms paņem kārti.");
+      const hand=state.hands[me.id],card=hand.find(c=>c.id===String(body.cardId||""));
+      if(!card)throw new Error("Izvēlētā kārts nav tavā rokā.");
+      if(state.drawnFromDiscard&&card.id===state.drawnCardId)throw new Error("Kārti, ko paņēmi no izmestās kaudzes, šajā gājienā izmest nedrīkst.");
+      hand.splice(hand.findIndex(c=>c.id===card.id),1);state.discard.push(card);
+      const dead=ginDeadwood(hand),opponent=state.order.find(id=>id!==me.id);
+      if(dead===0||dead<=10){const other=ginDeadwood(state.hands[opponent]);state.winnerId=dead<=other?me.id:opponent;}
+      else if(state.stock.length<=2){state.winnerId=dead<=other?me.id:opponent;}
+      else{state.turn=(state.turn+1)%state.order.length;state.phase="draw";state.drawnCardId=null;state.drawnFromDiscard=false;}
+    }else throw new Error("Nezināma Gin Rummy darbība.");
+  } else if (room.game_id==="poker") {
+    if(state.winnerId)throw new Error("Spēle jau ir beigusies.");
+    if(body.action!=="exchange")throw new Error("Nezināma pokera darbība.");
+    if(state.exchanged[me.id])throw new Error("Tu jau esi nomainījis kārtis.");
+    const hand=state.hands[me.id],keep=Array.isArray(body.keepIds)?body.keepIds.map(String):[];
+    if(keep.length>5||keep.some(id=>!hand.some(c=>c.id===id)))throw new Error("Izvēlēto kāršu saraksts nav derīgs.");
+    const kept=hand.filter(c=>keep.includes(c.id)),newCards=hand.filter(c=>!keep.includes(c.id));
+    state.stock=state.stock.filter(c=>!newCards.some(x=>x.id===c.id));
+    state.hands[me.id]=[...kept,...state.stock.splice(0,5-kept.length)];
+    state.exchanged[me.id]=true;
+    if(state.order.every(id=>state.exchanged[id])){
+      state.results={};for(const id of state.order)state.results[id]=pokerHand(state.hands[id]);
+      const cmp=comparePoker(state.results[state.order[0]],state.results[state.order[1]]);
+      state.winnerId=cmp===0?"tie":state.order[cmp>0?0:1];
+    }
   } else throw new Error("Šīs spēles tiešsaistes režīms vēl nav pieejams.");
   await db.prepare("UPDATE card_game_rooms SET game_state=?,status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?")
     .bind(JSON.stringify(state),state.winnerId?"finished":"playing",room.id).run();
