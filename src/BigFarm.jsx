@@ -11,7 +11,6 @@ export default function BigFarm() {
       <a className="sj-big-farm-launch" href={GAME_URL} target="_blank" rel="noopener noreferrer" aria-label="Spēlēt Lielo fermu Goodgame Big Farm oficiālajā mājaslapā">
         <div className="sj-big-farm-launch-art">
           <img className="sj-big-farm-launch-image" src={GAME_IMAGE} alt="Goodgame Big Farm spēles saimniecības ekrānattēls" />
-          <div className="sj-big-farm-launch-glow" />
           <span className="sj-big-farm-kicker"><Sprout size={15} /> SAVĒJO SPĒĻU PASAULE</span>
           <div className="sj-big-farm-launch-copy">
             <span className="sj-big-farm-original">GOODGAME BIG FARM</span>
