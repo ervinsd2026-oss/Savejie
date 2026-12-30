@@ -4385,3 +4385,17 @@ html,body,.sj-app{
   outline:0!important;
 }
 .sj-gifts-page .sj-birthday-gift:hover{transform:none}
+
+
+/* Definitively remove only the OUTER frame from gift catalogue cards. */
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift:hover,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift:focus,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift:focus-within{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift:hover{
+  transform:none!important;
+}
