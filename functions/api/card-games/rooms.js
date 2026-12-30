@@ -49,7 +49,7 @@ async function roomView(db, room, viewerId) {
       game={type:"crazy-eights",top:state.discard.at(-1),activeSuit:state.activeSuit,deckCount:state.deck.length,currentPlayerId:state.order[state.turn],winnerId:state.winnerId||null,hasDrawn:!!state.drawnCardId,drawnCardId:state.drawnCardId||null,players:players.map(p=>({id:p.id,seat:p.seat,cards:state.hands[p.id]?.length||0})),myHand:state.hands[viewerId]||[],canPlay:(state.hands[viewerId]||[]).some(c=>c.s===state.activeSuit||c.r===state.discard.at(-1)?.r||c.r==="8")};
     }
   }
-  return {...room,game_state:undefined,players,game};
+  return {...room,game_state:undefined,viewerId,players,game};
 }
 function startGame(gameId, players) {
   const deck=shuffledDeck(), order=players.map(p=>p.id);
