@@ -18,9 +18,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* The authenticated app keeps its existing grid and exact content structure. */
 .sj-app{
   background:
-    radial-gradient(ellipse at 48% -14%,rgba(105,72,40,.22),transparent 38%),
-    radial-gradient(ellipse at 100% 52%,rgba(92,65,48,.09),transparent 32%),
+    linear-gradient(180deg,rgba(12,13,17,.62) 0%,rgba(12,13,17,.72) 42%,rgba(12,13,17,.82) 100%),
+    url("https://images.pexels.com/photos/33830451/pexels-photo-33830451/free-photo-of-aerial-view-of-riga-latvia-s-historic-center.jpeg?auto=compress&dpr=1&w=1920") center top / cover fixed,
     #101012!important;
+}
+@media(max-width:700px){
+  .sj-app{background-attachment:scroll!important;background-position:center top!important;}
 }
 .sj-top{
   background:rgba(19,19,21,.88)!important;
@@ -82,7 +85,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .sj-app .sj-profile-page,
 .sj-app .sj-placeholder,
 .sj-app .sj-empty{
-  background:var(--sav-card-bg)!important;
+  background-color:rgba(27,27,31,.98)!important;
 }
 .sj-app .sj-post,
 .sj-app [class*="card"]:not(.sj-story-card):not(.sj-avatar){
