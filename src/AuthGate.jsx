@@ -4,6 +4,25 @@ import './auth.css'
 import { EUROPEAN_COUNTRIES } from './countryTimeZones.js'
 
 const SHARED_RETURN_KEY = 'savejie_shared_return'
+function safeSharedReturnUrl(value){
+ if(typeof value!=='string'||value.length>500)return null
+ try{
+  const url=new URL(value,window.location.origin)
+  if(url.origin!==window.location.origin)return null
+  const params=new URLSearchParams(url.search),push=params.get('push')
+  if(push==='feed'||push==='story'){
+   const key=push==='feed'?'post':'story',id=params.get(key)
+   if(!id||! /^[a-zA-Z0-9_-]{1,120}$/.test(id))return null
+   return url.pathname+'?'+new URLSearchParams({push,[key]:id}).toString()+url.hash
+  }
+  const section=params.get('section')
+  const key=section==='recipes'?'recipe':section==='handmade'?'handmade':section==='practical-tips'?'tip':null
+  if(!key)return null
+  const id=params.get(key)
+  if(!id||! /^[a-zA-Z0-9_-]{1,120}$/.test(id))return null
+  return url.pathname+'?'+new URLSearchParams({section,[key]:id}).toString()+url.hash
+ }catch{return null}
+}
 function getSharedReturnUrl(){
  const params=new URLSearchParams(window.location.search)
  const push=params.get('push')
@@ -23,7 +42,7 @@ function getSharedReturnUrl(){
  return window.location.pathname+'?'+clean.toString()+window.location.hash
 }
 function restoreSharedReturnUrl(){
- const target=getSharedReturnUrl()||window.sessionStorage.getItem(SHARED_RETURN_KEY)
+ const target=getSharedReturnUrl()||safeSharedReturnUrl(window.sessionStorage.getItem(SHARED_RETURN_KEY))
  if(target)window.history.replaceState({},'',target)
  else window.history.replaceState({},'',window.location.pathname)
  window.sessionStorage.removeItem(SHARED_RETURN_KEY)
@@ -72,9 +91,11 @@ export default function AuthGate({ children }) {
   useEffect(()=>{
     const params=new URLSearchParams(window.location.search)
     const verifyToken=params.get('verify')
+    const verificationReturn=safeSharedReturnUrl(params.get('return'))
     const initialize=async()=>{
       const sharedDestination=getSharedReturnUrl()
       if(sharedDestination)window.sessionStorage.setItem(SHARED_RETURN_KEY,sharedDestination)
+      else if(verificationReturn)window.sessionStorage.setItem(SHARED_RETURN_KEY,verificationReturn)
       if(verifyToken){
         try{
           const response=await fetch('/api/auth/verify-email',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({token:verifyToken})})
@@ -157,7 +178,7 @@ export default function AuthGate({ children }) {
           if(!countryCode) throw new Error('Izvēlies savu dzīvesvietas valsti.')
           if(!form.termsAccepted || !form.privacyAccepted) throw new Error('Lai turpinātu, jāpiekrīt Noteikumiem un Privātuma politikai.')
         }
-        const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(mode==='register'?{...form,countryCode,phoneNumber:phoneCountryCode+form.phoneNumber}:form)})
+        const response=await fetch(mode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(mode==='register'?{...form,countryCode,phoneNumber:phoneCountryCode+form.phoneNumber,returnPath:getSharedReturnUrl()}:form)})
         const data=await readApiResponse(response)
         if(mode==='register' && data.verificationRequired){
           setMode('login')
@@ -182,7 +203,7 @@ export default function AuthGate({ children }) {
   const resendVerification=async()=>{
     setBusy(true);setError('');setNotice('')
     try{
-      const response=await fetch('/api/auth/resend-verification',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({email:form.email,password:form.password})})
+      const response=await fetch('/api/auth/resend-verification',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({email:form.email,password:form.password,returnPath:getSharedReturnUrl()})})
       const data=await readApiResponse(response)
       setNotice(data.message||'Nosūtījām jaunu apstiprinājuma saiti. Pārbaudi savu e-pastu.')
     }catch(err){setError(err.message||'Neizdevās nosūtīt apstiprinājuma e-pastu.')}
