@@ -39,7 +39,7 @@ export async function onRequest({ request }) {
   for (let attempt = 0; attempt < 4; attempt++) {
     upstream = await fetch(target.toString(), {
       method: "GET",
-      headers: { "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" },
+      headers: { "Accept": "image/jpeg,image/png,image/gif,image/*;q=0.8,*/*;q=0.5" },
       redirect: "manual"
     });
     if (upstream.status < 300 || upstream.status >= 400) break;
