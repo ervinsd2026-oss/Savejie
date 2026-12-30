@@ -8,7 +8,7 @@ export function freshFarm(user) {
     ownerId: user.id, ownerName: user.display_name || user.username || "Spēlētājs",
     level: 1, xp: 0, coins: 120, gems: 0,
     inventory: { wheat_seed: 8, carrot_seed: 5, corn_seed: 0, wheat: 0, carrot: 0, corn: 0 },
-    plots: Array.from({ length: 9 }, (_, i) => ({ id: i + 1, crop: null, plantedAt: null, wateredAt: null })),
+    plots: Array.from({ length: 16 }, (_, i) => ({ id: i + 1, crop: null, plantedAt: null, wateredAt: null })),
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
   };
 }
@@ -20,7 +20,7 @@ export async function ensureFarm(db, user) {
     updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
   )`).run();
   const existing = await db.prepare("SELECT state_json,version FROM farm_players WHERE user_id=?").bind(user.id).first();
-  if (existing) return { state: JSON.parse(existing.state_json), version: existing.version };
+  if (existing) {\n    const state = JSON.parse(existing.state_json);\n    if (!Array.isArray(state.plots)) state.plots = [];\n    while (state.plots.length < 16) state.plots.push({ id: state.plots.length + 1, crop: null, plantedAt: null, wateredAt: null });\n    return { state, version: existing.version };\n  }
   const state = freshFarm(user);
   await db.prepare("INSERT OR IGNORE INTO farm_players (user_id,state_json,version) VALUES (?,?,1)").bind(user.id, JSON.stringify(state)).run();
   const created = await db.prepare("SELECT state_json,version FROM farm_players WHERE user_id=?").bind(user.id).first();
