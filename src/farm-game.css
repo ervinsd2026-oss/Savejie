@@ -16,3 +16,20 @@
 .sj-farm-shop{display:grid;gap:8px}.sj-farm-shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border-radius:10px;background:#263b2c;color:#f8eed5;font-size:13px}.sj-farm-shop-row span{display:flex;align-items:center;gap:7px}
 .sj-farm-message{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#253d2d;color:#ffe6ad;font-size:13px}.sj-farm-message.error{background:#542d2a;color:#ffd2c8}.sj-farm-hint{margin:10px 0 0;color:#c1cdbd;font-size:12px;line-height:1.5}.sj-farm-action{margin-top:5px}
 @media(max-width:680px){.sj-farm-panels{grid-template-columns:1fr}.sj-farm-map-viewport{max-height:560px}.sj-farm-map{min-height:480px}.sj-farm-title h1{font-size:25px}.sj-farm-stat{padding:7px 9px;font-size:12px}.sj-farm-level{align-items:flex-start;flex-direction:column}.sj-farm-level .sj-farm-progress{width:100%;flex:auto}}
+
+.sj-farm-livestock{margin-top:16px;padding:16px;border:1px solid #b18b4d55;border-radius:15px;background:linear-gradient(145deg,#1b3026,#14231d)}
+.sj-farm-livestock-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.sj-farm-livestock-head h2{margin:0;color:#ffe2a0;font-size:19px}
+.sj-farm-livestock-head p{margin:4px 0 0;color:#c1cdbd;font-size:12px}
+.sj-farm-livestock-head>span{padding:7px 10px;border:1px solid #d5b66b55;border-radius:9px;color:#ffe7b0;font-size:12px;font-weight:800}
+.sj-farm-animal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.sj-farm-animal-card,.sj-farm-owned-animal{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #b18b4d44;border-radius:11px;background:#24382c}
+.sj-farm-animal-icon,.sj-farm-owned-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:10px;background:#344b36;font-size:25px}
+.sj-farm-animal-info,.sj-farm-owned-info{display:grid;gap:3px;min-width:0;flex:1}
+.sj-farm-animal-info strong,.sj-farm-owned-info strong{color:#fff0ca;font-size:13px}
+.sj-farm-animal-info small,.sj-farm-owned-info small{color:#c1cdbd;font-size:11px}
+.sj-farm-animal-card button,.sj-farm-owned-animal button,.sj-farm-product-stock button{border:1px solid #d8b76a66;border-radius:8px;padding:7px 9px;background:linear-gradient(180deg,#806334,#5d4827);color:#fff3d4;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.sj-farm-animal-card button:disabled,.sj-farm-owned-animal button:disabled,.sj-farm-product-stock button:disabled{opacity:.4;cursor:not-allowed}
+.sj-farm-owned-animals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.sj-farm-product-stock{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #b18b4d33;color:#f8eed5;font-size:12px}
+@media(max-width:760px){.sj-farm-animal-grid{grid-template-columns:1fr}.sj-farm-owned-animals{grid-template-columns:1fr}.sj-farm-animal-card,.sj-farm-owned-animal{flex-wrap:wrap}.sj-farm-animal-card button,.sj-farm-owned-animal button{margin-left:auto}}
