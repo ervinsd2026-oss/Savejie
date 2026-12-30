@@ -4652,3 +4652,53 @@ html,body,.sj-app{
     pointer-events:auto!important;
   }
 }
+
+
+/* Mobile drawer: guarantee a real, vertically scrollable touch area on phones. */
+@media (max-width:700px){
+  .sj-sidebar.open{
+    position:fixed!important;
+    top:62px!important;
+    bottom:auto!important;
+    left:0!important;
+    right:auto!important;
+    width:min(300px,86vw)!important;
+    height:calc(100dvh - 62px)!important;
+    max-height:calc(100dvh - 62px)!important;
+    min-height:0!important;
+    display:block!important;
+    overflow-x:hidden!important;
+    overflow-y:scroll!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:contain!important;
+    touch-action:pan-y!important;
+    pointer-events:auto!important;
+    z-index:10001!important;
+    box-sizing:border-box!important;
+  }
+  .sj-sidebar.open > .sj-mini-profile,
+  .sj-sidebar.open > nav,
+  .sj-sidebar.open > .sj-side-bottom{
+    flex:none!important;
+    min-height:max-content!important;
+    touch-action:pan-y!important;
+  }
+  .sj-sidebar.open nav{
+    display:grid!important;
+    width:100%!important;
+    overflow:visible!important;
+  }
+  .sj-sidebar.open nav button,
+  .sj-sidebar.open .sj-side-bottom button{
+    touch-action:pan-y!important;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  .sj-sidebar-backdrop{
+    z-index:10000!important;
+    touch-action:manipulation!important;
+  }
+  .sj-top>.sj-menu{
+    z-index:10002!important;
+  }
+}
