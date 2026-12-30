@@ -182,7 +182,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 /* Left profile and navigation rail: round the complete panel around the banner and menu. */
-.sj-app > aside.sj-sidebar{
+.sj-app .sj-layout > aside.sj-sidebar{
   box-sizing:border-box!important;
   min-width:0!important;
   border:1px solid rgba(222,181,119,.30)!important;
@@ -192,15 +192,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   overflow:hidden!important;
   background-clip:padding-box!important;
 }
-.sj-app > aside.sj-sidebar > .sj-mini-profile{
+.sj-app .sj-layout > aside.sj-sidebar > .sj-mini-profile{
   border-radius:inherit!important;
   overflow:hidden!important;
 }
-.sj-app > aside.sj-sidebar > nav{
+.sj-app .sj-layout > aside.sj-sidebar > nav{
   border-radius:0 0 22px 22px!important;
 }
 @media(max-width:700px){
-  .sj-app > aside.sj-sidebar{
+  .sj-app .sj-layout > aside.sj-sidebar{
     border-radius:21px!important;
   }
 }
