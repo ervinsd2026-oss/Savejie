@@ -181,28 +181,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
-
-/* Refined right-side widgets: consistent rounded corners and perfectly aligned borders. */
-.sj-app .sj-right .sj-right-card,
-.sj-app .sj-right-top-widgets > .sj-right-card{
-  box-sizing:border-box!important;
-  border:1px solid rgba(222,181,119,.24)!important;
-  border-radius:18px!important;
-  overflow:hidden!important;
-  background-clip:padding-box!important;
-  box-shadow:0 10px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035)!important;
-}
-.sj-app .sj-right .sj-right-card::before,
-.sj-app .sj-right .sj-right-card::after{
-  border-radius:inherit;
-}
-
-
-/* Outer right-hand menu rail: round the entire panel, not only its inner cards. */
-.sj-app > aside.sj-right{
+/* Left profile and navigation rail: round the complete panel around the banner and menu. */
+.sj-app > aside.sj-sidebar{
   box-sizing:border-box!important;
   min-width:0!important;
-  padding:14px!important;
   border:1px solid rgba(222,181,119,.30)!important;
   border-radius:24px!important;
   background:linear-gradient(155deg,rgba(35,33,35,.97),rgba(19,19,22,.97))!important;
@@ -210,17 +192,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   overflow:hidden!important;
   background-clip:padding-box!important;
 }
-.sj-app > aside.sj-right > .sj-right-top-widgets{
-  min-width:0!important;
-  border-radius:18px!important;
+.sj-app > aside.sj-sidebar > .sj-mini-profile{
+  border-radius:inherit!important;
+  overflow:hidden!important;
 }
-.sj-app > aside.sj-right .sj-right-card{
-  box-sizing:border-box!important;
-  border-radius:18px!important;
+.sj-app > aside.sj-sidebar > nav{
+  border-radius:0 0 22px 22px!important;
 }
 @media(max-width:700px){
-  .sj-app > aside.sj-right{
-    padding:11px!important;
+  .sj-app > aside.sj-sidebar{
     border-radius:21px!important;
   }
 }
