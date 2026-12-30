@@ -24,7 +24,7 @@ export default function CardGamesOnline({gameId}) {
  const myTurn=room?.game?.currentPlayerId===room?.viewerId;
  const isHost=room?.host_id===room?.viewerId;
  const copyCode=async()=>{try{await navigator.clipboard.writeText(room.code);setCopied(true);setTimeout(()=>setCopied(false),1500);}catch{setError('Neizdevās nokopēt kodu.');}};
- if(!supported)return <div className="sjcg-online"><div className="sjcg-online-head"><b><Users size={15}/> Spēlē ar draugiem</b></div><p className="sjcg-online-error">Šīs spēles tiešsaistes režīms vēl tiek izstrādāts. Pašlaik tiešsaistē darbojas Karš un Crazy Eights / Savējo izaicinājums.</p></div>;
+ if(!supported)return <div className="sjcg-online"><div className="sjcg-online-head"><b><Users size={15}/> Spēlē ar draugiem</b></div><p className="sjcg-online-error">Šīs spēles tiešsaistes režīms vēl tiek izstrādāts. Pašlaik ar draugiem var spēlēt Karu, Crazy Eights / Savējo izaicinājumu, Gin Rummy un pokeru.</p></div>;
  return <div className="sjcg-online">
   <div className="sjcg-online-head"><div><b><Users size={15}/> Spēlē ar draugiem</b><small>Izveido istabu vai pievienojies drauga istabai ar kodu.</small></div><span className="sjcg-live-dot">Tiešsaistē</span></div>
   {error&&<p className="sjcg-online-error" role="alert">{error}</p>}
