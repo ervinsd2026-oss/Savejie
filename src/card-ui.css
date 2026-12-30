@@ -1,0 +1,206 @@
+/* Savējie · Modern Card UI preview
+   Visual-only layer. Keeps existing routes, sections, content and interactions intact. */
+:root{
+  --sav-card-bg:linear-gradient(145deg,rgba(43,41,44,.98),rgba(27,27,31,.98));
+  --sav-card-border:rgba(222,181,119,.22);
+  --sav-card-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+  --sav-card-hover:0 18px 38px rgba(0,0,0,.32),0 0 0 1px rgba(224,177,104,.14);
+  --sav-gold:#e9b86c;
+  --sav-gold-soft:#f5d6a0;
+}
+html{scroll-behavior:smooth}
+body{background-color:#101012}
+button,a,input,textarea,select{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid rgba(235,187,111,.82)!important;outline-offset:3px!important
+}
+
+/* The authenticated app keeps its existing grid and exact content structure. */
+.sj-app{
+  background:
+    linear-gradient(180deg,rgba(12,13,17,.62) 0%,rgba(12,13,17,.72) 42%,rgba(12,13,17,.82) 100%),
+    url("https://images.pexels.com/photos/33830451/pexels-photo-33830451/free-photo-of-aerial-view-of-riga-latvia-s-historic-center.jpeg?auto=compress&dpr=1&w=1920") center top / cover fixed,
+    #101012!important;
+}
+@media(max-width:700px){
+  .sj-app{background-attachment:scroll!important;background-position:center top!important;}
+}
+.sj-top{
+  background:rgba(19,19,21,.88)!important;
+  border-bottom:1px solid rgba(226,185,123,.17)!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.18)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important;
+}
+.sj-sidebar{
+  background:linear-gradient(180deg,rgba(27,26,28,.98),rgba(19,19,21,.98))!important;
+  border-color:rgba(224,181,119,.16)!important;
+}
+.sj-sidebar nav button{
+  border-radius:13px!important;
+  transition:background .2s ease,color .2s ease,transform .2s ease!important;
+}
+.sj-sidebar nav button:hover{transform:translateX(2px)}
+.sj-sidebar nav button.active{
+  background:linear-gradient(105deg,rgba(111,77,43,.38),rgba(57,43,34,.45))!important;
+  box-shadow:inset 3px 0 #e4ad61,0 5px 16px rgba(0,0,0,.14)!important;
+}
+.sj-mobile-nav{
+  background:rgba(22,21,23,.94)!important;
+  border-top:1px solid rgba(226,185,123,.2)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important;
+}
+
+/* Shared card language applied to every existing section/module card. */
+.sj-app [class*="card"],
+.sj-app .sj-post,
+.sj-app .sj-composer,
+.sj-app .sj-right-card,
+.sj-app .sj-stories,
+.sj-app .sj-profile-page,
+.sj-app .sj-placeholder,
+.sj-app .sj-empty,
+.sj-app .sj-edit,
+.sj-info-page .sj-info-nav,
+.sj-info-page .sj-info-content,
+.sj-info-page .sj-info-privacy{
+  border-color:var(--sav-card-border)!important;
+  box-shadow:var(--sav-card-shadow)!important;
+}
+.sj-app .sj-post,
+.sj-app .sj-composer,
+.sj-app .sj-right-card,
+.sj-app .sj-mini-profile,
+.sj-app .sj-stories,
+.sj-app .sj-profile-page,
+.sj-app .sj-placeholder,
+.sj-app .sj-empty,
+.sj-app [class*="card"]:not(.sj-story-card):not(.sj-avatar):not(.sj-top-icon){
+  border-radius:19px!important;
+}
+.sj-app .sj-post,
+.sj-app .sj-composer,
+.sj-app .sj-right-card,
+.sj-app .sj-mini-profile,
+.sj-app .sj-stories,
+.sj-app .sj-profile-page,
+.sj-app .sj-placeholder,
+.sj-app .sj-empty{
+  background-color:rgba(27,27,31,.98)!important;
+}
+.sj-app .sj-post,
+.sj-app [class*="card"]:not(.sj-story-card):not(.sj-avatar){
+  transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease!important;
+}
+.sj-app .sj-post:hover,
+.sj-app [class*="card"]:hover:not(.sj-story-card):not(.sj-avatar){
+  border-color:rgba(232,185,113,.34)!important;
+  box-shadow:var(--sav-card-hover)!important;
+}
+.sj-app .sj-post{padding:20px!important}
+.sj-app .sj-post-media{border:1px solid rgba(255,255,255,.07)!important;border-radius:16px!important;overflow:hidden!important}
+.sj-app .sj-post-media img,.sj-app .sj-post-media video{border-radius:15px!important}
+.sj-app .sj-post-actions{border-top-color:rgba(222,181,119,.17)!important}
+.sj-app .sj-post-actions button{
+  min-height:40px!important;border-radius:11px!important;
+  transition:background .18s ease,color .18s ease!important;
+}
+.sj-app .sj-post-actions button:hover{background:rgba(225,177,104,.1)!important;color:#f4d29b!important}
+.sj-app .sj-post-actions button.liked{background:rgba(230,107,112,.09)!important}
+.sj-app .sj-post-meta,.sj-app .sj-post-comments{border-color:rgba(222,181,119,.14)!important}
+.sj-app .sj-composer{padding:16px!important}
+.sj-app .sj-stories{padding:17px!important}
+.sj-app .sj-story-card{border-radius:15px!important;border-color:rgba(230,185,119,.3)!important;box-shadow:0 7px 18px rgba(0,0,0,.2)!important}
+.sj-app .sj-right-card{padding:19px!important}
+.sj-app .sj-person-card,.sj-app .sj-group-card,.sj-app .sj-market-card,
+.sj-app .sj-recipe-card,.sj-app .sj-handmade-card,.sj-app .sj-game-card,
+.sj-app .sj-reading-card,.sj-app .sj-quiz-card,.sj-app .sj-ad-card{
+  border-radius:18px!important;border:1px solid var(--sav-card-border)!important;
+  background:var(--sav-card-bg)!important;box-shadow:var(--sav-card-shadow)!important;
+}
+.sj-app .sj-person-card:hover,.sj-app .sj-group-card:hover,
+.sj-app .sj-market-card:hover,.sj-app .sj-recipe-card:hover,
+.sj-app .sj-handmade-card:hover,.sj-app .sj-game-card:hover,
+.sj-app .sj-reading-card:hover,.sj-app .sj-quiz-card:hover,.sj-app .sj-ad-card:hover{
+  transform:translateY(-3px)!important;border-color:rgba(232,185,113,.42)!important;box-shadow:var(--sav-card-hover)!important;
+}
+.sj-app .sj-welcome{
+  border:1px solid rgba(224,177,104,.28)!important;
+  border-radius:23px!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.27),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.sj-app .sj-section-heading,.sj-app .sj-page-heading{letter-spacing:-.25px}
+.sj-app .sj-post-author b,.sj-app .sj-right-card h3,.sj-app [class*="card"] h2,.sj-app [class*="card"] h3{letter-spacing:-.2px}
+
+/* Controls: unified soft corners, calm gold feedback, unchanged actions. */
+.sj-app button:not(.sj-menu):not(.sj-mobile-nav button),
+.sj-info-page a,.auth-card button{
+  transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.sj-app input,.sj-app textarea,.sj-app select{
+  border-radius:12px!important;
+  border-color:rgba(222,181,119,.22)!important;
+}
+.sj-app input:focus,.sj-app textarea:focus,.sj-app select:focus{
+  border-color:rgba(232,185,113,.7)!important;
+  box-shadow:0 0 0 3px rgba(232,185,113,.11)!important;
+}
+.sj-app .sj-save,.sj-app .sj-compose-bottom button,
+.sj-app .sj-add-story,.sj-app .sj-attach-button{
+  border-radius:12px!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.2)!important;
+}
+.sj-app .sj-top-icon{border-radius:13px!important}
+.sj-app .sj-toast{border-radius:15px!important;box-shadow:0 16px 42px rgba(0,0,0,.4)!important}
+.sj-app .sj-overlay .sj-edit{border-radius:22px!important;box-shadow:0 28px 90px rgba(0,0,0,.56)!important}
+
+/* Login and information pages receive the same card treatment. */
+.auth-screen{background-color:#101012}
+.auth-card{
+  border:1px solid rgba(232,190,130,.34)!important;
+  border-radius:25px!important;
+  box-shadow:0 28px 90px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.auth-card input,.auth-phone-wrap{border-radius:13px!important}
+.auth-submit{border-radius:13px!important;box-shadow:0 9px 24px rgba(255,174,48,.2)!important}
+.sj-info-page .sj-info-nav,.sj-info-page .sj-info-content{
+  border-radius:20px!important;
+  background:var(--sav-card-bg)!important;
+}
+.sj-info-page .sj-info-privacy{border-radius:17px!important;background:rgba(255,255,255,.025)!important}
+.sj-info-page .sj-info-nav a,.sj-info-page .sj-info-bottom-nav a{border-radius:11px!important}
+
+/* Mobile: preserve the current layout and widths; refine card spacing only. */
+@media(max-width:700px){
+  .sj-app .sj-post{padding:15px!important;border-radius:17px!important}
+  .sj-app .sj-composer,.sj-app .sj-stories{border-radius:17px!important}
+  .sj-app [class*="card"]:not(.sj-story-card):not(.sj-avatar){border-radius:17px!important}
+  .sj-app .sj-right-card{padding:15px!important}
+  .sj-mobile-nav{box-shadow:0 -8px 28px rgba(0,0,0,.22)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+/* Left profile and navigation rail: round the complete panel around the banner and menu. */
+.sj-app .sj-layout > aside.sj-sidebar{
+  box-sizing:border-box!important;
+  min-width:0!important;
+  border:1px solid rgba(222,181,119,.30)!important;
+  border-radius:24px!important;
+  background:linear-gradient(155deg,rgba(35,33,35,.97),rgba(19,19,22,.97))!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.055)!important;
+  overflow:hidden!important;
+  background-clip:padding-box!important;
+}
+.sj-app .sj-layout > aside.sj-sidebar > .sj-mini-profile{
+  border-radius:inherit!important;
+  overflow:hidden!important;
+}
+.sj-app .sj-layout > aside.sj-sidebar > nav{
+  border-radius:0 0 22px 22px!important;
+}
+@media(max-width:700px){
+  .sj-app .sj-layout > aside.sj-sidebar{
+    border-radius:21px!important;
+  }
+}
