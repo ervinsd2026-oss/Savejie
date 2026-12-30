@@ -4594,3 +4594,128 @@ html,body,.sj-app{
  .sj-top>.sj-top-actions>.sj-top-icon{display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;height:36px!important}
 }
 @media(max-width:360px){.sj-top{gap:5px!important;padding-left:8px!important;padding-right:8px!important}.sj-top>.sj-menu{flex-basis:28px!important;width:28px!important}.sj-top>.sj-top-actions>.sj-top-icon{flex-basis:31px!important;width:31px!important}}
+
+
+/* Nexora-inspired visual polish for the existing feed only.
+   Keeps the current Savējie layout, spacing system, colors and all behavior intact. */
+.sj-post{
+  background:linear-gradient(145deg,#242326 0%,#1b1a1d 58%,#19191b 100%);
+  border:1px solid #494044;
+  border-radius:19px;
+  box-shadow:0 14px 34px #0005,inset 0 1px 0 #ffffff08;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.sj-post:hover{
+  border-color:#6a5139;
+  box-shadow:0 17px 38px #0006,inset 0 1px 0 #ffffff0b;
+}
+.sj-post-head .sj-avatar,
+.sj-profile-open-avatar .sj-avatar{
+  box-shadow:0 0 0 2px #c99a5c66,0 5px 16px #0007;
+}
+.sj-post-head b{
+  color:#fff8ee;
+  letter-spacing:.1px;
+}
+.sj-post-head small{
+  color:#aaa19b;
+}
+.sj-private{
+  border-color:#705333;
+  background:linear-gradient(135deg,#382b20,#29221d);
+  color:#edc58b;
+  letter-spacing:.25px;
+}
+.sj-post>p{
+  color:#eee8e1;
+  line-height:1.75;
+}
+.sj-post-media{
+  border:1px solid #51464a;
+  border-radius:16px;
+  background:linear-gradient(145deg,#171619,#101012);
+  box-shadow:0 12px 28px #0005;
+}
+.sj-post-media img,
+.sj-post-media video{
+  background:#101012;
+}
+.sj-post-actions{
+  align-items:center;
+  gap:8px;
+  border-top-color:#3d383b;
+  padding-top:13px;
+}
+.sj-post-actions>button{
+  min-height:35px;
+  padding:8px 11px;
+  border:1px solid #403a3d;
+  border-radius:11px;
+  background:linear-gradient(145deg,#292629,#211f22);
+  color:#c0b7b0;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.sj-post-actions>button svg{
+  color:#d5a96f;
+  transition:color .18s ease;
+}
+.sj-post-actions>button:hover{
+  border-color:#80613e;
+  background:linear-gradient(145deg,#352b25,#292326);
+  color:#ffe0b0;
+}
+.sj-post-actions>button:hover svg{
+  color:#ffd08a;
+}
+.sj-post-actions>button.liked{
+  border-color:#80513f;
+  background:linear-gradient(145deg,#422b2b,#302326);
+  color:#ffb18e;
+}
+.sj-post-actions>button.liked svg{
+  color:#ff9b78;
+}
+.sj-post-actions button span{
+  color:#e4bd83;
+}
+.sj-post-actions .sj-post-emoji-wrap>button,
+.sj-post-actions .sj-post-more>button{
+  min-height:35px;
+  width:36px;
+  padding:7px;
+  border:1px solid #403a3d;
+  border-radius:11px;
+  background:linear-gradient(145deg,#292629,#211f22);
+}
+.sj-post-comments{
+  border:1px solid #393438;
+  border-radius:14px;
+  background:linear-gradient(145deg,#211f22,#19181b);
+}
+.sj-post-comments input{
+  border-color:#51464a;
+  background:#242124;
+}
+.sj-post-comments form button{
+  background:linear-gradient(120deg,#e8c18a,#b77b42);
+  color:#24170d;
+}
+.sj-comment-reply{
+  border-left-color:#9b7549;
+  background:#262226;
+}
+.sj-reply-button{
+  color:#e8c18a;
+}
+@media(max-width:700px){
+  .sj-post{
+    border-radius:17px;
+  }
+  .sj-post-actions{
+    gap:7px;
+  }
+  .sj-post-actions>button{
+    min-height:33px;
+    padding:7px 9px;
+  }
+}
