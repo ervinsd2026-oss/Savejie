@@ -3,19 +3,12 @@ export const CROPS = {
   carrot: { name: "Burkāni", emoji: "🥕", seedName: "Burkānu sēklas", growSeconds: 240, sell: 14, xp: 7, color: "#e88b42" },
   corn: { name: "Kukurūza", emoji: "🌽", seedName: "Kukurūzas sēklas", growSeconds: 420, sell: 24, xp: 11, color: "#e8c84b" }
 };
-export const ANIMALS = {
-  chicken: { name: "Vista", emoji: "🐔", price: 65, product: "egg", productName: "Olas", growSeconds: 180, feed: "wheat", xp: 3, sell: 9 },
-  cow: { name: "Govs", emoji: "🐄", price: 220, product: "milk", productName: "Piens", growSeconds: 360, feed: "corn", xp: 7, sell: 18 },
-  sheep: { name: "Aita", emoji: "🐑", price: 180, product: "wool", productName: "Vilna", growSeconds: 540, feed: "wheat", xp: 6, sell: 16 }
-};
 export function freshFarm(user) {
   return {
     ownerId: user.id, ownerName: user.display_name || user.username || "Spēlētājs",
     level: 1, xp: 0, coins: 220, gems: 0,
-    inventory: { wheat_seed: 12, carrot_seed: 8, corn_seed: 4, wheat: 0, carrot: 0, corn: 0, egg: 0, milk: 0, wool: 0 },
+    inventory: { wheat_seed: 12, carrot_seed: 8, corn_seed: 4, wheat: 0, carrot: 0, corn: 0 },
     plots: Array.from({ length: 25 }, (_, i) => ({ id: i + 1, crop: null, plantedAt: null, wateredAt: null })),
-    animals: [{ id: 1, type: "chicken", fedAt: null, readyAt: null }],
-    nextAnimalId: 2,
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
   };
 }
@@ -33,10 +26,13 @@ export async function ensureFarm(db, user) {
     const previousPlotCount = state.plots.length;
     while (state.plots.length < 25) state.plots.push({ id: state.plots.length + 1, crop: null, plantedAt: null, wateredAt: null });
     state.inventory ||= {};
-    for (const key of ["wheat_seed","carrot_seed","corn_seed","wheat","carrot","corn","egg","milk","wool"]) state.inventory[key] ??= 0;
-    if (!Array.isArray(state.animals)) state.animals = [{ id: 1, type: "chicken", fedAt: null, readyAt: null }];
-    state.nextAnimalId = Math.max(Number(state.nextAnimalId) || 1, ...state.animals.map(a => Number(a.id) + 1), 1);
-    if (state.plots.length !== previousPlotCount || !existing.state_json.includes('"animals"') || !existing.state_json.includes('"wool"')) {
+    for (const key of ["wheat_seed","carrot_seed","corn_seed","wheat","carrot","corn"]) state.inventory[key] ??= 0;
+    delete state.animals;
+    delete state.nextAnimalId;
+    delete state.inventory.egg;
+    delete state.inventory.milk;
+    delete state.inventory.wool;
+    if (state.plots.length !== previousPlotCount || existing.state_json.includes('"animals"') || existing.state_json.includes('"wool"')) {
       state.updatedAt = new Date().toISOString();
       await db.prepare("UPDATE farm_players SET state_json=?,version=version+1,updated_at=? WHERE user_id=? AND version=?")
         .bind(JSON.stringify(state), state.updatedAt, user.id, existing.version).run();
@@ -54,7 +50,7 @@ export function maturePlots(state, now = Date.now()) {
     if (!plot.crop || !plot.plantedAt) return plot;
     const crop = CROPS[plot.crop];
     return { ...plot, ready: !!crop && now >= Date.parse(plot.plantedAt) + crop.growSeconds * 1000 };
-  }), animals: (state.animals || []).map(animal => ({ ...animal, ready: !!animal.readyAt && now >= Date.parse(animal.readyAt) })) };
+  }) };
 }
 export function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
