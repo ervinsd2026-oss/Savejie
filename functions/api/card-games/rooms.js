@@ -46,7 +46,7 @@ async function roomView(db, room, viewerId) {
     if (room.game_id==="war") {
       game={type:"war",round:state.round,pot:state.pot.length,players:players.map(p=>({id:p.id,seat:p.seat,cards:state.hands[p.id]?.length||0,revealed:state.revealed[p.id]||state.lastBattle?.[p.id]||null})),myCards:state.hands[viewerId]?.length||0,hasRevealed:!!state.revealed[viewerId],winnerId:state.winnerId||null};
     } else if (["crazy-eights","savejie-challenge"].includes(room.game_id)) {
-      game={type:"crazy-eights",top:state.discard.at(-1),activeSuit:state.activeSuit,deckCount:state.deck.length,currentPlayerId:state.order[state.turn],winnerId:state.winnerId||null,hasDrawn:!!state.drawnCardId,drawnCardId:state.drawnCardId||null,players:players.map(p=>({id:p.id,seat:p.seat,cards:state.hands[p.id]?.length||0})),myHand:state.hands[viewerId]||[],canPlay:(state.hands[viewerId]||[]).some(c=>c.s===state.activeSuit||c.r===state.discard.at(-1)?.r||c.r==="8")};
+      game={type:"crazy-eights",top:state.discard.at(-1),activeSuit:state.activeSuit,deckCount:state.deck.length,currentPlayerId:state.order[state.turn],winnerId:state.winnerId||null,hasDrawn:!!state.drawnCardId,drawnCardId:state.drawnCardId||null,players:players.map(p=>({id:p.id,seat:p.seat,cards:state.hands[p.id]?.length||0})),myHand:state.hands[viewerId]||[],canPlay:(state.hands[viewerId]||[]).some(c=>c.s===state.activeSuit||c.r===state.discard.at(-1)?.r||c.r==="8"),canPass:!!state.drawnCardId||(!state.deck.length&&!(state.hands[viewerId]||[]).some(c=>c.s===state.activeSuit||c.r===state.discard.at(-1)?.r||c.r==="8"))};
     }
   }
   return {...room,game_state:undefined,viewerId,players,game};
