@@ -4,13 +4,13 @@ import { Gamepad2, RefreshCw, ExternalLink, Clock3, Trophy, Monitor, Gamepad, Cp
 
 const TABS = [
   ['visi', 'Visi', Gamepad2],
+  ['kartus-speles', 'Kāršu spēles', Layers],
   ['playstation', 'PlayStation', Gamepad],
   ['xbox', 'Xbox', Gamepad2],
   ['pc', 'PC Gaming', Monitor],
   ['nintendo', 'Nintendo', Gamepad],
   ['esports', 'E-sports', Trophy],
-  ['straumetaji', 'Straumētāji', Radio],
-  ['kartus-speles', 'Kāršu spēles', Layers]
+  ['straumetaji', 'Straumētāji', Radio]
 ];
 
 function formatDate(value) {
