@@ -330,51 +330,62 @@ function insertReactionIntoEditor(field,key){
  return true;
 }
 
-function TopWeatherWidget({ countryCode }) {
+function TopWeatherWidget() {
  const [weather,setWeather]=useState(null);
  const [open,setOpen]=useState(false);
  const [weatherError,setWeatherError]=useState(false);
  useEffect(()=>{
   let cancelled=false;
   const load=async()=>{
-   const code=String(countryCode||'LV').trim().toUpperCase();
-   if(!/^[A-Z]{2}$/.test(code)){setWeatherError(true);return;}
    try{
-    let capital='Rīga',countryName='Latvija',latitude=56.9496,longitude=24.1052;
-    if(code!=='LV'){
-     const countryResponse=await fetch('https://restcountries.com/v3.1/alpha/'+encodeURIComponent(code)+'?fields=capital,name,cca2');
-     if(!countryResponse.ok)throw new Error('country');
-     const country=await countryResponse.json();
-     capital=country.capital?.[0];
-     countryName=country.name?.common||code;
-     if(!capital)throw new Error('capital');
-     const geoResponse=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(capital)+'&count=5&language=lv&format=json');
-     if(!geoResponse.ok)throw new Error('geo');
-     const geo=await geoResponse.json();
-     const place=(geo.results||[]).find(x=>String(x.country_code||'').toUpperCase()===code)||(geo.results||[])[0];
-     if(!place)throw new Error('place');
-     latitude=place.latitude;longitude=place.longitude;
+    let city='Rīga',country='Latvija',latitude=56.9496,longitude=24.1052,countryCode='LV';
+    const locationResponse=await fetch('/api/weather-location',{headers:{Accept:'application/json'},cache:'no-store'});
+    if(locationResponse.ok){
+     const location=await locationResponse.json();
+     countryCode=String(location.countryCode||'').toUpperCase();
+     country=location.country||country;
+     if(Number.isFinite(Number(location.latitude))&&Number.isFinite(Number(location.longitude))){
+      latitude=Number(location.latitude);longitude=Number(location.longitude);
+     }
+     if(location.city)city=location.city;
+     else if(countryCode){
+      const countryResponse=await fetch('https://restcountries.com/v3.1/alpha/'+encodeURIComponent(countryCode)+'?fields=capital,name');
+      if(countryResponse.ok){
+       const countryData=await countryResponse.json();
+       const capital=countryData.capital?.[0];
+       country=countryData.name?.common||country;
+       if(capital){
+        const geoResponse=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(capital)+'&count=5&language=lv&format=json');
+        if(geoResponse.ok){
+         const geo=await geoResponse.json();
+         const place=(geo.results||[]).find(x=>String(x.country_code||'').toUpperCase()===countryCode)||(geo.results||[])[0];
+         if(place){city=place.name;latitude=place.latitude;longitude=place.longitude;}
+        }
+       }
+      }
+     }
     }
     const forecastResponse=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+latitude+'&longitude='+longitude+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=auto');
     if(!forecastResponse.ok)throw new Error('forecast');
     const forecast=await forecastResponse.json();
-    if(!cancelled){setWeather({capital,country:countryName,temperature:Math.round(forecast.current.temperature_2m),feels:Math.round(forecast.current.apparent_temperature),humidity:forecast.current.relative_humidity_2m,precipitation:forecast.current.precipitation,wind:Math.round(forecast.current.wind_speed_10m),code:forecast.current.weather_code,updatedAt:new Date()});setWeatherError(false);}
+    if(!forecast.current)throw new Error('current');
+    if(!cancelled){setWeather({city,country,temperature:Math.round(forecast.current.temperature_2m),feels:Math.round(forecast.current.apparent_temperature),humidity:forecast.current.relative_humidity_2m,precipitation:forecast.current.precipitation,wind:Math.round(forecast.current.wind_speed_10m),code:forecast.current.weather_code,updatedAt:new Date()});setWeatherError(false);}
    }catch{if(!cancelled)setWeatherError(true);}
   };
   load();
   const timer=setInterval(load,15*60*1000);
   return()=>{cancelled=true;clearInterval(timer)};
- },[countryCode]);
+ },[]);
  const weatherIcon=(code)=>code===0?'☀️':code<=2?'🌤️':code===3?'☁️':code<=48?'🌫️':code<=57?'🌦️':code<=67?'🌧️':code<=77?'❄️':code<=82?'🌦️':code<=86?'🌨️':'⛈️';
  const weatherLabel=(code)=>code===0?'Skaidrs':code<=2?'Daļēji mākoņains':code===3?'Mākoņains':code<=48?'Migla':code<=57?'Smidzina':code<=67?'Lietus':code<=77?'Sniegs':code<=82?'Lietusgāzes':code<=86?'Snieg': 'Pērkona negaiss';
  return <div className="sj-top-weather-wrap">
-  <button type="button" className="sj-top-weather" onClick={()=>setOpen(v=>!v)} aria-expanded={open} aria-label="Atvērt galvaspilsētas laikapstākļus">
+  <button type="button" className="sj-top-weather" onClick={()=>setOpen(v=>!v)} aria-expanded={open} aria-label="Atvērt savas atrašanās vietas laikapstākļus">
    <span className="sj-top-weather-icon">{weather?weatherIcon(weather.code):'🌤️'}</span>
-   <span className="sj-top-weather-copy"><b>{weather?weather.capital:'Laikapstākļi'}</b><small>{weather?weather.temperature+'°C':weatherError?'Nav datu':'Ielādē…'}</small></span>
+   <span className="sj-top-weather-copy"><b>{weather?weather.city:'Laikapstākļi'}</b><small>{weather?weather.temperature+'°C':weatherError?'Nav datu':'Ielādē…'}</small></span>
    <ChevronDown size={13} className={'sj-top-weather-chevron '+(open?'open':'')}/>
   </button>
   {open&&<div className="sj-top-weather-popover">
-   {weather?<><div className="sj-weather-pop-head"><span>{weatherIcon(weather.code)}</span><div><b>{weather.capital}, {weather.country}</b><small>{weatherLabel(weather.code)}</small></div><strong>{weather.temperature}°C</strong></div><div className="sj-weather-pop-grid"><span>Jūtas kā <b>{weather.feels}°C</b></span><span>Vējš <b>{weather.wind} km/h</b></span><span>Mitrums <b>{weather.humidity}%</b></span><span>Nokrišņi <b>{weather.precipitation} mm</b></span></div><small className="sj-weather-updated">Atjaunots automātiski ik pēc 15 minūtēm</small></>:<div className="sj-weather-pop-empty">Pašlaik nevar ielādēt laikapstākļus.</div>}
+   {weather?<><div className="sj-weather-pop-head"><span>{weatherIcon(weather.code)}</span><div><b>{weather.city}, {weather.country}</b><small>{weatherLabel(weather.code)}</small></div><strong>{weather.temperature}°C</strong></div><div className="sj-weather-pop-grid"><span>Jūtas kā <b>{weather.feels}°C</b></span><span>Vējš <b>{weather.wind} km/h</b></span><span>Mitrums <b>{weather.humidity}%</b></span><span>Nokrišņi <b>{weather.precipitation} mm</b></span></div><small className="sj-weather-updated">Atrašanās vieta noteikta aptuveni pēc IP adreses · Atjaunots ik pēc 15 minūtēm</small></>:<div className="sj-weather-pop-empty">Pašlaik nevar ielādēt laikapstākļus.</div>}
   </div>}
  </div>;
 }
@@ -822,7 +833,7 @@ export default function SocialApp({ user: initialUser }) {
  useEffect(()=>{if(active!=='messages'||!selectedConversation)return;let alive=true;const load=()=>api('/api/messages/'+selectedConversation).then(d=>{if(!alive)return;setConversationDetail(d.conversation);setMessages(d.messages||[]);setMessageTyping(d.typing||[]);setMessageBlocked(!!d.conversation?.blocked)}).catch(e=>{if(alive)setError(e.message)});load();const t=setInterval(load,3500);return()=>{alive=false;clearInterval(t)}},[active,selectedConversation])
  if(loading)return <div className="sj-loading">Savējie ielādējas…</div>
  return <div className="sj-app">
-  <header className="sj-top"><button className="sj-menu" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Atvērt izvēlni"><Menu/></button>{(active==='messages'||active==='notifications')&&<button type="button" className="sj-mobile-back" onClick={goHome} aria-label="Uz sākumu" title="Uz sākumu"><ChevronLeft size={21}/></button>}<button className="sj-brand" onClick={goHome} aria-label="Savējie — Sākums" title="Sākums"><svg className="sj-brand-symbol" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="savGoldSocial" x1="8" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop stopColor="#FFE6A0"/><stop offset=".48" stopColor="#F6B94F"/><stop offset="1" stopColor="#C87925"/></linearGradient></defs><g fill="url(#savGoldSocial)"><circle cx="32" cy="16.5" r="7.2"/><circle cx="13.8" cy="24" r="5.6"/><circle cx="50.2" cy="24" r="5.6"/></g><path d="M17.8 49.5c.7-10.1 5.8-16 14.2-16s13.5 5.9 14.2 16c.1 1.8-1.3 3.2-3.1 3.2H20.9c-1.8 0-3.2-1.4-3.1-3.2Z" fill="url(#savGoldSocial)"/><path d="M5.2 47.7c.5-7.3 4-11.2 9.2-11.2 2.6 0 4.8 1.1 6.4 3.1M58.8 47.7c-.5-7.3-4-11.2-9.2-11.2-2.6 0-4.8 1.1-6.4 3.1" fill="none" stroke="url(#savGoldSocial)" strokeWidth="4.4" strokeLinecap="round"/><path d="M7.5 54.5c.1-2.2.3-4.2.7-5.9M56.5 54.5c-.1-2.2-.3-4.2-.7-5.9" fill="none" stroke="#E8A842" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/></svg><span translate="no" className="notranslate">Savējie</span><Home className="sj-brand-home" size={18} aria-hidden="true"/><span className="sj-brand-home-label">Sākums</span></button><TopWeatherWidget countryCode="LV"/><div className="sj-top-actions"><button type="button" className={'sj-top-icon '+(active==='messages'?'active':'')} aria-label="Ziņas" title="Ziņas" onClick={()=>{if(active!=='messages')setActive('messages')}}><MessageCircle size={20}/>{conversations.reduce((sum,c)=>sum+Number(c.unread||0),0)>0&&<i className="sj-top-count">{conversations.reduce((sum,c)=>sum+Number(c.unread||0),0)>99?'99+':conversations.reduce((sum,c)=>sum+Number(c.unread||0),0)}</i>}</button><button type="button" className={'sj-top-icon '+(active==='notifications'?'active':'')} aria-label="Paziņojumi" title="Paziņojumi" onClick={()=>{if(active!=='notifications'){setActive('notifications');loadNotifications()}}}><Bell size={20}/>{unreadNotifications>0&&<i className="sj-top-count">{unreadNotifications>99?'99+':unreadNotifications}</i>}</button></div><div className="sj-clock-widget" aria-label="Vietējais laiks un datums"><span className="sj-clock-emblem" aria-hidden="true">✦</span><span className="sj-clock-readout"><time className="sj-clock-time">{new Intl.DateTimeFormat('lv-LV',{timeZone:clockTimeZone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(clockNow)}</time><span className="sj-clock-date">{new Intl.DateTimeFormat('lv-LV',{timeZone:'Europe/Riga',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(clockNow)}</span></span></div><div className="sj-top-people-search"><div className="sj-top-people-field"><Search size={16}/><input value={topPeopleQuery} onChange={e=>setTopPeopleQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){setTopPeopleQuery('');setTopPeopleResults([])}}} placeholder="Meklēt savējos…" aria-label="Meklēt cilvēkus pēc vārda vai lietotājvārda"/>{topPeopleQuery&&<button type="button" onClick={()=>{setTopPeopleQuery('');setTopPeopleResults([])}} aria-label="Notīrīt meklēšanu"><X size={14}/></button>}</div>{topPeopleQuery.trim().length>=2&&<div className="sj-top-people-results">{topPeopleLoading?<div className="sj-top-people-empty">Meklējam…</div>:topPeopleResults.length===0?<div className="sj-top-people-empty">Nevienu cilvēku neatradām.</div>:topPeopleResults.map(person=><button type="button" key={person.id} onClick={()=>openUserProfile(person)}><Avatar user={person} size={34}/><span><b>{person.display_name}</b><small>@{person.username}</small></span><ChevronRight size={15}/></button>)}</div>}</div></header>
+  <header className="sj-top"><button className="sj-menu" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Atvērt izvēlni"><Menu/></button>{(active==='messages'||active==='notifications')&&<button type="button" className="sj-mobile-back" onClick={goHome} aria-label="Uz sākumu" title="Uz sākumu"><ChevronLeft size={21}/></button>}<button className="sj-brand" onClick={goHome} aria-label="Savējie — Sākums" title="Sākums"><svg className="sj-brand-symbol" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="savGoldSocial" x1="8" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop stopColor="#FFE6A0"/><stop offset=".48" stopColor="#F6B94F"/><stop offset="1" stopColor="#C87925"/></linearGradient></defs><g fill="url(#savGoldSocial)"><circle cx="32" cy="16.5" r="7.2"/><circle cx="13.8" cy="24" r="5.6"/><circle cx="50.2" cy="24" r="5.6"/></g><path d="M17.8 49.5c.7-10.1 5.8-16 14.2-16s13.5 5.9 14.2 16c.1 1.8-1.3 3.2-3.1 3.2H20.9c-1.8 0-3.2-1.4-3.1-3.2Z" fill="url(#savGoldSocial)"/><path d="M5.2 47.7c.5-7.3 4-11.2 9.2-11.2 2.6 0 4.8 1.1 6.4 3.1M58.8 47.7c-.5-7.3-4-11.2-9.2-11.2-2.6 0-4.8 1.1-6.4 3.1" fill="none" stroke="url(#savGoldSocial)" strokeWidth="4.4" strokeLinecap="round"/><path d="M7.5 54.5c.1-2.2.3-4.2.7-5.9M56.5 54.5c-.1-2.2-.3-4.2-.7-5.9" fill="none" stroke="#E8A842" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/></svg><span translate="no" className="notranslate">Savējie</span><Home className="sj-brand-home" size={18} aria-hidden="true"/><span className="sj-brand-home-label">Sākums</span></button><TopWeatherWidget /><div className="sj-top-actions"><button type="button" className={'sj-top-icon '+(active==='messages'?'active':'')} aria-label="Ziņas" title="Ziņas" onClick={()=>{if(active!=='messages')setActive('messages')}}><MessageCircle size={20}/>{conversations.reduce((sum,c)=>sum+Number(c.unread||0),0)>0&&<i className="sj-top-count">{conversations.reduce((sum,c)=>sum+Number(c.unread||0),0)>99?'99+':conversations.reduce((sum,c)=>sum+Number(c.unread||0),0)}</i>}</button><button type="button" className={'sj-top-icon '+(active==='notifications'?'active':'')} aria-label="Paziņojumi" title="Paziņojumi" onClick={()=>{if(active!=='notifications'){setActive('notifications');loadNotifications()}}}><Bell size={20}/>{unreadNotifications>0&&<i className="sj-top-count">{unreadNotifications>99?'99+':unreadNotifications}</i>}</button></div><div className="sj-clock-widget" aria-label="Vietējais laiks un datums"><span className="sj-clock-emblem" aria-hidden="true">✦</span><span className="sj-clock-readout"><time className="sj-clock-time">{new Intl.DateTimeFormat('lv-LV',{timeZone:clockTimeZone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(clockNow)}</time><span className="sj-clock-date">{new Intl.DateTimeFormat('lv-LV',{timeZone:'Europe/Riga',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(clockNow)}</span></span></div><div className="sj-top-people-search"><div className="sj-top-people-field"><Search size={16}/><input value={topPeopleQuery} onChange={e=>setTopPeopleQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){setTopPeopleQuery('');setTopPeopleResults([])}}} placeholder="Meklēt savējos…" aria-label="Meklēt cilvēkus pēc vārda vai lietotājvārda"/>{topPeopleQuery&&<button type="button" onClick={()=>{setTopPeopleQuery('');setTopPeopleResults([])}} aria-label="Notīrīt meklēšanu"><X size={14}/></button>}</div>{topPeopleQuery.trim().length>=2&&<div className="sj-top-people-results">{topPeopleLoading?<div className="sj-top-people-empty">Meklējam…</div>:topPeopleResults.length===0?<div className="sj-top-people-empty">Nevienu cilvēku neatradām.</div>:topPeopleResults.map(person=><button type="button" key={person.id} onClick={()=>openUserProfile(person)}><Avatar user={person} size={34}/><span><b>{person.display_name}</b><small>@{person.username}</small></span><ChevronRight size={15}/></button>)}</div>}</div></header>
   <div className="sj-layout">
    {mobileMenu&&<button type="button" className="sj-sidebar-backdrop" aria-label="Aizvērt izvēlni" onClick={()=>setMobileMenu(false)}/>}
    <aside className={'sj-sidebar '+(mobileMenu?'open':'')}><div className="sj-mini-profile" style={profileBannerUrl?{backgroundImage:`linear-gradient(180deg,rgba(12,13,17,.28),rgba(12,13,17,.86) 58%,rgba(12,13,17,.96)),url("${profileBannerUrl}")`,backgroundSize:"100% 100%,cover",backgroundPosition:"center top",backgroundRepeat:"no-repeat"}:undefined}><Avatar user={user} size={66}/><b>{user.display_name}</b><span>@{user.username}</span><small>{user.bio||'Tava kopiena sākas šeit.'}</small><div className="sj-sidebar-stats"><div><b>{stats.friends}</b><span>Draugi</span></div><div><b>{stats.posts}</b><span>Ieraksti</span></div><div><b>{stats.groups}</b><span>Grupas</span></div></div></div><nav>{nav.map(([id,label,Icon])=><button key={id} className={(id==='logout'?'sj-nav-logout ':'')+(id==='home'?'sj-nav-home sj-mobile-home-nav ':'')+(id==='admin'?'sj-admin-desktop-only ':'')+(active===id?'active':'')} onClick={()=>{if(id==='logout'){setMobileMenu(false);logout();return}if(id==='home'){goHome();return}setMobileMenu(false);setActive(id);if(id==='notifications')loadNotifications()}}><Icon size={19}/>{label}{id==='notifications'&&unreadNotifications>0&&<i className="sj-notification-count">{unreadNotifications}</i>}{id==='messages'&&conversations.reduce((sum,c)=>sum+Number(c.unread||0),0)>0&&<i className="sj-notification-count">{conversations.reduce((sum,c)=>sum+Number(c.unread||0),0)}</i>}</button>)}</nav><div className="sj-side-bottom"><span>Privāta vieta taviem cilvēkiem.</span>{!appInstalled&&<button type="button" className="sj-install-app-button" onClick={installSavejie}><Download size={16}/><span>Instalēt Savējie</span></button>}{appInstalled&&<span className="sj-install-app-ready">Savējie instalēta</span>}</div></aside>
