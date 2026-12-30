@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import CardGames from './CardGames.jsx';
 import { Gamepad2, RefreshCw, ExternalLink, Clock3, Trophy, Monitor, Gamepad, Cpu, Users, Radio, Newspaper } from 'lucide-react';
 
 const TABS = [
@@ -94,5 +95,6 @@ export default function GamingWorld() {
       </article>)}</div>}
       <p className="sj-reading-credit">Ziņu virsraksti, īsie apraksti un attēli tiek iegūti no norādīto izdevēju publiskajām RSS plūsmām. Katras ziņas saite ved uz oriģinālo avotu. Pilns raksta saturs paliek attiecīgā izdevēja vietnē.</p>
     </div>
+    <CardGames />
   </section>;
 }
