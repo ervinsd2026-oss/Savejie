@@ -6,7 +6,7 @@ export async function onRequest({request}) {
   const description=(requestUrl.searchParams.get("description")||"Apskati šo recepti Savējos.").trim().slice(0,300);
   const destination=safeHttpUrl(requestUrl.searchParams.get("url"));
   const image=safeHttpUrl(requestUrl.searchParams.get("image"));
-  const allowedHost=host=>host==="www.savējie.id.lv"||host==="savējie.id.lv"||host.endsWith(".savejie.pages.dev");
+  const allowedHost=host=>host==="www.savējie.id.lv"||host==="savējie.id.lv"||host==="www.xn--savjie-r3a.id.lv"||host==="xn--savjie-r3a.id.lv"||host.endsWith(".savejie.pages.dev");
   if(!destination||!allowedHost(destination.hostname))return new Response("Nederīga kopīgošanas saite.",{status:400,headers:{"content-type":"text/plain; charset=utf-8"}});
   const imageUrl=image&&allowedHost(image.hostname)?image.toString():(image?image.toString():new URL("/icon.svg",requestUrl.origin).toString());
   const shareUrl=requestUrl.toString();
