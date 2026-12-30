@@ -2,13 +2,13 @@ import React,{useEffect,useState} from 'react';
 import {Users,Copy,Play,LogOut} from 'lucide-react';
 
 const SUITS=['♠','♥','♦','♣'];
-function FaceCard({card,back=false,disabled=false,onClick}) {
+function FaceCard({card,back=false,disabled=false,onClick,selected=false}) {
  if(back)return <div className="sjcg-card back"><span>✦</span></div>;
- return <button type="button" className={'sjcg-card '+(['♥','♦'].includes(card.s)?'red':'')} disabled={disabled} onClick={onClick}><b>{card.r}</b><span>{card.s}</span><i>{card.s}</i></button>;
+ return <button type="button" className={'sjcg-card '+(['♥','♦'].includes(card.s)?'red':'')+(selected?' selected':'')} disabled={disabled} onClick={onClick}><b>{card.r}</b><span>{card.s}</span><i>{card.s}</i></button>;
 }
 export default function CardGamesOnline({gameId}) {
- const [room,setRoom]=useState(null),[code,setCode]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[suit,setSuit]=useState('♠'),[copied,setCopied]=useState(false);
- const supported=['war','crazy-eights','savejie-challenge'].includes(gameId);
+ const [room,setRoom]=useState(null),[code,setCode]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[suit,setSuit]=useState('♠'),[copied,setCopied]=useState(false),[selectedCard,setSelectedCard]=useState(null),[keep,setKeep]=useState([]);
+ const supported=['war','crazy-eights','savejie-challenge','gin-rummy','poker'].includes(gameId);
  const call=async(payload,method='POST')=>{
   const url='/api/card-games/rooms'+(method==='GET'&&payload?.code?'?code='+encodeURIComponent(payload.code):'');
   const response=await fetch(url,{method,credentials:'same-origin',headers:method==='POST'?{'content-type':'application/json'}:undefined,body:method==='POST'?JSON.stringify(payload):undefined,cache:'no-store'});
@@ -19,7 +19,7 @@ export default function CardGamesOnline({gameId}) {
  const refresh=async()=>{if(!room)return;try{const data=await call({code:room.code},'GET');setRoom(data.room);setError('');}catch(e){setError(e.message);}};
  useEffect(()=>{if(!room)return;const timer=window.setInterval(refresh,1600);return()=>window.clearInterval(timer);},[room?.id,room?.code]);
  const act=async(payload)=>{setBusy(true);setError('');try{const data=await call({...payload,roomId:room?.id});if(data.room)setRoom(data.room);else if(payload.action==='leave'||payload.action==='close')setRoom(null);}catch(e){setError(e.message);}finally{setBusy(false);}};
- const create=()=>act({action:'create',gameId,maxPlayers:gameId==='war'?2:4});
+ const create=()=>act({action:'create',gameId,maxPlayers:['war','gin-rummy','poker'].includes(gameId)?2:4});
  const join=()=>act({action:'join',code});
  const myTurn=room?.game?.currentPlayerId===room?.viewerId;
  const isHost=room?.host_id===room?.viewerId;
@@ -38,8 +38,10 @@ export default function CardGamesOnline({gameId}) {
     <p>{room.game.winnerId?'🏆 Uzvarētājs: '+(room.players.find(p=>p.id===room.game.winnerId)?.display_name||'spēlētājs'):myTurn?'Tava kārta.':'Gaidi savu kārtu.'}</p>
     <div className="sjcg-hand">{room.game.myHand.map(card=><FaceCard key={card.id} card={card} disabled={busy||!myTurn||!(card.s===room.game.activeSuit||card.r===room.game.top?.r||card.r==='8')||(room.game.drawnCardId&&card.id!==room.game.drawnCardId)} onClick={()=>act({action:'play',cardId:card.id,suit})}/>)}</div>
     {room.game.myHand.some(c=>c.r==='8')&&<label className="sjcg-suit-choice">Astotnieka masts <select value={suit} onChange={e=>setSuit(e.target.value)}>{SUITS.map(x=><option key={x} value={x}>{x}</option>)}</select></label>}
-    <div className="sjcg-actions"><button type="button" disabled={busy||!myTurn||!!room.game.canPass||!!room.game.winnerId} onClick={()=>act({action:'draw'})}>Paņemt kārti</button><button type="button" className="secondary" disabled={busy||!myTurn||!room.game.drawnCardId||!!room.game.winnerId} onClick={()=>act({action:'pass'})}>Pabeigt gājienu</button></div>
+    <div className="sjcg-actions"><button type="button" disabled={busy||!myTurn||!!room.game.drawnCardId||!!room.game.winnerId} onClick={()=>act({action:'draw'})}>Paņemt kārti</button><button type="button" className="secondary" disabled={busy||!myTurn||!room.game.canPass||!!room.game.winnerId} onClick={()=>act({action:'pass'})}>Pabeigt gājienu</button></div>
    </div>}
+   {room.game?.type==='gin-rummy'&&<div className="sjcg-online-board"><h4>Gin Rummy · {room.game.myDeadwood} neizmantotie punkti</h4><div className="sjcg-online-war"><div><small>IZMESTĀ KĀRTS</small>{room.game.top&&<FaceCard card={room.game.top}/>}<small>Kavā: {room.game.deckCount}</small></div>{room.game.players.map(p=><div key={p.id}><small>{room.players.find(x=>x.id===p.id)?.display_name||room.players.find(x=>x.id===p.id)?.username}</small><b>{p.cards} kārtis</b><small>{p.deadwood} punkti</small></div>)}</div><p>{room.game.winnerId?'Spēle pabeigta.':myTurn?(room.game.phase==='draw'?'Paņem kārti no kavas vai izmestās kaudzes.':'Izvēlies kārti, ko izmest.'):'Gaidi pretinieka gājienu.'}</p>{room.game.phase==='draw'&&<div className="sjcg-actions"><button type="button" disabled={busy||!myTurn||!!room.game.winnerId||!room.game.deckCount} onClick={()=>act({action:'draw',source:'stock'})}>Paņemt no kavas</button><button type="button" className="secondary" disabled={busy||!myTurn||!!room.game.winnerId||!room.game.top} onClick={()=>act({action:'draw',source:'discard'})}>Paņemt izmesto</button></div>}<div className="sjcg-hand">{room.game.myHand.map(card=><FaceCard key={card.id} card={card} selected={selectedCard===card.id} disabled={busy||!myTurn||room.game.phase!=='discard'||(room.game.drawnFromDiscard&&card.id===room.game.drawnCardId)} onClick={()=>setSelectedCard(card.id)}/>)}</div>{room.game.phase==='discard'&&<button type="button" disabled={busy||!myTurn||!selectedCard||!!room.game.winnerId} onClick={()=>act({action:'discard',cardId:selectedCard})}>Izmest izvēlēto kārti</button>}</div>}
+   {room.game?.type==='poker'&&<div className="sjcg-online-board"><h4>Piecu kāršu pokers · bez likmēm</h4><div className="sjcg-online-war">{room.game.players.map(p=><div key={p.id}><small>{room.players.find(x=>x.id===p.id)?.display_name||room.players.find(x=>x.id===p.id)?.username}</small><b>{p.cards} kārtis</b><small>{p.exchanged?'Kārtis nomainītas':'Izvēlas kārtis'}</small>{p.handLabel&&<small>{p.handLabel}</small>}</div>)}</div><p>{room.game.winnerId?(room.game.winnerId==='tie'?'Neizšķirts!':room.players.find(p=>p.id===room.game.winnerId)?.display_name+' uzvarēja!'):room.game.myExchanged?'Kārtis nomainītas — gaidi draugu.':'Atzīmē kārtis, kuras vēlies paturēt, un nomaini pārējās.'}</p><div className="sjcg-hand">{room.game.myHand.map(card=><FaceCard key={card.id} card={card} selected={keep.includes(card.id)} disabled={busy||room.game.myExchanged||!!room.game.winnerId} onClick={()=>setKeep(v=>v.includes(card.id)?v.filter(x=>x!==card.id):[...v,card.id])}/>)}</div>{!room.game.myExchanged&&!room.game.winnerId&&<button type="button" disabled={busy} onClick={()=>act({action:'exchange',keepIds:keep})}>Nomainīt pārējās kārtis</button>}</div>}
    {room.status==='finished'&&<button type="button" className="sjcg-room-leave" disabled={busy} onClick={()=>act({action:'leave'})}>Aizvērt istabu</button>}
   </div>}
  </div>;
