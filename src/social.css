@@ -4548,3 +4548,27 @@ html,body,.sj-app{
 .sj-birthday-send-modal .sj-birthday-emoji-toggle:hover{
   color:#fff4e5!important;
 }
+
+
+/* Final gift catalogue cleanup: remove every purple glow/frame around each gift image. */
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-art,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-art::before,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-art::after{
+  background:#e8dfd1!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-art{
+  background:linear-gradient(145deg,#e8dfd1 0%,#d9cbb8 55%,#eee6da 100%)!important;
+}
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-preview,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-preview::before,
+.sj-birthdays-page.sj-gifts-page .sj-birthday-gift-preview::after{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
