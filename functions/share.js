@@ -5,7 +5,7 @@ export async function onRequest({request}) {
   const title=(requestUrl.searchParams.get("t")||requestUrl.searchParams.get("title")||"Savējie — recepte").trim().slice(0,120);
   const description=(requestUrl.searchParams.get("d")||requestUrl.searchParams.get("description")||"Apskati šo saturu Savējos.").trim().slice(0,300);
   const publicOrigin="https://www.savējie.id.lv";
-  const destination=safeHttpUrl(requestUrl.searchParams.get("u")||requestUrl.searchParams.get("url"),publicOrigin);
+  const section=requestUrl.searchParams.get("s")||"";const itemId=(requestUrl.searchParams.get("id")||"").trim();const sectionKeys={"recipes":"recipe","handmade":"handmade","practical-tips":"tip"};let destination=safeHttpUrl(requestUrl.searchParams.get("u")||requestUrl.searchParams.get("url"),publicOrigin);if(!destination&&sectionKeys[section]&&/^[a-zA-Z0-9_-]{1,128}$/.test(itemId)){destination=new URL("/",publicOrigin);destination.searchParams.set("section",section);destination.searchParams.set(sectionKeys[section],itemId)}
   const image=safeHttpUrl(requestUrl.searchParams.get("i")||requestUrl.searchParams.get("image"),publicOrigin);
   const allowedHost=host=>host==="www.savējie.id.lv"||host==="savējie.id.lv"||host==="www.xn--savjie-r3a.id.lv"||host==="xn--savjie-r3a.id.lv"||host.endsWith(".savejie.pages.dev");
   if(!destination||!allowedHost(destination.hostname))return new Response("Nederīga kopīgošanas saite.",{status:400,headers:{"content-type":"text/plain; charset=utf-8"}});
