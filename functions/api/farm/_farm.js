@@ -20,7 +20,19 @@ export async function ensureFarm(db, user) {
     updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
   )`).run();
   const existing = await db.prepare("SELECT state_json,version FROM farm_players WHERE user_id=?").bind(user.id).first();
-  if (existing) {\n    const state = JSON.parse(existing.state_json);\n    if (!Array.isArray(state.plots)) state.plots = [];\n    while (state.plots.length < 16) state.plots.push({ id: state.plots.length + 1, crop: null, plantedAt: null, wateredAt: null });\n    return { state, version: existing.version };\n  }
+  if (existing) {
+    const state = JSON.parse(existing.state_json);
+    if (!Array.isArray(state.plots)) state.plots = [];
+    const previousPlotCount = state.plots.length;
+    while (state.plots.length < 16) state.plots.push({ id: state.plots.length + 1, crop: null, plantedAt: null, wateredAt: null });
+    if (state.plots.length !== previousPlotCount) {
+      state.updatedAt = new Date().toISOString();
+      await db.prepare("UPDATE farm_players SET state_json=?,version=version+1,updated_at=? WHERE user_id=? AND version=?")
+        .bind(JSON.stringify(state), state.updatedAt, user.id, existing.version).run();
+      return { state, version: existing.version + 1 };
+    }
+    return { state, version: existing.version };
+  }
   const state = freshFarm(user);
   await db.prepare("INSERT OR IGNORE INTO farm_players (user_id,state_json,version) VALUES (?,?,1)").bind(user.id, JSON.stringify(state)).run();
   const created = await db.prepare("SELECT state_json,version FROM farm_players WHERE user_id=?").bind(user.id).first();
