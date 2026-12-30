@@ -120,13 +120,13 @@ async function handleAuthInternal(request, env, action) {
   const password = String(body.password || "");
   if (action === "verify-email") {
     const result = await confirmEmailVerification(env.DB, String(body.token || ""));
-    return result.ok ? json({ ok:true,message:"E-pasta adrese veiksmīgi apstiprināta. Tagad vari pieslēgties." }) : json({ error:result.error },400);
+    return result.ok ? json({ ok:true,returnPath:result.returnPath||null,message:"E-pasta adrese veiksmīgi apstiprināta. Tagad vari pieslēgties." }) : json({ error:result.error },400);
   }
   if (action === "resend-verification") {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10 || password.length > 128) return json({ error:"Ievadi derīgu e-pastu un paroli." },400);
     const user = await env.DB.prepare("SELECT id,email,password_hash,email_verified_at FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
     if (!user || user.email_verified_at || !(await verifyPassword(password,user.password_hash))) return json({ ok:true,message:"Ja kontam nepieciešams apstiprinājums, uz norādīto e-pastu tiks nosūtīta jauna saite." });
-    try { await sendVerificationEmail(env.DB,env,user); }
+    try { await sendVerificationEmail(env.DB,env,user,body.returnPath); }
     catch (error) {
       console.error("Savējie verification resend failed:",error);
       return json({ error:String(error.message||"Neizdevās nosūtīt apstiprinājuma e-pastu.") },502);
@@ -177,7 +177,7 @@ async function handleAuthInternal(request, env, action) {
         return json({ error: "Šis e-pasts jau ir reģistrēts. Ja tas ir tavs konts, pieslēdzies vai atjauno paroli." }, 409);
       }
       try {
-        await sendVerificationEmail(env.DB,env,pendingUser);
+        await sendVerificationEmail(env.DB,env,pendingUser,body.returnPath);
       } catch (error) {
         console.error("Savējie pending verification resend failed:",error);
         return json({ error:"Konts jau ir izveidots, bet apstiprinājuma e-pastu neizdevās nosūtīt. " + String(error.message || "Pārbaudi e-pasta piegādes iestatījumus.") , code:"VERIFICATION_EMAIL_FAILED" },502);
@@ -197,7 +197,7 @@ async function handleAuthInternal(request, env, action) {
       throw error;
     }
     try {
-      await sendVerificationEmail(env.DB,env,{id,email});
+      await sendVerificationEmail(env.DB,env,{id,email},body.returnPath);
     } catch (error) {
       console.error("Savējie verification email failed:",error);
       return json({ error:"Konts ir izveidots, bet apstiprinājuma e-pastu neizdevās nosūtīt. " + String(error.message || "Pārbaudi e-pasta piegādes iestatījumus.") + " Pieslēgšanās logā vari pieprasīt jaunu vēstuli.", code:"VERIFICATION_EMAIL_FAILED" },502);
