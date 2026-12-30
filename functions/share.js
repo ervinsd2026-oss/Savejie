@@ -9,8 +9,12 @@ export async function onRequest({request}) {
   const image=safeHttpUrl(requestUrl.searchParams.get("image"),publicOrigin);
   const allowedHost=host=>host==="www.savējie.id.lv"||host==="savējie.id.lv"||host==="www.xn--savjie-r3a.id.lv"||host==="xn--savjie-r3a.id.lv"||host.endsWith(".savejie.pages.dev");
   if(!destination||!allowedHost(destination.hostname))return new Response("Nederīga kopīgošanas saite.",{status:400,headers:{"content-type":"text/plain; charset=utf-8"}});
-  // Vienmēr izmantojam Savējo attēlu starpniekserveri, lai Facebook saņemtu attēlu no tā paša domēna.
-  const imageUrl=image?new URL("/share-image?url="+encodeURIComponent(image.toString()),publicOrigin).toString():new URL("/icon.svg",publicOrigin).toString();
+  // Katrai kopīgošanai piešķiram unikālu OG attēla URL. Facebook kešo attēlus pēc URL,
+  // tāpēc unikāls refresh parametrs neļauj atkārtoti izmantot iepriekš saglabātu tukšu priekšskatījumu.
+  const refreshToken=(requestUrl.searchParams.get("refresh")||"").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,40);
+  const imageProxyUrl=new URL("/share-image",publicOrigin);
+  if(image){imageProxyUrl.searchParams.set("url",image.toString());if(refreshToken)imageProxyUrl.searchParams.set("v",refreshToken)}
+  const imageUrl=image?imageProxyUrl.toString():new URL("/icon.svg",publicOrigin).toString();
   const shareUrl=requestUrl.toString();
   const userAgent=request.headers.get("user-agent")||"";
   const isSocialCrawler=/facebookexternalhit|facebot|whatsapp|twitterbot|linkedinbot|pinterest|telegrambot|slackbot|discordbot/i.test(userAgent);
