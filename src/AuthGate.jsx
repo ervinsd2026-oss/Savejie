@@ -6,6 +6,14 @@ import { EUROPEAN_COUNTRIES } from './countryTimeZones.js'
 const SHARED_RETURN_KEY = 'savejie_shared_return'
 function getSharedReturnUrl(){
  const params=new URLSearchParams(window.location.search)
+ const push=params.get('push')
+ if(push==='feed'||push==='story'){
+  const key=push==='feed'?'post':'story'
+  const id=params.get(key)
+  if(!id||! /^[a-zA-Z0-9_-]{1,120}$/.test(id))return null
+  const clean=new URLSearchParams({push,[key]:id})
+  return window.location.pathname+'?'+clean.toString()+window.location.hash
+ }
  const section=params.get('section')
  const key=section==='recipes'?'recipe':section==='handmade'?'handmade':section==='practical-tips'?'tip':null
  if(!key)return null
