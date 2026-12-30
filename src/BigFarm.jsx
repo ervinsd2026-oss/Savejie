@@ -8,7 +8,7 @@ const GAME_IMAGE = 'https://upload.wikimedia.org/wikipedia/commons/0/05/Screensh
 export default function BigFarm() {
   return (
     <section className="sj-big-farm">
-      <a className="sj-big-farm-launch" href={GAME_URL} target="_blank" rel="noopener noreferrer" aria-label="Spēlēt Lielo fermu Goodgame Big Farm oficiālajā mājaslapā">
+      <div className="sj-big-farm-launch">
         <div className="sj-big-farm-launch-art">
           <img className="sj-big-farm-launch-image" src={GAME_IMAGE} alt="Goodgame Big Farm spēles saimniecības ekrānattēls" />
           <span className="sj-big-farm-kicker"><Sprout size={15} /> SAVĒJO SPĒĻU PASAULE</span>
@@ -17,14 +17,14 @@ export default function BigFarm() {
             <h1>Lielā <em>ferma</em></h1>
             <p>Izveido savu saimniecību, audzē dzīvniekus, novāc ražu, attīsti ēkas un iepazīsties ar citiem spēlētājiem!</p>
           </div>
-          <span className="sj-big-farm-play"><Play size={18} fill="currentColor" /> SPĒLĒT TAGAD <ExternalLink size={16} /></span>
+          <a className="sj-big-farm-play" href={GAME_URL} target="_blank" rel="noopener noreferrer" aria-label="Spēlēt Lielo fermu Goodgame Big Farm oficiālajā mājaslapā"><Play size={18} fill="currentColor" /> SPĒLĒT TAGAD <ExternalLink size={16} /></a>
         </div>
         <div className="sj-big-farm-launch-footer">
           <span>Spēle atvērsies Goodgame Big Farm oficiālajā mājaslapā.</span>
           <span className="sj-big-farm-image-credit">Attēls: Goodgame Studios · CC BY-SA 4.0</span>
           <span className="sj-big-farm-launch-hint">Nospied, lai dotos uz spēli <ExternalLink size={13} /></span>
         </div>
-      </a>
+      </div>
       <div className="sj-big-farm-license">
         Attēla autors: <a href="https://commons.wikimedia.org/wiki/File:Screenshot_Goodgame_Big_Farm.jpg" target="_blank" rel="noopener noreferrer">Goodgame Studios (Wikimedia Commons)</a> ·
         <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer"> CC BY-SA 4.0</a> · attēls nav pārveidots.
