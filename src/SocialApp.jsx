@@ -338,7 +338,7 @@ function TopWeatherWidget() {
   let cancelled=false;
   const load=async()=>{
    try{
-    let city='Rīga',country='Latvija',latitude=56.9496,longitude=24.1052,countryCode='LV';
+    let city='',country='Latvija',latitude=56.9496,longitude=24.1052,countryCode='LV';
     const locationResponse=await fetch('/api/weather-location',{headers:{Accept:'application/json'},cache:'no-store'});
     if(locationResponse.ok){
      const location=await locationResponse.json();
@@ -364,7 +364,8 @@ function TopWeatherWidget() {
        }
       }
      }
-    }
+    }else{city='Rīga';}
+    if(!city)city=countryCode==='LV'?'Rīga':country;
     const forecastResponse=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+latitude+'&longitude='+longitude+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=auto');
     if(!forecastResponse.ok)throw new Error('forecast');
     const forecast=await forecastResponse.json();
