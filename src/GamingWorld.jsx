@@ -1,10 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import CardGames from './CardGames.jsx';
-import { Gamepad2, RefreshCw, ExternalLink, Clock3, Trophy, Monitor, Gamepad, Cpu, Users, Radio, Newspaper, Layers } from 'lucide-react';
+import { Gamepad2, RefreshCw, ExternalLink, Clock3, Trophy, Monitor, Gamepad, Cpu, Users, Radio, Newspaper } from 'lucide-react';
 
 const TABS = [
   ['visi', 'Visi', Gamepad2],
-  ['kartus-speles', 'Kāršu spēles', Layers],
   ['playstation', 'PlayStation', Gamepad],
   ['xbox', 'Xbox', Gamepad2],
   ['pc', 'PC Gaming', Monitor],
@@ -50,7 +48,7 @@ export default function GamingWorld() {
     }
   }, [tab]);
 
-  useEffect(() => { if (tab !== 'kartus-speles') load(); }, [load, refreshKey, tab]);
+  useEffect(() => { load(); }, [load, refreshKey]);
 
   // Atjauno atvērto sadaļu ik pēc piecām minūtēm un pēc atgriešanās pārlūkā.
   useEffect(() => {
@@ -81,7 +79,7 @@ export default function GamingWorld() {
     <div className="sj-reading-tabs" role="tablist" aria-label="Gaming pasaules kategorijas">
       {TABS.map(([id, label, Icon]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><Icon size={16}/>{label}</button>)}
     </div>
-    {tab === 'kartus-speles' ? <CardGames /> : <div className="sj-reading-content">
+    <div className="sj-reading-content">
       <div className="sj-reading-list-heading">
         <div><span>JAUNĀKIE SPĒĻU JAUNUMI</span><h2>{TABS.find(item => item[0] === tab)?.[1]}</h2><small>{updatedAt ? 'Atjaunots ' + formatDate(updatedAt) : 'Apkopojam jaunākās ziņas no spēļu nozares avotiem'}</small></div>
         <button type="button" onClick={() => setRefreshKey(v => v + 1)} disabled={loading}><RefreshCw size={16} className={loading ? 'spinning' : ''}/> Atjaunot</button>
@@ -95,6 +93,6 @@ export default function GamingWorld() {
         <div className="sj-reading-article-body"><span>{article.source}{article.platform ? ' · ' + article.platform : ''}</span><h3><a href={article.url} target="_blank" rel="noopener noreferrer">{article.title}<ExternalLink size={14}/></a></h3>{article.description && <p className="sj-reading-summary">{article.description}</p>}<small><Clock3 size={12}/>{formatDate(article.publishedAt)}</small></div>
       </article>)}</div>}
       <p className="sj-reading-credit">Ziņu virsraksti, īsie apraksti un attēli tiek iegūti no norādīto izdevēju publiskajām RSS plūsmām. Katras ziņas saite ved uz oriģinālo avotu. Pilns raksta saturs paliek attiecīgā izdevēja vietnē.</p>
-    </div>}
+    </div>
   </section>;
 }
