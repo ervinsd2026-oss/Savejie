@@ -12,14 +12,42 @@ function allowedImageUrl(value, base) {
     return url;
   } catch { return null; }
 }
+function getImageDimensions(buffer, contentType) {
+  const data = new Uint8Array(buffer);
+  if (contentType === "image/png" && data.length >= 24 &&
+      data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4e && data[3] === 0x47) {
+    const view = new DataView(buffer);
+    return { width: view.getUint32(16), height: view.getUint32(20) };
+  }
+  if (contentType === "image/gif" && data.length >= 10 &&
+      data[0] === 0x47 && data[1] === 0x49 && data[2] === 0x46) {
+    return { width: data[6] | (data[7] << 8), height: data[8] | (data[9] << 8) };
+  }
+  if (contentType === "image/jpeg" && data.length >= 4 && data[0] === 0xff && data[1] === 0xd8) {
+    const startOfFrame = new Set([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf]);
+    let offset = 2;
+    while (offset + 8 < data.length) {
+      if (data[offset] !== 0xff) { offset++; continue; }
+      while (data[offset] === 0xff) offset++;
+      const marker = data[offset++];
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      if (marker === 0xd9 || offset + 2 > data.length) break;
+      const segmentLength = (data[offset] << 8) | data[offset + 1];
+      if (segmentLength < 2 || offset + segmentLength > data.length) break;
+      if (startOfFrame.has(marker) && segmentLength >= 7) {
+        return { height: (data[offset + 3] << 8) | data[offset + 4], width: (data[offset + 5] << 8) | data[offset + 6] };
+      }
+      offset += segmentLength;
+    }
+  }
+  return null;
+}
 export async function onRequest({ request }) {
   const requestUrl = new URL(request.url);
   const raw = requestUrl.searchParams.get("url");
   if (!raw) return new Response("Trūkst attēla adreses.", { status: 400 });
   let target = allowedImageUrl(raw, requestUrl);
   if (!target) return new Response("Attēla adrese nav atļauta.", { status: 400 });
-  // Unsplash "auto=format" can negotiate AVIF/WebP for some clients. Social crawlers
-  // are more reliable with a deterministic JPEG, so request JPEG explicitly.
   if (target.hostname === "images.unsplash.com") {
     target.searchParams.delete("auto");
     target.searchParams.set("fm", "jpg");
@@ -42,12 +70,21 @@ export async function onRequest({ request }) {
   const bytes = await upstream.arrayBuffer();
   if (!bytes.byteLength) return new Response("Attēls ir tukšs.", { status: 502 });
   if (bytes.byteLength > 10 * 1024 * 1024) return new Response("Attēls ir pārāk liels.", { status: 413 });
-  return new Response(bytes, { status: 200, headers: {
+  const dimensions = getImageDimensions(bytes, contentType);
+  const metadataOnly = requestUrl.searchParams.get("metadata") === "1";
+  const headers = {
     "Content-Type": contentType,
-    "Content-Length": String(bytes.byteLength),
     "Cache-Control": "public, max-age=86400, s-maxage=604800",
     "X-Content-Type-Options": "nosniff",
     "Access-Control-Allow-Origin": "*",
-    "Cross-Origin-Resource-Policy": "cross-origin"
-  }});
+    "Cross-Origin-Resource-Policy": "cross-origin",
+    "X-Image-Content-Type": contentType
+  };
+  if (dimensions && dimensions.width > 0 && dimensions.height > 0) {
+    headers["X-Image-Width"] = String(dimensions.width);
+    headers["X-Image-Height"] = String(dimensions.height);
+  }
+  if (metadataOnly) return new Response(null, { status: 200, headers });
+  headers["Content-Length"] = String(bytes.byteLength);
+  return new Response(bytes, { status: 200, headers });
 }
