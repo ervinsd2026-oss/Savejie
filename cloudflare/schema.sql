@@ -251,3 +251,16 @@ CREATE TABLE IF NOT EXISTS community_handmade_ideas (
 );
 CREATE INDEX IF NOT EXISTS community_handmade_expiry_idx
   ON community_handmade_ideas(expires_at,created_at DESC);
+
+CREATE TABLE IF NOT EXISTS share_links (
+  token TEXT PRIMARY KEY,
+  section TEXT NOT NULL CHECK(section IN ('recipes','handmade','practical-tips')),
+  item_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  image_url TEXT NOT NULL DEFAULT '',
+  destination_path TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS share_links_expiry_idx ON share_links(expires_at);
