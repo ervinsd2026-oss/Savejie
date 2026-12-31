@@ -1,4 +1,17 @@
 const ORIGIN = "https://www.savējie.id.lv";
+const IMAGE_HOSTS = new Set([
+  "images.unsplash.com", "images.pexels.com", "cdn.pixabay.com",
+  "upload.wikimedia.org", "commons.wikimedia.org", "static.wixstatic.com",
+  "shuba.life", "snapcalorie-webflow-website.s3.us-east-2.amazonaws.com",
+  "instamart-media-assets.swiggy.com", "media.hellofresh.com", "lirp.cdn-website.com",
+  "cdn.shopify.com", "www.crennrecipes.com", "hqgelsonscom.blob.core.windows.net",
+  "res.cloudinary.com", "assets.meillakotona.fi", "mealpractice.b-cdn.net",
+  "thiswifecooks.com", "midias.agazeta.com.br", "assets.westfield.com",
+  "www.arise-app.com", "img.24sata.hr", "vegancocotte.com",
+  "www.lowcarbrezepte.de", "lowcarbrezepte.de", "files.logifoodcoach.com",
+  "usa.fage", "www.savējie.id.lv", "savējie.id.lv",
+  "www.xn--savjie-r3a.id.lv", "xn--savjie-r3a.id.lv"
+]);
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -6,8 +19,8 @@ function safeImageUrl(value) {
   if (!value) return ORIGIN + "/icon.svg";
   try {
     const url = new URL(value);
-    const allowed = new Set(["images.unsplash.com","images.pexels.com","cdn.pixabay.com","upload.wikimedia.org","commons.wikimedia.org","vegancocotte.com","www.lowcarbrezepte.de","lowcarbrezepte.de","files.logifoodcoach.com","usa.fage","www.savējie.id.lv","savējie.id.lv","www.xn--savjie-r3a.id.lv","xn--savjie-r3a.id.lv"]);
-    if (url.protocol !== "https:" || !(allowed.has(url.hostname) || url.hostname.endsWith(".r2.dev") || url.hostname.endsWith(".r2.cloudflarestorage.com"))) return ORIGIN + "/icon.svg";
+    const allowed = IMAGE_HOSTS.has(url.hostname) || url.hostname.endsWith(".r2.dev") || url.hostname.endsWith(".r2.cloudflarestorage.com");
+    if (url.protocol !== "https:" || !allowed || url.username || url.password) return ORIGIN + "/icon.svg";
     const proxy = new URL("/share-image", ORIGIN);
     proxy.searchParams.set("url", url.toString());
     return proxy.toString();
