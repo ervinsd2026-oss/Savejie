@@ -1,6 +1,6 @@
 const ALLOWED_IMAGE_HOSTS = new Set([
   "images.unsplash.com","images.pexels.com","cdn.pixabay.com","upload.wikimedia.org","commons.wikimedia.org",
-  "vegancocotte.com","www.lowcarbrezepte.de","lowcarbrezepte.de","files.logifoodcoach.com","usa.fage",
+  "static.wixstatic.com", "shuba.life", "snapcalorie-webflow-website.s3.us-east-2.amazonaws.com", "instamart-media-assets.swiggy.com", "media.hellofresh.com", "lirp.cdn-website.com", "cdn.shopify.com", "www.crennrecipes.com", "hqgelsonscom.blob.core.windows.net", "res.cloudinary.com", "assets.meillakotona.fi", "mealpractice.b-cdn.net", "thiswifecooks.com", "midias.agazeta.com.br", "assets.westfield.com", "www.arise-app.com", "img.24sata.hr", "vegancocotte.com","www.lowcarbrezepte.de","lowcarbrezepte.de","files.logifoodcoach.com","usa.fage",
   "www.savējie.id.lv","savējie.id.lv","www.xn--savjie-r3a.id.lv","xn--savjie-r3a.id.lv"
 ]);
 function allowedImageUrl(value, base) {
@@ -55,7 +55,7 @@ export async function onRequest({ request }) {
   let upstream;
   for (let attempt = 0; attempt < 5; attempt++) {
     upstream = await fetch(target.toString(), {
-      headers: { "Accept": "image/jpeg,image/png,image/gif;q=0.9,*/*;q=0.1", "User-Agent": "SavējieImageProxy/1.0" },
+      headers: { "Accept": "image/jpeg,image/png,image/webp,image/avif,image/gif;q=0.9,*/*;q=0.1", "User-Agent": "SavējieImageProxy/1.0" },
       redirect: "manual"
     });
     if (upstream.status < 300 || upstream.status >= 400) break;
@@ -66,7 +66,7 @@ export async function onRequest({ request }) {
   }
   if (!upstream || !upstream.ok) return new Response("Attēlu neizdevās ielādēt.", { status: 502 });
   const contentType = (upstream.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-  if (!["image/jpeg","image/png","image/gif"].includes(contentType)) return new Response("Avots neatgrieza derīgu attēlu.", { status: 415 });
+  if (!["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(contentType)) return new Response("Avots neatgrieza derīgu attēlu.", { status: 415 });
   const bytes = await upstream.arrayBuffer();
   if (!bytes.byteLength) return new Response("Attēls ir tukšs.", { status: 502 });
   if (bytes.byteLength > 10 * 1024 * 1024) return new Response("Attēls ir pārāk liels.", { status: 413 });
