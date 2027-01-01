@@ -5068,3 +5068,28 @@ html,body,.sj-app{
   outline:0!important;
   box-shadow:none!important;
 }
+
+
+/* Ezoterika: no hover/focus line around search fields, including the outer wrapper. */
+.ez-page .ez-search,
+.ez-page .ez-search:hover,
+.ez-page .ez-search:focus,
+.ez-page .ez-search:focus-within,
+.ez-page .ez-search:focus-visible{
+  border-color:transparent!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.ez-page .ez-search input,
+.ez-page .ez-search input:hover,
+.ez-page .ez-search input:focus,
+.ez-page .ez-search input:focus-visible{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+
+/* Remove the decorative demo-like symbol from the upper-right of all eight Ezoterika sections. */
+.ez-page .ez-section-heading .ez-heading-symbol{
+  display:none!important;
+}
