@@ -4817,3 +4817,81 @@ html,body,.sj-app{
 .ez-page .ez-crystal-card>p{margin-left:17px;margin-right:17px}
 .ez-page .ez-crystal-card>p.ez-tip{margin-bottom:17px}
 @media(max-width:700px){.ez-page .ez-crystal-photo{height:170px}}
+
+
+/* Compact the oversized feed, moment, side-panel and report controls. */
+.sj-app .sj-add-story{
+  gap:5px!important;
+  padding:7px 10px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+.sj-app .sj-add-story svg{width:14px!important;height:14px!important}
+.sj-app .sj-attach-button{
+  gap:6px!important;
+  padding:6px 9px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+.sj-app .sj-attach-button svg{width:14px!important;height:14px!important}
+.sj-app .sj-compose-bottom button{
+  gap:6px!important;
+  padding:8px 11px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+.sj-app .sj-compose-bottom button svg{width:14px!important;height:14px!important}
+.sj-app .sj-quick-post-actions .sj-quick-attach,
+.sj-app .sj-quick-post-actions>button[type=submit]{
+  min-height:30px!important;
+  gap:5px!important;
+  padding:6px 9px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+.sj-app .sj-quick-post-actions svg{width:13px!important;height:13px!important}
+.sj-app .sj-right-report>p{
+  font-size:10px!important;
+  line-height:1.5!important;
+}
+.sj-app .sj-report-form{
+  gap:8px!important;
+  margin-top:10px!important;
+}
+.sj-app .sj-report-form label{
+  gap:5px!important;
+  font-size:9px!important;
+}
+.sj-app .sj-report-form input,
+.sj-app .sj-report-form textarea{
+  padding:8px!important;
+  border-radius:8px!important;
+  font-size:11px!important;
+}
+.sj-app .sj-report-form textarea{
+  min-height:76px!important;
+  line-height:1.45!important;
+}
+.sj-app .sj-report-form button{
+  gap:5px!important;
+  padding:7px 10px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+.sj-app .sj-report-form button svg{width:13px!important;height:13px!important}
+.sj-app .sj-message-composer>button[type=submit]{
+  width:36px!important;
+  min-width:36px!important;
+  height:36px!important;
+  padding:0!important;
+}
+.sj-app .sj-message-composer>button[type=submit] svg{
+  width:15px!important;height:15px!important;
+}
+@media(max-width:700px){
+  .sj-app .sj-add-story{padding:6px 9px!important}
+  .sj-app .sj-attach-button{padding:6px 8px!important}
+  .sj-app .sj-compose-bottom button{padding:7px 10px!important}
+  .sj-app .sj-quick-post-actions .sj-quick-attach,
+  .sj-app .sj-quick-post-actions>button[type=submit]{min-height:29px!important;padding:5px 8px!important}
+}
