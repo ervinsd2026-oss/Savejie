@@ -183,3 +183,237 @@ html,body,.sj-app,.sj-app *,
   }
   .sj-mobile-nav{background:rgba(12,11,21,.98)!important}
 }
+
+
+/* =========================================================
+   GAMIFIED COMMUNITY — FULL-SITE NEON COLOR SYSTEM
+   Preview branch only. Recolors the complete app UI across
+   all existing sections; does not change layout or behavior.
+   ========================================================= */
+:root{
+  --gc-bg:#090b18;
+  --gc-surface:#11162a;
+  --gc-surface-2:#151d35;
+  --gc-surface-3:#1c2442;
+  --gc-border:rgba(70,220,255,.25);
+  --gc-border-hot:rgba(85,240,255,.58);
+  --gc-text:#f2f7ff;
+  --gc-muted:#9baac7;
+  --gc-cyan:#36e4f5;
+  --gc-blue:#438bff;
+  --gc-violet:#9b63ff;
+  --gc-pink:#ff4fd8;
+  --gc-lime:#b8ff57;
+  --gc-glow:rgba(54,228,245,.16);
+}
+
+/* Consistent typography and readable text throughout every page. */
+.sj-app,.sj-app *,.auth-screen,.auth-screen *,.sj-info-page,.sj-info-page *{
+  color-scheme:dark;
+}
+.sj-app{color:var(--gc-text)!important}
+.sj-app p,.sj-app small,.sj-app label,.sj-app .muted,
+.sj-info-page p,.auth-card small{color:var(--gc-muted)}
+.sj-app h1,.sj-app h2,.sj-app h3,.sj-app h4,
+.sj-info-page h1,.sj-info-page h2,.sj-info-page h3{
+  color:var(--gc-text)!important;
+}
+.sj-app a,.sj-info-page a{color:var(--gc-cyan)}
+.sj-app a:hover,.sj-info-page a:hover{color:#fff;text-shadow:0 0 12px var(--gc-cyan)}
+
+/* Global page chrome: header, side navigation, mobile navigation. */
+.sj-top,.sj-mobile-nav{
+  background:rgba(7,10,24,.96)!important;
+  border-color:var(--gc-border-hot)!important;
+  box-shadow:0 8px 34px rgba(0,0,0,.42),0 0 24px rgba(54,228,245,.08)!important;
+}
+.sj-sidebar,.sj-app .sj-layout>aside.sj-sidebar{
+  background:linear-gradient(155deg,rgba(16,25,48,.98),rgba(9,13,30,.99))!important;
+  border-color:var(--gc-border)!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.4),inset 0 1px rgba(100,220,255,.08)!important;
+}
+.sj-sidebar nav button,.sj-side-bottom button,.sj-mobile-nav button{
+  color:#b5c5e2!important;
+}
+.sj-sidebar nav button:hover,.sj-sidebar nav button.active{
+  color:#fff!important;
+  background:linear-gradient(100deg,rgba(42,210,245,.2),rgba(130,76,255,.22))!important;
+  box-shadow:inset 3px 0 var(--gc-cyan),0 0 18px rgba(54,228,245,.09)!important;
+}
+.sj-mobile-nav button.active{color:var(--gc-cyan)!important}
+.sj-brand{color:#fff!important;text-shadow:0 0 18px rgba(54,228,245,.2)}
+.sj-top-icon{
+  color:var(--gc-cyan)!important;
+  background:linear-gradient(145deg,#172746,#171b38)!important;
+  border-color:var(--gc-border-hot)!important;
+}
+.sj-top-icon:hover{background:#20385b!important;box-shadow:0 0 18px var(--gc-glow)!important}
+
+/* All card families and section panels share one neon surface language.
+   Keep artwork, photos, avatars and media untouched. */
+.sj-app :is(
+  [class*="card"]:not([class*="story-card"]):not([class*="avatar"]):not([class*="-art"]):not([class*="media"]):not([class*="image"]),
+  [class*="panel"]:not([class*="media"]),
+  [class*="widget"],
+  [class*="tile"],
+  .sj-post,.sj-composer,.sj-mini-profile,.sj-right-card,.sj-stories,
+  .sj-profile-page,.sj-placeholder,.sj-empty,.sj-edit
+){
+  background-color:rgba(15,22,43,.96)!important;
+  border-color:var(--gc-border)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.32),inset 0 1px 0 rgba(150,225,255,.035)!important;
+}
+.sj-app :is(
+  [class*="card"]:not([class*="story-card"]):not([class*="avatar"]):not([class*="-art"]):not([class*="media"]):not([class*="image"]),
+  [class*="panel"]:not([class*="media"]),
+  [class*="widget"],[class*="tile"],
+  .sj-post,.sj-composer,.sj-mini-profile,.sj-right-card,.sj-stories,
+  .sj-profile-page,.sj-placeholder,.sj-empty,.sj-edit
+){
+  background-image:linear-gradient(145deg,rgba(25,39,70,.92),rgba(12,18,37,.97))!important;
+}
+.sj-app :is(
+  [class*="card"]:not([class*="story-card"]):not([class*="avatar"]):not([class*="-art"]):not([class*="media"]):not([class*="image"]),
+  [class*="panel"],[class*="widget"],[class*="tile"],
+  .sj-post,.sj-person-card,.sj-group-card,.sj-market-card,
+  .sj-recipe-card,.sj-handmade-card,.sj-game-card,.sj-reading-card,
+  .sj-quiz-card,.sj-ad-card
+):hover{
+  border-color:var(--gc-border-hot)!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.4),0 0 24px rgba(54,228,245,.12)!important;
+}
+
+/* Section headings, labels, counters and category chips. */
+.sj-app [class*="heading"] span,.sj-app [class*="eyebrow"],
+.sj-app .sj-welcome>span,.sj-app .sj-feed-title>span,
+.sj-app .sj-profile-title>span,.sj-app .sj-right-card>span,
+.sj-app .sj-placeholder>span,.sj-app .sj-edit-head>span{
+  color:var(--gc-cyan)!important;
+}
+.sj-app [class*="tag"],.sj-app [class*="badge"],
+.sj-app [class*="chip"],.sj-app .sj-interest-options button,
+.sj-app .sj-profile-interests span{
+  background:linear-gradient(120deg,rgba(30,73,112,.7),rgba(57,37,105,.72))!important;
+  border-color:rgba(75,220,255,.3)!important;
+  color:#d9faff!important;
+}
+.sj-app .sj-interest-options button.selected{
+  background:linear-gradient(110deg,#176c91,#5940a5)!important;
+  border-color:var(--gc-cyan)!important;color:#fff!important;
+  box-shadow:0 0 16px rgba(54,228,245,.16)!important;
+}
+.sj-app .sj-sidebar-stats b,.sj-app .sj-profile-stats b,
+.sj-app .sj-match-count{color:var(--gc-lime)!important}
+
+/* Hero, profile cover and decorative highlight panels. */
+.sj-app .sj-welcome{
+  background:
+    radial-gradient(ellipse at 82% 18%,rgba(255,79,216,.22),transparent 30%),
+    radial-gradient(ellipse at 12% 100%,rgba(54,228,245,.2),transparent 42%),
+    linear-gradient(115deg,rgba(14,32,58,.98),rgba(23,18,54,.98))!important;
+  border-color:rgba(90,224,255,.45)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.38),0 0 28px rgba(54,228,245,.09)!important;
+}
+.sj-app .sj-welcome h1 em{
+  background:linear-gradient(90deg,var(--gc-cyan),#8d8aff,var(--gc-pink))!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+.sj-app .sj-welcome:after{
+  background:linear-gradient(145deg,var(--gc-cyan),var(--gc-violet),var(--gc-pink))!important;
+  box-shadow:0 0 0 13px rgba(54,228,245,.09),0 0 48px rgba(155,99,255,.4)!important;
+}
+.sj-app .sj-welcome:before{color:#bafaff!important;text-shadow:0 0 22px var(--gc-cyan)!important}
+.sj-app .sj-profile-page .sj-cover{
+  background:
+    radial-gradient(circle at 78% 12%,rgba(255,79,216,.58),transparent 28%),
+    radial-gradient(circle at 18% 80%,rgba(54,228,245,.48),transparent 32%),
+    linear-gradient(110deg,#123b60,#29204f 58%,#451c59)!important;
+}
+
+/* Buttons and actions: cyan-to-violet neon gradient, unchanged behavior. */
+.sj-app .sj-compose-bottom button,.sj-app .sj-save,
+.sj-app .sj-add-story,.sj-app .sj-attach-button,
+.auth-submit{
+  background:linear-gradient(105deg,#24d9ef,#557dff 55%,#a65cff)!important;
+  border-color:rgba(105,236,255,.55)!important;
+  color:#071321!important;
+  box-shadow:0 7px 22px rgba(54,228,245,.2),0 0 16px rgba(155,99,255,.12)!important;
+}
+.sj-app .sj-compose-bottom button:hover,.sj-app .sj-save:hover,
+.sj-app .sj-add-story:hover,.sj-app .sj-attach-button:hover,
+.auth-submit:hover{
+  filter:brightness(1.13)!important;
+  box-shadow:0 9px 28px rgba(54,228,245,.28)!important;
+}
+.sj-app button:not(.sj-compose-bottom button):not(.sj-save):not(.sj-add-story):not(.sj-attach-button){
+  border-color:var(--gc-border)!important;
+}
+.sj-app .sj-profile-title button,.sj-app .sj-top-icon{
+  color:#c9faff!important;
+  background:linear-gradient(120deg,#142c4a,#25204b)!important;
+}
+
+/* Inputs, dropdowns, search and text areas across all sections. */
+.sj-app input,.sj-app textarea,.sj-app select,
+.auth-card input,.auth-phone-wrap,
+.sj-info-page input,.sj-info-page textarea,.sj-info-page select{
+  color:var(--gc-text)!important;
+  background:#0b1226!important;
+  border-color:rgba(68,207,244,.28)!important;
+}
+.sj-app input::placeholder,.sj-app textarea::placeholder,
+.auth-card input::placeholder{color:#7185a8!important}
+.sj-app input:focus,.sj-app textarea:focus,.sj-app select:focus{
+  border-color:var(--gc-cyan)!important;
+  box-shadow:0 0 0 3px rgba(54,228,245,.13),0 0 18px rgba(54,228,245,.08)!important;
+}
+
+/* Comments, separators, menus, dialogs, tooltips and notifications. */
+.sj-app hr,.sj-app .sj-post-actions,.sj-app [class*="divider"],
+.sj-app [class*="comments"],.sj-app [class*="toolbar"]{
+  border-color:rgba(73,205,244,.2)!important;
+}
+.sj-app .sj-overlay{background:rgba(2,5,16,.82)!important;backdrop-filter:blur(8px)}
+.sj-app .sj-edit,.sj-app [role="dialog"]{
+  background:linear-gradient(145deg,#172341,#10162b)!important;
+  border-color:var(--gc-border-hot)!important;
+  box-shadow:0 25px 90px rgba(0,0,0,.65),0 0 28px rgba(54,228,245,.1)!important;
+}
+.sj-app .sj-toast{
+  background:linear-gradient(120deg,#132c49,#2a2050)!important;
+  border-color:var(--gc-border-hot)!important;color:#e8fbff!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.48),0 0 18px rgba(54,228,245,.12)!important;
+}
+.sj-app .sj-error{background:#391d3b!important;border-color:#ff4fd8!important;color:#ffe1fa!important}
+.sj-app .sj-empty{border-color:rgba(54,228,245,.42)!important}
+.sj-app .sj-empty>div{color:var(--gc-cyan)!important;text-shadow:0 0 18px var(--gc-cyan)!important}
+.sj-app .sj-post-actions button{color:#aabbd8!important}
+.sj-app .sj-post-actions button:hover{color:#fff!important;background:rgba(54,228,245,.1)!important}
+.sj-app .sj-post-actions button.liked{color:var(--gc-pink)!important}
+.sj-app .sj-avatar{border-color:#4bcfe9!important}
+.sj-app .sj-private{color:var(--gc-cyan)!important;border-color:var(--gc-border-hot)!important}
+
+/* Login, registration and information pages use the same palette. */
+.auth-screen{
+  background:
+    radial-gradient(ellipse at 15% 15%,rgba(54,228,245,.12),transparent 36%),
+    radial-gradient(ellipse at 85% 85%,rgba(255,79,216,.12),transparent 34%),
+    #090b18!important;
+}
+.auth-card,.sj-info-page .sj-info-nav,.sj-info-page .sj-info-content,
+.sj-info-page .sj-info-privacy{
+  background:linear-gradient(145deg,#172341,#10162b)!important;
+  border-color:var(--gc-border)!important;
+  color:var(--gc-text)!important;
+}
+.auth-card button,.sj-info-page button{border-color:var(--gc-border)!important}
+.auth-submit{color:#071321!important}
+
+/* Scrollbars and focus states complete the same neon visual identity. */
+.sj-app *{scrollbar-color:#397eaa #0b1226}
+.sj-app *::-webkit-scrollbar-thumb{background:linear-gradient(var(--gc-cyan),var(--gc-violet));border-radius:8px}
+.sj-app *::-webkit-scrollbar-track{background:#0b1226}
+.sj-app :focus-visible,.auth-screen :focus-visible,.sj-info-page :focus-visible{
+  outline:2px solid var(--gc-cyan)!important;outline-offset:3px!important;
+  box-shadow:0 0 0 4px rgba(54,228,245,.12)!important;
+}
