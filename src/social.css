@@ -4937,3 +4937,17 @@ html,body,.sj-app{
   padding:10px!important;
   font-size:12px!important;
 }
+
+
+/* Composer guidance is slightly larger than the text users enter. */
+.sj-app .sj-rich-draft{
+  font-size:11px!important;
+}
+.sj-app .sj-rich-draft:empty:before{
+  font-size:12px!important;
+}
+.sj-app .sj-quick-emoji-field textarea::placeholder,
+.sj-app .sj-report-form textarea::placeholder,
+.sj-app .sj-report-form input::placeholder{
+  font-size:12px!important;
+}
