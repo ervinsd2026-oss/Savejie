@@ -146,68 +146,49 @@ commonsImage('Amethyst (GeoDIL number - 2522).jpg'),
 
 // Real photographic thumbnails for the individual entries inside each Ezoterika section.
 const EZ_ENTRY_PHOTOS={
- astro:[
- 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=700&q=85'
- ],
- numerologija:[
- 'https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1506784983877-455cdea07b5b?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=700&q=85'
- ],
- meness:[
- 'https://images.unsplash.com/photo-1532693322450-2cb5c511067d?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=85'
- ],
- cakras:[
- 'https://images.unsplash.com/photo-1545389336-cf090694435e?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1599447421416-3414500d18a5?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?auto=format&fit=crop&w=700&q=85'
- ],
- sapni:[
- 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=700&q=85'
- ],
- runas:[
- 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=700&q=85',
- 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=85'
- ]
+ astro:{
+  'Auns':'https://fotografias-2.larazon.es/clipping/cmsimages01/2024/05/29/8B6F1520-EE6F-40E3-8D70-23D5E884EB24/carnero-animal-signo-zodiaco-aries_58.jpg?crop=1280%2C726%2Cx0%2Cy63&format=webply&height=567&optimize=high&width=1000',
+  'Vērsis':commonsImage('Bos taurus taurus face close.jpg'),
+  'Dvīņi':'https://images.pexels.com/photos/37844103/pexels-photo-37844103.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'Vēzis':commonsImage('The Crab.jpg'),
+  'Lauva':commonsImage('Lion portrait.jpg'),
+  'Jaunava':commonsImage('Woman holding a book in a floral dress stands in a wheat field during evening time.jpg'),
+  'Svari':commonsImage('Balance scales cum weights.jpg'),
+  'Skorpions':commonsImage('Common scorpion.jpg'),
+  'Strēlnieks':'https://img.mako.co.il/2022/05/19/shutterstock_1683169555_re_autoOrient_w.jpg',
+  'Mežāzis':commonsImage('Iberian.ibex.jpg'),
+  'Ūdensvīrs':'https://img.etimg.com/thumb/width-1200%2Cheight-900%2Cimgsize-142336%2Cresizemode-75%2Cmsid-129798270/astrology/horoscope/aquarius-april-2026-horoscope-monthly-predictions-financial-growth-career-progress-communication-boost.jpg',
+  'Zivis':'https://images.unsplash.com/photo-1544288067-3467bd7e89a7?auto=format&fit=crop&w=900&q=85'
+ },
+ sapni:{
+  'Ūdens':'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=700&q=85',
+  'Lidošana':commonsImage('Bird Flying.jpg'),
+  'Krišana':'https://dreamsq.org/wp-content/uploads/2025/12/Falling-from-a-Cliff.webp',
+  'Zobi':'https://cdn.shopify.com/s/files/1/0973/4753/5157/files/Untitled_design_9a051483-03dd-42ce-9ed8-1c4696f9c619.png',
+  'Māja':'https://www.sr-architects.com/images/works/tennyson2-min.jpg',
+  'Čūska':'https://images.unsplash.com/photo-1753583795974-a148b8a56655?auto=format&fit=crop&w=700&q=85',
+  'Ceļš':'https://www.zf.com/master/media/corporate/m_zf_com/sustainability/sustainability_overview/Parallax_Sustainability_MobileStage45.webp',
+  'Mežs':'https://images.unsplash.com/photo-1441974231531-c6227db76e6b?auto=format&fit=crop&w=700&q=85',
+  'Lietus':'https://images.unsplash.com/photo-1514277264166-8dc31e12b509?auto=format&fit=crop&w=700&q=85',
+  'Durvis':commonsImage('Old wooden door.jpg'),
+  'Kaķis':commonsImage('Domestic cat portrait.jpg'),
+  'Suns':commonsImage('Dog portrait.jpg'),
+  'Bērns':commonsImage('Children playing.JPG'),
+  'Vilciens':'https://images.squarespace-cdn.com/content/v1/5eff70892eeeef0e0ffb0af9/3ee19770-3a4c-4b26-b58d-17cf947a580c/0L9A4623.jpg?format=1000w',
+  'Lidojošs putns':commonsImage('Bird and sun.jpg'),
+  'Spogulis':commonsImage('A Mirror Reflection.jpg'),
+  'Kāpnes':commonsImage('Stairs steps.jpg'),
+  'Uguns':commonsImage('Fire.jpg'),
+  'Nāve':'https://lirp.cdn-website.com/493b5755/dms3rep/multi/opt/871507b5-df09-44e7-ba51-c3d4ea607cab-1920w.jpg',
+  'Pazaudēties':'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=85'
+ }
 };
+const EZ_FEATURE_PHOTOS={
+ numerologija:'https://ops1.vnaya.com/en/assets/Backend/upload//1774443288featur_img.jpg',
+ cakras:commonsImage('Les 7 chakras.png'),
+ runas:commonsImage('01 Runes of the Elder Futhark painted on little stones - Runen des älteren Futhark auf kleine Steine gemalt.jpg')
+};
+
 const EzEntryPhoto=({src,alt})=><div className="ez-entry-photo"><img src={src} alt={alt} loading="lazy"/></div>;
 
 const sections=[['taro','Taro kārtis','🃏','78 kāršu simbolu un interpretāciju ceļvedis'],['astro','Astroloģija','♌','Zodiaka zīmes, elementi un planētas'],['kristali','Kristāli','💎','Minerāli, to īpašības un kopšana'],['numerologija','Numeroloģija','🔢','Skaitļu simbolika un aprēķini'],['meness','Mēness pasaule','🌙','Mēness fāzes un to tradīcijas'],['cakras','Čakras','🪷','Septiņi enerģijas centri austrumu tradīcijās'],['sapni','Sapņu vārdnīca','💭','Biežākie sapņu tēli un iespējamās nozīmes'],['runas','Rūnas','ᚠ','Vecākā Futhark 24 rūnu ceļvedis']];
@@ -232,13 +213,13 @@ export default function Ezoterika(){
    <div className="ez-recipes-section-head"><div><span className="ez-eyebrow">IZVĒLIES NODAĻU</span><h2>Ezotērikas sadaļas</h2></div><small>8 tematiskas kolekcijas</small></div>
    <div className="ez-recipes-grid">{sections.map(([id,name,icon,desc],i)=><button type="button" key={id} className="ez-recipes-card" onClick={()=>openSection(id)}><span className="ez-recipes-card-photo"><img src={EZ_SECTION_PHOTOS[i]} alt={name} loading="lazy"/><i>{icon}</i></span><span className="ez-recipes-card-copy"><small>EZOTĒRIKAS CEĻVEDIS · {String(i+1).padStart(2,'0')}</small><b>{name}</b><span>{desc}</span><em>Atvērt sadaļu <ChevronRight size={15}/></em></span></button>)}</div></div><aside className="ez-disclaimer"><Info size={17}/><p>Šis ir izglītojošs un kultūrvēsturisks saturs. Ezotēriskās interpretācijas ir tradīciju un ticējumu daļa, nevis zinātniski pierādītas prognozes vai medicīniski, finanšu vai citi profesionāli padomi.</p></aside></>:<><div className="ez-subnav"><button type="button" onClick={()=>openSection('home')}>‹ Visas nodaļas</button><span>/</span><b>{pageTitle}</b></div>
   {section==='taro'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">TARO CEĻVEDIS</span><h2>Visas 78 Taro kārtis</h2><p>Izvēlies kārti, lai izlasītu tās simbolisko nozīmi, tradicionālo interpretāciju un apgriezto vēstījumu.</p></div><span className="ez-heading-symbol">🃏</span></div><div className="ez-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Meklēt kārti, piemēram, Saule…"/></div>{chosen?<div className="ez-detail-panel"><button type="button" className="ez-back" onClick={()=>setChosen(null)}>← Atpakaļ pie visām kārtīm</button><div className="ez-detail-card"><span className="ez-detail-card-image"><img src={chosen.image} alt={chosen.name}/><i>{chosen.symbol}</i></span><small>{chosen.group} · {chosen.num}</small><h3>{chosen.name}</h3><p>{chosen.detail}</p><div className="ez-meaning"><b>Stāvot taisni</b><p>{chosen.up}</p></div><div className="ez-meaning reversed"><b>Apgriezta kārts</b><p>{chosen.down}</p></div></div></div>:<><div className="ez-card-group"><h3>Lielie Arkāni <small>22 kārtis</small></h3><div className="ez-tarot-grid">{filteredCards.filter(c=>c.group==='Lielie Arkāni').map(c=><TarotCard key={c.name} card={c} onClick={()=>setChosen(c)}/>)}</div></div>{suits.map(s=><div className="ez-card-group" key={s.name}><h3>{s.icon} {s.name} <small>14 kārtis · {s.theme}</small></h3><div className="ez-tarot-grid">{filteredCards.filter(c=>c.group==='Mazie Arkāni · '+s.name).map(c=><TarotCard key={c.name} card={c} onClick={()=>setChosen(c)}/>)}</div></div>)}</>}</>}
-  {section==='astro'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">ZODIAKA CEĻVEDIS</span><h2>12 zodiaka zīmes</h2><p>Elementi, tradicionālie valdnieki, rakstura arhetipi un pašizziņas jautājumi.</p></div><span className="ez-heading-symbol">♌</span></div><div className="ez-zodiac-grid">{SIGNS.map(s=><article className="ez-info-card ez-photo-entry" key={s[0]}><EzEntryPhoto src={EZ_ENTRY_PHOTOS.astro[SIGNS.indexOf(s)]} alt={s[0]+ " zodiaka tēma"}/><span className="ez-info-symbol">{s[1]}</span><h3>{s[0]}</h3><small>{s[2]} · {s[3]} · {s[4]}</small><p>{s[5]}</p><p className="ez-tip"><b>Līdzsvaram:</b> {s[6]}</p></article>)}</div><p className="ez-note">Astroloģija ir sena simboliska sistēma un kultūras tradīcija; tās apgalvojumi par personību un nākotni nav zinātniski apstiprināti.</p></>}
+  {section==='astro'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">ZODIAKA CEĻVEDIS</span><h2>12 zodiaka zīmes</h2><p>Elementi, tradicionālie valdnieki, rakstura arhetipi un pašizziņas jautājumi.</p></div><span className="ez-heading-symbol">♌</span></div><div className="ez-zodiac-grid">{SIGNS.map(s=><article className="ez-info-card ez-photo-entry" key={s[0]}><EzEntryPhoto src={EZ_ENTRY_PHOTOS.astro[s[0]]} alt={s[0]+ " zodiaka zīmes reāls attēls"}/><span className="ez-info-symbol">{s[1]}</span><h3>{s[0]}</h3><small>{s[2]} · {s[3]} · {s[4]}</small><p>{s[5]}</p><p className="ez-tip"><b>Līdzsvaram:</b> {s[6]}</p></article>)}</div><p className="ez-note">Astroloģija ir sena simboliska sistēma un kultūras tradīcija; tās apgalvojumi par personību un nākotni nav zinātniski apstiprināti.</p></>}
   {section==='kristali'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">MINERĀLU KATALOGS</span><h2>Kristāli un akmeņi</h2><p>Nosaukumi, minerālu raksturojums, tradicionālā simbolika un praktiska kopšana.</p></div><span className="ez-heading-symbol">💎</span></div><div className="ez-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Meklēt kristālu…"/></div><div className="ez-zodiac-grid">{CRYSTALS.filter(c=>(c[0]+' '+c[2]).toLocaleLowerCase('lv-LV').includes(query.toLocaleLowerCase('lv-LV'))).map(c=><article className="ez-info-card ez-crystal-card" key={c[0]}><div className="ez-crystal-photo"><img src={commonsImage(CRYSTAL_FILES[c[0]])} alt={c[0]} loading="lazy" onError={e=>{e.currentTarget.style.display='none'}}/></div><div className="ez-crystal-label"><small>MINERĀLU KOLEKCIJA</small><h3>{c[0]}</h3></div><p>{c[2]}</p><p className="ez-tip"><b>Kopšana un fakti:</b> {c[3]}</p></article>)}</div><p className="ez-note">Kristālu enerģētiskās īpašības ir ticējumi, nevis pierādīta ārstniecība. Minerālus nedrīkst lietot uzturā vai ūdens pagatavošanai, ja to drošība nav zināma.</p></>}
-  {section==='numerologija'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">SKAITĻU SIMBOLIKA</span><h2>Numeroloģija</h2><p>Dažādu numeroloģijas skolu skaitļu simboliskās nozīmes un vienkāršs dzīves ceļa skaitļa aprēķins.</p></div><span className="ez-heading-symbol">🔢</span></div><div className="ez-calculator"><label>Dzimšanas datums<input type="date" value={birth} onChange={e=>setBirth(e.target.value)}/></label>{birth&&<div className="ez-result"><span>Tavs aprēķinātais dzīves ceļa skaitlis</span><b>{reduceNumber(birth.replaceAll('-',''))}</b><p>{numberMeanings.find(n=>Number(n[0])===reduceNumber(birth.replaceAll('-','')))?.[1]||'Šo skaitli dažās skolās uzskata par īpašu meistarskaitli.'}</p></div>}<small>Aprēķins izmanto dzimšanas datuma ciparu summu un saglabā 11, 22 un 33 kā meistarskaitļus. Dažādās skolās metodes atšķiras.</small></div><div className="ez-number-grid">{numberMeanings.map((n,i)=><article className="ez-number-card ez-photo-entry" key={n[0]}><EzEntryPhoto src={EZ_ENTRY_PHOTOS.numerologija[i%EZ_ENTRY_PHOTOS.numerologija.length]} alt={"Skaitļa "+n[0]+" simbolika"}/><span className="ez-number-ornament">{["✧","☯","✴","⌂","↗","♡","☾","∞","◉","✦","◇","❋"][i]}</span><b>{n[0]}</b><small>{i<9?"PAMATSKAITLIS":"MEISTARSKAITLIS"}</small><p>{n[1]}</p></article>)}</div><p className="ez-note">Numeroloģija ir simboliska un izklaidējoša prakse, nevis zinātnisks personības vai nākotnes noteikšanas paņēmiens.</p></>}
+  {section==='numerologija'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">SKAITĻU SIMBOLIKA</span><h2>Numeroloģija</h2><p>Dažādu numeroloģijas skolu skaitļu simboliskās nozīmes un vienkāršs dzīves ceļa skaitļa aprēķins.</p></div><span className="ez-heading-symbol">🔢</span></div><div className="ez-feature-photo ez-number-feature"><img src={EZ_FEATURE_PHOTOS.numerologija} alt="Numeroloģijas aprēķins ar ar roku pierakstītiem skaitļiem un skaitļu akmentiņiem" loading="lazy"/></div><div className="ez-calculator"><label>Dzimšanas datums<input type="date" value={birth} onChange={e=>setBirth(e.target.value)}/></label>{birth&&<div className="ez-result"><span>Tavs aprēķinātais dzīves ceļa skaitlis</span><b>{reduceNumber(birth.replaceAll('-',''))}</b><p>{numberMeanings.find(n=>Number(n[0])===reduceNumber(birth.replaceAll('-','')))?.[1]||'Šo skaitli dažās skolās uzskata par īpašu meistarskaitli.'}</p></div>}<small>Aprēķins izmanto dzimšanas datuma ciparu summu un saglabā 11, 22 un 33 kā meistarskaitļus. Dažādās skolās metodes atšķiras.</small></div><div className="ez-number-grid">{numberMeanings.map((n,i)=><article className="ez-number-card ez-photo-entry" key={n[0]}><span className="ez-number-ornament">{["✧","☯","✴","⌂","↗","♡","☾","∞","◉","✦","◇","❋"][i]}</span><b>{n[0]}</b><small>{i<9?"PAMATSKAITLIS":"MEISTARSKAITLIS"}</small><p>{n[1]}</p></article>)}</div><p className="ez-note">Numeroloģija ir simboliska un izklaidējoša prakse, nevis zinātnisks personības vai nākotnes noteikšanas paņēmiens.</p></>}
   {section==='meness'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">MĒNESS CIKLS</span><h2>Mēness pasaule</h2><p>Iepazīsti Mēness fāzes, to astronomisko pamatu un vietu dažādu kultūru tradīcijās.</p></div><span className="ez-heading-symbol">🌙</span></div><div className="ez-moon-orbit"><div className="ez-moon-orbit-line"></div>{[["🌑","Jauns"],["🌒","Sirpis"],["🌓","Ceturksnis"],["🌔","Augošs"],["🌕","Pilns"],["🌖","Dilstošs"],["🌗","Ceturksnis"],["🌘","Sirpis"]].map((m,i)=><div className="ez-moon-phase" key={i}><span>{m[0]}</span><small>{m[1]}</small><i>{String(i+1).padStart(2,"0")}</i></div>)}</div><div className="ez-moon-tool"><label>Izvēlies datumu<input type="date" value={moonDate} onChange={e=>setMoonDate(e.target.value)}/></label><div className="ez-moon-display"><span>☾</span><div><small>APTUVENA MĒNESS FĀZE</small><b>{phase}</b><p>Fāze aprēķināta aptuveni pēc sinodiskā mēneša cikla.</p></div></div></div><div className="ez-zodiac-grid">{[['🌑','Jauns mēness','Mēness atrodas aptuveni starp Zemi un Sauli; apgaismotā puse lielākoties nav vērsta pret Zemi.'],['🌒','Augošs sirpis','Pēc jaunmēness redzamā apgaismotā daļa pakāpeniski palielinās.'],['🌓','Pirmais ceturksnis','No Zemes redzama aptuveni puse Mēness diska.'],['🌔','Augošs Mēness','Apgaismotā daļa turpina palielināties līdz pilnmēnesim.'],['🌕','Pilnmēness','Mēness redzamā puse ir pilnībā izgaismota.'],['🌖','Dilstošs Mēness','Pēc pilnmēness redzamā apgaismotā daļa samazinās.'],['🌗','Pēdējais ceturksnis','Atkal redzama aptuveni puse no Mēness diska.'],['🌘','Dilstošs sirpis','Mēness tuvojas nākamajam jaunmēnesim.']].map(x=><article className="ez-info-card ez-moon-phase-card ez-photo-entry" key={x[1]}><EzEntryPhoto src={EZ_ENTRY_PHOTOS.meness[["Jauns mēness","Augošs sirpis","Pirmais ceturksnis","Augošs Mēness","Pilnmēness","Dilstošs Mēness","Pēdējais ceturksnis","Dilstošs sirpis"].indexOf(x[1])]} alt={x[1]+" Mēness fāze"}/><span className="ez-info-symbol">{x[0]}</span><small>FAZE {String(["Jauns mēness","Augošs sirpis","Pirmais ceturksnis","Augošs Mēness","Pilnmēness","Dilstošs Mēness","Pēdējais ceturksnis","Dilstošs sirpis"].indexOf(x[1])+1).padStart(2,"0")}/08</small><h3>{x[1]}</h3><p>{x[2]}</p></article>)}</div><p className="ez-note">Mēness fāzes ir astronomiska parādība. Ar tām saistītās rituālu un noskaņojuma nozīmes ir kultūras tradīcijas un ticējumi.</p></>}
-  {section==='cakras'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">INDIJAS TRADĪCIJU SIMBOLIKA</span><h2>Septiņas čakras</h2><p>Čakru sistēmas izcelsme, nosaukumi, krāsu simbolika un tradicionālās asociācijas.</p></div><span className="ez-heading-symbol">🪷</span></div><div className="ez-chakra-list">{CHAKRAS.map((c,i)=><article className="ez-chakra-card ez-photo-entry" key={c[0]}><EzEntryPhoto src={EZ_ENTRY_PHOTOS.cakras[i]} alt={c[1]+" meditācijas tēma"}/><span className="ez-chakra-emblem">{c[2]}<i>✧</i></span><div><small>{i+1}. CENTRS · {c[3]}</small><h3>{c[1]} <em>{c[0]}</em></h3><b>{c[4]}</b><p>{c[5]}</p></div></article>)}</div><p className="ez-note">Čakras ir daļa no dažādām Indijas reliģiskajām un garīgajām tradīcijām. Tās nav anatomiski orgāni vai medicīniski diagnosticējamas struktūras.</p></>}
-  {section==='sapni'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">SIMBOLU VĀRDNĪCA</span><h2>Sapņu pasaule</h2><p>Meklē sapņu tēlus un iepazīsti dažādas simboliskas interpretācijas. Vienam simbolam katram cilvēkam var būt cita nozīme.</p></div><span className="ez-heading-symbol">💭</span></div><div className="ez-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Meklēt sapņa simbolu…"/></div><div className="ez-dream-list">{DREAMS.filter(x=>(x[0]+' '+x[1]).toLocaleLowerCase('lv-LV').includes(query.toLocaleLowerCase('lv-LV'))).map(x=><article className="ez-photo-entry" key={x[0]}><EzEntryPhoto src={EZ_ENTRY_PHOTOS.sapni[DREAMS.indexOf(x)%EZ_ENTRY_PHOTOS.sapni.length]} alt={x[0]+" sapņa tēma"}/><span>✧</span><div><h3>{x[0]}</h3><p>{x[1]}</p></div></article>)}</div><p className="ez-note">Sapņu simbolu skaidrojumi nav universālas patiesības un nevar paredzēt nākotni. Sapņus var ietekmēt atmiņas, emocijas un ikdienas pieredze.</p></>}
-  {section==='runas'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">VECĀKAIS FUTHARK</span><h2>24 rūnu ceļvedis</h2><p>Vēsturiskais konteksts un mūsdienu simboliskās interpretācijas. Dažu rūnu senākā nozīme nav pilnībā skaidra.</p></div><span className="ez-heading-symbol">ᚠ</span></div><div className="ez-rune-grid">{RUNES.map((r,i)=><article className="ez-rune-card ez-photo-entry" key={r[0]}><EzEntryPhoto src={EZ_ENTRY_PHOTOS.runas[i%EZ_ENTRY_PHOTOS.runas.length]} alt={r[0]+" rūnas tēma"}/><span className="ez-rune-emblem">{r[1]}<i>✧</i></span><div><small>RŪNA {i+1}/24</small><h3>{r[0]}</h3><b>{r[2]}</b><p>{r[3]}</p></div></article>)}</div><p className="ez-note">Rūnas bija ģermāņu rakstības zīmes. To vēsturiskā lietošana jānošķir no mūsdienu zīlēšanas un ezotēriskajām interpretācijām.</p></>}
+  {section==='cakras'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">INDIJAS TRADĪCIJU SIMBOLIKA</span><h2>Septiņas čakras</h2><p>Čakru sistēmas izcelsme, nosaukumi, krāsu simbolika un tradicionālās asociācijas.</p></div><span className="ez-heading-symbol">🪷</span></div><div className="ez-feature-photo ez-chakra-feature"><img src={EZ_FEATURE_PHOTOS.cakras} alt="Septiņu čakru izvietojuma shēma cilvēka ķermenī" loading="lazy"/></div><div className="ez-chakra-list">{CHAKRAS.map((c,i)=><article className="ez-chakra-card" key={c[0]}><span className="ez-chakra-emblem">{c[2]}<i>✧</i></span><div><small>{i+1}. CENTRS · {c[3]}</small><h3>{c[1]} <em>{c[0]}</em></h3><b>{c[4]}</b><p>{c[5]}</p></div></article>)}</div><p className="ez-note">Čakras ir daļa no dažādām Indijas reliģiskajām un garīgajām tradīcijām. Tās nav anatomiski orgāni vai medicīniski diagnosticējamas struktūras.</p></>}
+  {section==='sapni'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">SIMBOLU VĀRDNĪCA</span><h2>Sapņu pasaule</h2><p>Meklē sapņu tēlus un iepazīsti dažādas simboliskas interpretācijas. Vienam simbolam katram cilvēkam var būt cita nozīme.</p></div><span className="ez-heading-symbol">💭</span></div><div className="ez-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Meklēt sapņa simbolu…"/></div><div className="ez-dream-list">{DREAMS.filter(x=>(x[0]+' '+x[1]).toLocaleLowerCase('lv-LV').includes(query.toLocaleLowerCase('lv-LV'))).map(x=><article className="ez-photo-entry" key={x[0]}><EzEntryPhoto src={EZ_ENTRY_PHOTOS.sapni[x[0]]} alt={x[0]+" sapņa tēmai atbilstoša fotogrāfija"}/><span>✧</span><div><h3>{x[0]}</h3><p>{x[1]}</p></div></article>)}</div><p className="ez-note">Sapņu simbolu skaidrojumi nav universālas patiesības un nevar paredzēt nākotni. Sapņus var ietekmēt atmiņas, emocijas un ikdienas pieredze.</p></>}
+  {section==='runas'&&<><div className="ez-section-heading"><div><span className="ez-eyebrow">VECĀKAIS FUTHARK</span><h2>24 rūnu ceļvedis</h2><p>Vēsturiskais konteksts un mūsdienu simboliskās interpretācijas. Dažu rūnu senākā nozīme nav pilnībā skaidra.</p></div><span className="ez-heading-symbol">ᚠ</span></div><div className="ez-feature-photo ez-rune-feature"><img src={EZ_FEATURE_PHOTOS.runas} alt="Vecākā Futhark rūnu zīmes uz akmeņiem" loading="lazy"/></div><div className="ez-rune-grid">{RUNES.map((r,i)=><article className="ez-rune-card" key={r[0]}><span className="ez-rune-emblem">{r[1]}<i>✧</i></span><div><small>RŪNA {i+1}/24</small><h3>{r[0]}</h3><b>{r[2]}</b><p>{r[3]}</p></div></article>)}</div><p className="ez-note">Rūnas bija ģermāņu rakstības zīmes. To vēsturiskā lietošana jānošķir no mūsdienu zīlēšanas un ezotēriskajām interpretācijām.</p></>}
   <aside className="ez-disclaimer"><Info size={17}/><p>Šīs nodaļas saturs paredzēts lasīšanai, kultūrvēsturiskai interesei un izklaidei. Tas neaizstāj ārsta, psihologa, jurista vai finanšu speciālista padomu.</p></aside></>}
  </section>;
 }
