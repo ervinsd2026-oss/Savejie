@@ -6,6 +6,7 @@ import InfoPage from './InfoPage'
 import Ads from './Ads'
 import './style.css'
 import './card-ui.css'
+import './savjie-theme-preview.css'
 
 // Disable Pinterest's automatic hover-save badge on every site image.
 if (typeof document !== 'undefined') {
