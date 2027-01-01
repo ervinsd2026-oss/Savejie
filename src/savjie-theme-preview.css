@@ -74,3 +74,22 @@ select,
   outline:0!important;
   box-shadow:none!important;
 }
+
+
+/* Login and registration: remove the gold focus frame from email/password fields
+   while keeping the existing field border, fill and overall auth design. */
+.auth-screen .auth-card input:hover,
+.auth-screen .auth-card input:focus,
+.auth-screen .auth-card input:focus-visible,
+.auth-screen .auth-card select:hover,
+.auth-screen .auth-card select:focus,
+.auth-screen .auth-card select:focus-visible{
+  outline:0!important;
+  border-color:#494147!important;
+  box-shadow:none!important;
+}
+.auth-screen .auth-phone-wrap:hover,
+.auth-screen .auth-phone-wrap:focus-within{
+  border-color:#494147!important;
+  box-shadow:none!important;
+}
