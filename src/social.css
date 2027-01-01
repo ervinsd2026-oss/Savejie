@@ -4928,3 +4928,12 @@ html,body,.sj-app{
   .sj-app .sj-message-composer .sj-message-attach{width:34px!important;min-width:34px!important;height:34px!important;flex-basis:34px!important}
   .sj-app .sj-message-composer>button[type=submit]{width:32px!important;min-width:32px!important;height:32px!important}
 }
+
+
+/* Keep the complaint description field at its original comfortable size;
+   only the report action buttons should be compact. */
+.sj-app .sj-report-form textarea{
+  min-height:94px!important;
+  padding:10px!important;
+  font-size:12px!important;
+}
