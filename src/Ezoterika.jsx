@@ -160,6 +160,16 @@ const EZ_ENTRY_PHOTOS={
   'Ūdensvīrs':'https://img.etimg.com/thumb/width-1200%2Cheight-900%2Cimgsize-142336%2Cresizemode-75%2Cmsid-129798270/astrology/horoscope/aquarius-april-2026-horoscope-monthly-predictions-financial-growth-career-progress-communication-boost.jpg',
   'Zivis':'https://images.unsplash.com/photo-1544288067-3467bd7e89a7?auto=format&fit=crop&w=900&q=85'
  },
+ meness:[
+  'https://images.unsplash.com/photo-1532693322450-2cb5c511067d?auto=format&fit=crop&w=700&q=85',
+  'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=700&q=85',
+  'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=700&q=85',
+  'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=85',
+  'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=700&q=85',
+  'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=700&q=85',
+  'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=85',
+  'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=85'
+,
  sapni:{
   'Ūdens':'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=700&q=85',
   'Lidošana':commonsImage('Bird Flying.jpg'),
@@ -185,7 +195,7 @@ const EZ_ENTRY_PHOTOS={
 };
 const EZ_FEATURE_PHOTOS={
  numerologija:'https://ops1.vnaya.com/en/assets/Backend/upload//1774443288featur_img.jpg',
- cakras:commonsImage('Les 7 chakras.png'),
+ cakras:'https://www.chakrasmedina.com/cdn/shop/collections/pexels-max-nikhil-thimmayya-802417.jpg?v=1749785733',
  runas:commonsImage('01 Runes of the Elder Futhark painted on little stones - Runen des älteren Futhark auf kleine Steine gemalt.jpg')
 };
 
