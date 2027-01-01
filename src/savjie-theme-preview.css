@@ -17,3 +17,42 @@ select,
 .sj-info-page * {
   font-family: 'Outfit', sans-serif !important;
 }
+
+
+/* Button refinement — preserve the existing Savējie palette and behaviour. */
+.sj-app button:not(.sj-sidebar nav button):not(.sj-mobile-nav button):not(.sj-top-icon):not(.sj-user):not(.sj-post-actions button):not(.sj-menu):not(.sj-side-bottom button) {
+  border-radius:13px;
+  border:1px solid rgba(226,185,123,.24);
+  box-shadow:0 5px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.055);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease;
+}
+.sj-app button:not(.sj-sidebar nav button):not(.sj-mobile-nav button):not(.sj-top-icon):not(.sj-user):not(.sj-post-actions button):not(.sj-menu):not(.sj-side-bottom button):hover {
+  border-color:rgba(235,190,126,.58);
+  box-shadow:0 8px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08);
+  filter:brightness(1.06);
+  transform:translateY(-1px);
+}
+.sj-app button:not(.sj-sidebar nav button):not(.sj-mobile-nav button):not(.sj-top-icon):not(.sj-user):not(.sj-post-actions button):not(.sj-menu):not(.sj-side-bottom button):active {
+  transform:translateY(0);
+  box-shadow:0 3px 9px rgba(0,0,0,.2);
+}
+.sj-app .sj-sidebar nav button,
+.sj-app .sj-mobile-nav button {
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.sj-app .sj-sidebar nav button.active {
+  border:1px solid rgba(232,185,113,.16);
+}
+.sj-app .sj-top-icon {
+  box-shadow:0 4px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.05);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.sj-app .sj-top-icon:hover {
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(0,0,0,.25),0 0 0 1px rgba(232,185,113,.12);
+}
+@media(max-width:700px){
+  .sj-app button:not(.sj-sidebar nav button):not(.sj-mobile-nav button):not(.sj-top-icon):not(.sj-user):not(.sj-post-actions button):not(.sj-menu):not(.sj-side-bottom button) {
+    border-radius:12px;
+  }
+}
