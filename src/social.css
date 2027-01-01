@@ -5058,3 +5058,13 @@ html,body,.sj-app{
   .ez-page .ez-chakra-card{min-height:90px;padding:12px}
   .ez-page .ez-rune-card{min-height:120px}
 }
+
+
+/* Ezoterikas meklētājs: noņem iekšējā lauka melno apmali/fokusa līniju. */
+.ez-page .ez-search input,
+.ez-page .ez-search input:focus,
+.ez-page .ez-search input:focus-visible{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
