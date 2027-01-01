@@ -17,3 +17,16 @@ select,
 .sj-info-page * {
   font-family: 'Outfit', sans-serif !important;
 }
+
+
+/* Slightly improve readability in the center feed and right information rail.
+   Keep the left navigation, layout, spacing, colors and component sizing unchanged. */
+.sj-app .sj-layout > .sj-main :is(p,small,label,li,button,input,textarea,select,time,summary,span),
+.sj-app .sj-layout > .sj-right :is(p,small,label,li,button,input,textarea,select,time,summary,span){
+  font-size:calc(1em + 1px)!important;
+}
+
+.sj-app .sj-layout > .sj-main :is(h2,h3,h4),
+.sj-app .sj-layout > .sj-right :is(h2,h3,h4){
+  font-size:calc(1em + 1px)!important;
+}
