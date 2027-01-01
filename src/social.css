@@ -4965,3 +4965,52 @@ html,body,.sj-app{
 .sj-app .sj-rich-draft:empty:before{
   font-size:12px!important;
 }
+
+
+/* Real-photo thumbnails inside Ezoterika's individual sub-section entries. */
+.ez-page .ez-entry-photo{
+  width:100%;
+  height:132px;
+  overflow:hidden;
+  border-radius:12px;
+  margin:0 0 12px;
+  background:#17151a;
+}
+.ez-page .ez-entry-photo img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.ez-page .ez-zodiac-grid .ez-photo-entry,
+.ez-page .ez-number-grid .ez-photo-entry,
+.ez-page .ez-rune-grid .ez-photo-entry{
+  overflow:hidden;
+}
+.ez-page .ez-chakra-card.ez-photo-entry{
+  display:grid;
+  grid-template-columns:150px minmax(0,1fr);
+  gap:18px;
+  align-items:center;
+}
+.ez-page .ez-chakra-card.ez-photo-entry .ez-entry-photo{
+  height:150px;
+  margin:0;
+}
+.ez-page .ez-dream-list article.ez-photo-entry{
+  display:grid;
+  grid-template-columns:112px 28px minmax(0,1fr);
+  gap:14px;
+  align-items:center;
+}
+.ez-page .ez-dream-list .ez-entry-photo{
+  height:82px;
+  margin:0;
+}
+@media(max-width:700px){
+ .ez-page .ez-entry-photo{height:112px}
+ .ez-page .ez-chakra-card.ez-photo-entry{grid-template-columns:100px minmax(0,1fr);gap:12px}
+ .ez-page .ez-chakra-card.ez-photo-entry .ez-entry-photo{height:112px}
+ .ez-page .ez-dream-list article.ez-photo-entry{grid-template-columns:78px 18px minmax(0,1fr);gap:9px}
+ .ez-page .ez-dream-list .ez-entry-photo{height:72px}
+}
