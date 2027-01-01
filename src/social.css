@@ -5093,3 +5093,27 @@ html,body,.sj-app{
 .ez-page .ez-section-heading .ez-heading-symbol{
   display:none!important;
 }
+
+
+/* Ezoterika: remove the eight decorative corner emblems in markup; force search to have no border/line in any state. */
+.ez-page .ez-search,
+.ez-page .ez-search:hover,
+.ez-page .ez-search:focus,
+.ez-page .ez-search:focus-within,
+.ez-page .ez-search:focus-visible{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.ez-page .ez-search input,
+.ez-page .ez-search input:hover,
+.ez-page .ez-search input:focus,
+.ez-page .ez-search input:focus-visible{
+  border:0!important;
+  border-bottom:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  appearance:none!important;
+  -webkit-appearance:none!important;
+}
