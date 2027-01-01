@@ -23,10 +23,54 @@ select,
    Keep the left navigation, layout, spacing, colors and component sizing unchanged. */
 .sj-app .sj-layout > .sj-main :is(p,small,label,li,button,input,textarea,select,time,summary,span),
 .sj-app .sj-layout > .sj-right :is(p,small,label,li,button,input,textarea,select,time,summary,span){
-  font-size:calc(1em + 1px)!important;
+  font-size:calc(1em + .5px)!important;
 }
 
 .sj-app .sj-layout > .sj-main :is(h2,h3,h4),
 .sj-app .sj-layout > .sj-right :is(h2,h3,h4){
   font-size:calc(1em + 1px)!important;
+}
+
+
+/* Keep writing fields calm: no gold hover/focus frame around text entry areas. */
+.sj-app :is(input,textarea,select):hover,
+.sj-app :is(input,textarea,select):focus,
+.sj-app :is(input,textarea,select):focus-visible{
+  outline:0!important;
+  box-shadow:none!important;
+}
+.sj-app .sj-top-people-field:hover,
+.sj-app .sj-top-people-field:focus-within{
+  border-color:#393538!important;
+  background:#201f20!important;
+  box-shadow:none!important;
+}
+.sj-app .sj-post-composer-wrap:hover,
+.sj-app .sj-post-composer-wrap:focus-within{
+  border-color:#3b3b40!important;
+  box-shadow:none!important;
+}
+.sj-app .sj-group-composer .sj-message-editor:hover,
+.sj-app .sj-group-composer .sj-message-editor:focus-within{
+  border-color:#4d4b55!important;
+  box-shadow:none!important;
+}
+.sj-app .sj-admin-user-search input:focus,
+.sj-app .sj-admin-reason textarea:focus,
+.sj-app .sj-report-form input:focus,
+.sj-app .sj-report-form textarea:focus,
+.sj-app .sj-admin-reason select:focus,
+.sj-app .sj-admin-manager-form input:focus,
+.sj-app .sj-quick-post-form textarea:focus,
+.sj-app .sj-quick-post-form select:focus,
+.sj-app .sj-radio-select:focus{
+  outline:0!important;
+  box-shadow:none!important;
+  border-color:inherit!important;
+}
+.ez-page .ez-calculator input:focus,
+.ez-page .ez-moon-tool input:focus,
+.ez-page .ez-search:focus-within{
+  outline:0!important;
+  box-shadow:none!important;
 }
