@@ -1299,14 +1299,14 @@
 /* Home welcome: animated community photo collage */
 .sj-welcome{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:220px;overflow:hidden;padding:27px 30px;background:linear-gradient(110deg,#302018,#19191c 76%);}
 .sj-welcome-copy{position:relative;z-index:2;flex:1;min-width:0}
-.sj-welcome-people{position:relative;flex:0 0 42%;height:174px;max-width:430px;min-width:250px;}
+ .sj-welcome-people{position:relative;flex:0 0 42%;height:174px;max-width:430px;min-width:250px;margin-bottom:18px;}
 .sj-welcome-photo{position:absolute;overflow:hidden;border:2px solid #e6b66e;border-radius:15px;box-shadow:0 13px 30px #0008;animation:sjWelcomeFloat 6s ease-in-out infinite;}
 .sj-welcome-photo img{display:block;width:100%;height:100%;object-fit:cover;}
 .sj-welcome-photo-main{left:18%;top:13%;width:48%;height:78%;transform:rotate(-4deg);z-index:2;}
 .sj-welcome-photo-top{left:2%;top:0;width:30%;height:42%;transform:rotate(-8deg);animation-delay:-1.3s;}
 .sj-welcome-photo-side{right:1%;top:7%;width:34%;height:47%;transform:rotate(6deg);animation-delay:-2.2s;}
 .sj-welcome-photo-bottom{right:7%;bottom:0;width:35%;height:48%;transform:rotate(4deg);animation-delay:-3.1s;}
-.sj-welcome-people-note{position:absolute;z-index:4;right:4%;bottom:1px;padding:7px 11px;border:1px solid #d5a35b66;border-radius:20px;background:#171416e8;color:#f5d49a;font-size:9px;letter-spacing:.3px;box-shadow:0 5px 16px #0008;}
+ .sj-welcome-people-note{position:absolute;z-index:4;right:4%;bottom:0;padding:3px 7px;border:1px solid #d5a35b66;border-radius:20px;background:#171416e8;color:#f5d49a;font-size:7px;line-height:1.2;letter-spacing:.15px;box-shadow:0 5px 16px #0008;}
 @keyframes sjWelcomeFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
 .sj-story-comment-compose{position:relative;}
 .sj-story-comment-compose input{padding-right:8px;}
@@ -1318,7 +1318,7 @@
  .sj-welcome{align-items:flex-start;gap:8px;padding:22px 19px;min-height:0;}
  .sj-welcome-copy{flex:1 1 58%;}
  .sj-welcome h1{font-size:clamp(25px,6vw,34px);}
- .sj-welcome-people{flex:0 0 38%;min-width:112px;height:135px;margin-top:8px;}
+  .sj-welcome-people{flex:0 0 38%;min-width:112px;height:135px;margin-top:8px;margin-bottom:16px;}
  .sj-welcome-photo{border-width:1px;border-radius:10px;}
  .sj-welcome-photo-main{left:15%;width:56%;height:78%;}
  .sj-welcome-photo-top{width:38%;height:39%;}
@@ -4754,4 +4754,366 @@ html,body,.sj-app{
   }
   .sj-sidebar-backdrop{z-index:10000!important;}
   .sj-top>.sj-menu{z-index:10002!important;}
+}
+
+
+/* Savējie preview: photographic section banners (four requested sections only) */
+.sj-reading-hero{background-image:linear-gradient(90deg,rgba(24,22,20,.96) 0%,rgba(24,22,20,.84) 48%,rgba(24,22,20,.18) 100%),url('https://images.unsplash.com/photo-1789052085265-cee095d15979?auto=format&fit=crop&w=1600&q=85');background-size:cover;background-position:center right}
+.ez-hero{background-image:linear-gradient(90deg,rgba(28,22,19,.96) 0%,rgba(28,22,19,.84) 48%,rgba(28,22,19,.16) 100%),url('https://images.unsplash.com/photo-1690527357727-be759464df56?auto=format&fit=crop&w=1600&q=85');background-size:cover;background-position:center right}
+
+/* Refined photographic banners — improve image visibility and preserve readable copy */
+.sj-reading-hero{
+  background-image:linear-gradient(90deg,rgba(24,22,20,.48) 0%,rgba(24,22,20,.24) 46%,rgba(24,22,20,.04) 100%),url('https://images.unsplash.com/photo-1789052085265-cee095d15979?auto=format&fit=crop&w=1600&q=85')!important;
+  background-size:cover,135% auto!important;background-position:center,right center!important;background-repeat:no-repeat!important;
+  min-height:210px;
+}
+.ez-hero{
+  background-image:linear-gradient(90deg,rgba(23,22,40,.55) 0%,rgba(23,22,40,.27) 48%,rgba(23,22,40,.06) 100%),url('https://images.unsplash.com/photo-1690527357727-be759464df56?auto=format&fit=crop&w=1600&q=85')!important;
+  background-size:cover,135% auto!important;background-position:center,right center!important;background-repeat:no-repeat!important;
+}
+@media(max-width:650px){
+ .sj-reading-hero{background-image:linear-gradient(90deg,rgba(24,22,20,.68),rgba(24,22,20,.28)),url('https://images.unsplash.com/photo-1789052085265-cee095d15979?auto=format&fit=crop&w=1600&q=85')!important;background-size:cover,160% auto!important;background-position:center,right center!important;min-height:180px}
+ .ez-hero{background-image:linear-gradient(90deg,rgba(23,22,40,.72),rgba(23,22,40,.3)),url('https://images.unsplash.com/photo-1690527357727-be759464df56?auto=format&fit=crop&w=1600&q=85')!important;background-size:cover,160% auto!important;background-position:center,right center!important}
+}
+
+
+/* Ezoterika home — recipe-card layout preview */
+.ez-recipes-layout{display:grid;gap:24px;margin-top:22px}
+.ez-recipes-hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;min-height:290px;overflow:hidden;border:1px solid #49372b;border-radius:22px;background:radial-gradient(ellipse at 12% 0%,#6a452d55,transparent 55%),linear-gradient(115deg,#28211f,#19191c 72%);box-shadow:0 18px 45px #0003}
+.ez-recipes-hero-copy{position:relative;z-index:1;align-self:center;padding:35px 38px}
+.ez-recipes-hero-copy h2{font-size:clamp(28px,3.8vw,43px);line-height:1.08;letter-spacing:-1.3px;margin:12px 0;color:#fff4e5}
+.ez-recipes-hero-copy h2 em{font-style:normal;color:#e6b66e}
+.ez-recipes-hero-copy>p{max-width:470px;color:#c4b8ac;font-size:14px;line-height:1.75;margin:0}
+.ez-recipes-hero-stats{display:flex;flex-wrap:wrap;gap:15px;margin-top:24px}
+.ez-recipes-hero-stats span{display:flex;align-items:center;gap:7px;color:#e4d6c6;font-size:11px}
+.ez-recipes-hero-stats svg{color:#e2ad62}
+.ez-recipes-hero-photo{position:relative;min-height:290px}
+.ez-recipes-hero-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#211c1c 0%,transparent 40%),linear-gradient(0deg,#17171922,#17171922)}
+.ez-recipes-hero-photo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.ez-recipes-section-head{display:flex;align-items:end;justify-content:space-between;margin:0 0 -8px}
+.ez-recipes-section-head h2{margin:5px 0 0;font-size:23px;color:#f7ecdf}
+.ez-recipes-section-head>small{font-size:11px;color:#b8a99a}
+.ez-recipes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.ez-recipes-card{position:relative;display:block;overflow:hidden;padding:0;text-align:left;border:1px solid #3c332e;border-radius:17px;background:linear-gradient(150deg,#272321,#1b1a1b 80%);box-shadow:0 8px 24px #0002;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;color:inherit}
+.ez-recipes-card:hover{transform:translateY(-4px);border-color:#986b3e;box-shadow:0 15px 32px #0004}
+.ez-recipes-card-photo{display:block;position:relative;width:100%;height:190px;overflow:hidden;background:#29211c}
+.ez-recipes-card-photo img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.ez-recipes-card:hover .ez-recipes-card-photo img{transform:scale(1.045)}
+.ez-recipes-card-photo:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#0006)}
+.ez-recipes-card-photo i{position:absolute;z-index:1;right:12px;top:11px;width:36px;height:36px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:50%;background:#171411b8;color:#fff1df;font-size:19px;font-style:normal;backdrop-filter:blur(8px)}
+.ez-recipes-card-copy{display:grid;gap:7px;padding:14px 15px 15px}
+.ez-recipes-card-copy>small{font-size:8px;letter-spacing:1.2px;color:#d8a45f;font-weight:800}
+.ez-recipes-card-copy>b{font-size:16px;line-height:1.3;color:#f5eadd}
+.ez-recipes-card-copy>span{min-height:34px;color:#b7aaa0;font-size:10px;line-height:1.55}
+.ez-recipes-card-copy>em{display:flex;align-items:center;justify-content:space-between;margin-top:5px;padding-top:10px;border-top:1px solid #3a302a;color:#e8b66d;font-size:11px;font-style:normal;font-weight:750}
+@media(max-width:900px){.ez-recipes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ez-recipes-hero{grid-template-columns:1fr .8fr}}
+@media(max-width:600px){.ez-recipes-layout{gap:19px}.ez-recipes-hero{grid-template-columns:1fr;min-height:0}.ez-recipes-hero-copy{padding:24px 20px 20px}.ez-recipes-hero-copy h2{font-size:32px}.ez-recipes-hero-photo{min-height:165px}.ez-recipes-hero-photo:after{background:linear-gradient(0deg,#211c1c22,transparent)}.ez-recipes-hero-stats{gap:10px}.ez-recipes-hero-stats span{font-size:9px}.ez-recipes-grid{grid-template-columns:1fr;gap:13px}.ez-recipes-card-photo{height:205px}.ez-recipes-section-head h2{font-size:19px}}
+
+/* Real mineral specimen photography in the Ezoterika crystal catalogue. */
+.ez-page .ez-crystal-card{overflow:hidden;padding:0}
+.ez-page .ez-crystal-photo{height:190px;overflow:hidden;background:#171516;border-bottom:1px solid #4a3828}
+.ez-page .ez-crystal-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.ez-page .ez-crystal-label{padding:15px 17px 0}
+.ez-page .ez-crystal-card>p{margin-left:17px;margin-right:17px}
+.ez-page .ez-crystal-card>p.ez-tip{margin-bottom:17px}
+@media(max-width:700px){.ez-page .ez-crystal-photo{height:170px}}
+
+
+/* Compact the oversized feed, moment, side-panel and report controls. */
+.sj-app .sj-add-story{
+  gap:5px!important;
+  padding:7px 10px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+.sj-app .sj-add-story svg{width:14px!important;height:14px!important}
+.sj-app .sj-attach-button{
+  gap:6px!important;
+  padding:6px 9px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+.sj-app .sj-attach-button svg{width:14px!important;height:14px!important}
+.sj-app .sj-compose-bottom button{
+  gap:6px!important;
+  padding:8px 11px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+.sj-app .sj-compose-bottom button svg{width:14px!important;height:14px!important}
+.sj-app .sj-quick-post-actions .sj-quick-attach,
+.sj-app .sj-quick-post-actions>button[type=submit]{
+  min-height:30px!important;
+  gap:5px!important;
+  padding:6px 9px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+.sj-app .sj-quick-post-actions svg{width:13px!important;height:13px!important}
+.sj-app .sj-right-report>p{
+  font-size:10px!important;
+  line-height:1.5!important;
+}
+.sj-app .sj-report-form{
+  gap:8px!important;
+  margin-top:10px!important;
+}
+.sj-app .sj-report-form label{
+  gap:5px!important;
+  font-size:9px!important;
+}
+.sj-app .sj-report-form input,
+.sj-app .sj-report-form textarea{
+  padding:8px!important;
+  border-radius:8px!important;
+  font-size:11px!important;
+}
+.sj-app .sj-report-form textarea{
+  min-height:76px!important;
+  line-height:1.45!important;
+}
+.sj-app .sj-report-form button{
+  gap:5px!important;
+  padding:7px 10px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+.sj-app .sj-report-form button svg{width:13px!important;height:13px!important}
+.sj-app .sj-message-composer>button[type=submit]{
+  width:36px!important;
+  min-width:36px!important;
+  height:36px!important;
+  padding:0!important;
+}
+.sj-app .sj-message-composer>button[type=submit] svg{
+  width:15px!important;height:15px!important;
+}
+@media(max-width:700px){
+  .sj-app .sj-add-story{padding:6px 9px!important}
+  .sj-app .sj-attach-button{padding:6px 8px!important}
+  .sj-app .sj-compose-bottom button{padding:7px 10px!important}
+  .sj-app .sj-quick-post-actions .sj-quick-attach,
+  .sj-app .sj-quick-post-actions>button[type=submit]{min-height:29px!important;padding:5px 8px!important}
+}
+
+
+/* A further small size reduction for the same controls. */
+.sj-app .sj-add-story{padding:6px 8px!important;font-size:9.5px!important;gap:4px!important}
+.sj-app .sj-add-story svg{width:13px!important;height:13px!important}
+.sj-app .sj-attach-button{padding:5px 8px!important;font-size:9.5px!important;gap:5px!important}
+.sj-app .sj-attach-button svg{width:13px!important;height:13px!important}
+.sj-app .sj-compose-bottom button{padding:7px 9px!important;font-size:9.5px!important;gap:5px!important}
+.sj-app .sj-compose-bottom button svg{width:13px!important;height:13px!important}
+.sj-app .sj-message-composer .sj-message-attach{
+  width:36px!important;min-width:36px!important;height:36px!important;
+  flex:0 0 36px!important;
+}
+.sj-app .sj-message-composer .sj-message-attach svg{width:15px!important;height:15px!important}
+.sj-app .sj-message-composer>button[type=submit]{
+  width:33px!important;min-width:33px!important;height:33px!important;
+}
+.sj-app .sj-message-composer>button[type=submit] svg{width:14px!important;height:14px!important}
+.sj-app .sj-right-report>p{font-size:9.5px!important;line-height:1.45!important}
+.sj-app .sj-report-form input,.sj-app .sj-report-form textarea{
+  padding:7px!important;font-size:10.5px!important;
+}
+.sj-app .sj-report-form textarea{min-height:70px!important}
+.sj-app .sj-report-form button{padding:6px 9px!important;font-size:9.5px!important}
+.sj-app .sj-report-form button svg{width:12px!important;height:12px!important}
+.sj-app .sj-quick-post-actions .sj-quick-attach,
+.sj-app .sj-quick-post-actions>button[type=submit]{
+  min-height:27px!important;padding:5px 7px!important;font-size:9.5px!important;
+}
+@media(max-width:700px){
+  .sj-app .sj-message-composer .sj-message-attach{width:34px!important;min-width:34px!important;height:34px!important;flex-basis:34px!important}
+  .sj-app .sj-message-composer>button[type=submit]{width:32px!important;min-width:32px!important;height:32px!important}
+}
+
+
+/* Keep the complaint description field at its original comfortable size;
+   only the report action buttons should be compact. */
+.sj-app .sj-report-form textarea{
+  min-height:94px!important;
+  padding:10px!important;
+  font-size:12px!important;
+}
+
+
+/* Composer guidance is slightly larger than the text users enter. */
+.sj-app .sj-rich-draft{
+  font-size:11px!important;
+}
+.sj-app .sj-rich-draft:empty:before{
+  font-size:12px!important;
+}
+.sj-app .sj-quick-emoji-field textarea::placeholder,
+.sj-app .sj-report-form textarea::placeholder,
+.sj-app .sj-report-form input::placeholder{
+  font-size:12px!important;
+}
+
+
+/* Writing guidance stays compact (12px), while actual user-entered text is
+   comfortably readable (minimum 15px) across Savējie writing fields. */
+.sj-app :is(input,textarea,select),
+.sj-app [contenteditable="true"],
+.sj-app .sj-rich-draft{
+  font-size:15px!important;
+}
+.sj-app :is(input,textarea,select)::placeholder,
+.sj-app [contenteditable="true"]:empty::before,
+.sj-app .sj-rich-draft:empty:before{
+  font-size:12px!important;
+}
+
+
+/* Real-photo thumbnails inside Ezoterika's individual sub-section entries. */
+.ez-page .ez-entry-photo{
+  width:100%;
+  height:132px;
+  overflow:hidden;
+  border-radius:12px;
+  margin:0 0 12px;
+  background:#17151a;
+}
+.ez-page .ez-entry-photo img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.ez-page .ez-zodiac-grid .ez-photo-entry,
+.ez-page .ez-number-grid .ez-photo-entry,
+.ez-page .ez-rune-grid .ez-photo-entry{
+  overflow:hidden;
+}
+.ez-page .ez-chakra-card.ez-photo-entry{
+  display:grid;
+  grid-template-columns:150px minmax(0,1fr);
+  gap:18px;
+  align-items:center;
+}
+.ez-page .ez-chakra-card.ez-photo-entry .ez-entry-photo{
+  height:150px;
+  margin:0;
+}
+.ez-page .ez-dream-list article.ez-photo-entry{
+  display:grid;
+  grid-template-columns:112px 28px minmax(0,1fr);
+  gap:14px;
+  align-items:center;
+}
+.ez-page .ez-dream-list .ez-entry-photo{
+  height:82px;
+  margin:0;
+}
+@media(max-width:700px){
+ .ez-page .ez-entry-photo{height:112px}
+ .ez-page .ez-chakra-card.ez-photo-entry{grid-template-columns:100px minmax(0,1fr);gap:12px}
+ .ez-page .ez-chakra-card.ez-photo-entry .ez-entry-photo{height:112px}
+ .ez-page .ez-dream-list article.ez-photo-entry{grid-template-columns:78px 18px minmax(0,1fr);gap:9px}
+ .ez-page .ez-dream-list .ez-entry-photo{height:72px}
+}
+
+
+/* Ezoterika photo windows: consistent dimensions, clean crops and responsive sizing. */
+.ez-page .ez-feature-photo{
+  width:100%;
+  height:210px;
+  margin:0 0 16px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid rgba(193,132,61,.28);
+  border-radius:15px;
+  background:#171719;
+}
+.ez-page .ez-feature-photo img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+.ez-page .ez-chakra-feature{height:230px;background:#f4f1eb}
+.ez-page .ez-chakra-feature img{object-fit:contain;padding:8px}
+.ez-page .ez-rune-feature{height:220px}
+.ez-page .ez-number-feature{height:190px}
+.ez-page .ez-number-card{min-height:145px}
+.ez-page .ez-zodiac-grid .ez-photo-entry .ez-entry-photo{height:148px}
+.ez-page .ez-dream-list article.ez-photo-entry{min-height:112px;grid-template-columns:112px 24px minmax(0,1fr);gap:12px;align-items:center}
+.ez-page .ez-dream-list .ez-entry-photo{height:88px}
+.ez-page .ez-chakra-list{gap:12px}
+.ez-page .ez-chakra-card{min-height:104px;align-items:center}
+.ez-page .ez-rune-card{min-height:132px}
+@media(max-width:700px){
+  .ez-page .ez-feature-photo{height:170px;margin-bottom:13px}
+  .ez-page .ez-chakra-feature{height:205px}
+  .ez-page .ez-rune-feature{height:180px}
+  .ez-page .ez-number-feature{height:165px}
+  .ez-page .ez-zodiac-grid .ez-photo-entry .ez-entry-photo{height:118px}
+  .ez-page .ez-dream-list article.ez-photo-entry{min-height:90px;grid-template-columns:78px 18px minmax(0,1fr);gap:8px}
+  .ez-page .ez-dream-list .ez-entry-photo{height:72px}
+  .ez-page .ez-chakra-card{min-height:90px;padding:12px}
+  .ez-page .ez-rune-card{min-height:120px}
+}
+
+
+/* Ezoterikas meklētājs: noņem iekšējā lauka melno apmali/fokusa līniju. */
+.ez-page .ez-search input,
+.ez-page .ez-search input:focus,
+.ez-page .ez-search input:focus-visible{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+
+
+/* Ezoterika: no hover/focus line around search fields, including the outer wrapper. */
+.ez-page .ez-search,
+.ez-page .ez-search:hover,
+.ez-page .ez-search:focus,
+.ez-page .ez-search:focus-within,
+.ez-page .ez-search:focus-visible{
+  border-color:transparent!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.ez-page .ez-search input,
+.ez-page .ez-search input:hover,
+.ez-page .ez-search input:focus,
+.ez-page .ez-search input:focus-visible{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+
+/* Remove the decorative demo-like symbol from the upper-right of all eight Ezoterika sections. */
+.ez-page .ez-section-heading .ez-heading-symbol{
+  display:none!important;
+}
+
+
+/* Ezoterika: remove the eight decorative corner emblems in markup; force search to have no border/line in any state. */
+.ez-page .ez-search,
+.ez-page .ez-search:hover,
+.ez-page .ez-search:focus,
+.ez-page .ez-search:focus-within,
+.ez-page .ez-search:focus-visible{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.ez-page .ez-search input,
+.ez-page .ez-search input:hover,
+.ez-page .ez-search input:focus,
+.ez-page .ez-search input:focus-visible{
+  border:0!important;
+  border-bottom:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  appearance:none!important;
+  -webkit-appearance:none!important;
 }

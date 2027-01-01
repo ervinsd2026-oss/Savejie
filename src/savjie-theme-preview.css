@@ -1,0 +1,95 @@
+/* Savējie — typography-only preview.
+   Preserve the existing colors, backgrounds, buttons, layout, spacing and components.
+   The only visual change in this file is the typeface. */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+html,
+body,
+button,
+input,
+textarea,
+select,
+.sj-app,
+.sj-app *,
+.auth-screen,
+.auth-screen *,
+.sj-info-page,
+.sj-info-page * {
+  font-family: 'Outfit', sans-serif !important;
+}
+
+
+/* Slightly improve readability in the center feed and right information rail.
+   Keep the left navigation, layout, spacing, colors and component sizing unchanged. */
+.sj-app .sj-layout > .sj-main :is(p,small,label,li,button,input,textarea,select,time,summary,span),
+.sj-app .sj-layout > .sj-right :is(p,small,label,li,button,input,textarea,select,time,summary,span){
+  font-size:calc(1em + .5px)!important;
+}
+
+.sj-app .sj-layout > .sj-main :is(h2,h3,h4),
+.sj-app .sj-layout > .sj-right :is(h2,h3,h4){
+  font-size:calc(1em + 1px)!important;
+}
+
+
+/* Keep writing fields calm: no gold hover/focus frame around text entry areas. */
+.sj-app :is(input,textarea,select):hover,
+.sj-app :is(input,textarea,select):focus,
+.sj-app :is(input,textarea,select):focus-visible{
+  outline:0!important;
+  box-shadow:none!important;
+}
+.sj-app .sj-top-people-field:hover,
+.sj-app .sj-top-people-field:focus-within{
+  border-color:#393538!important;
+  background:#201f20!important;
+  box-shadow:none!important;
+}
+.sj-app .sj-post-composer-wrap:hover,
+.sj-app .sj-post-composer-wrap:focus-within{
+  border-color:#3b3b40!important;
+  box-shadow:none!important;
+}
+.sj-app .sj-group-composer .sj-message-editor:hover,
+.sj-app .sj-group-composer .sj-message-editor:focus-within{
+  border-color:#4d4b55!important;
+  box-shadow:none!important;
+}
+.sj-app .sj-admin-user-search input:focus,
+.sj-app .sj-admin-reason textarea:focus,
+.sj-app .sj-report-form input:focus,
+.sj-app .sj-report-form textarea:focus,
+.sj-app .sj-admin-reason select:focus,
+.sj-app .sj-admin-manager-form input:focus,
+.sj-app .sj-quick-post-form textarea:focus,
+.sj-app .sj-quick-post-form select:focus,
+.sj-app .sj-radio-select:focus{
+  outline:0!important;
+  box-shadow:none!important;
+  border-color:inherit!important;
+}
+.ez-page .ez-calculator input:focus,
+.ez-page .ez-moon-tool input:focus,
+.ez-page .ez-search:focus-within{
+  outline:0!important;
+  box-shadow:none!important;
+}
+
+
+/* Login and registration: remove the gold focus frame from email/password fields
+   while keeping the existing field border, fill and overall auth design. */
+.auth-screen .auth-card input:hover,
+.auth-screen .auth-card input:focus,
+.auth-screen .auth-card input:focus-visible,
+.auth-screen .auth-card select:hover,
+.auth-screen .auth-card select:focus,
+.auth-screen .auth-card select:focus-visible{
+  outline:0!important;
+  border-color:#494147!important;
+  box-shadow:none!important;
+}
+.auth-screen .auth-phone-wrap:hover,
+.auth-screen .auth-phone-wrap:focus-within{
+  border-color:#494147!important;
+  box-shadow:none!important;
+}

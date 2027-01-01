@@ -97,7 +97,6 @@ export default function Ads({ user, guest = false }) {
     <div className="sj-ads-heading">
       {guest&&<a className="sj-ads-close" href="/" aria-label="Aizvērt reklāmas sadaļu un atgriezties pie pieslēgšanās" title="Atgriezties pie pieslēgšanās"><X size={21}/></a>}
       <div><span className="sj-ads-eyebrow"><Megaphone size={14}/> SAVĒJIE REKLĀMAS</span><h1>Reklamē savu <em>ideju.</em></h1><p>Parādi savu uzņēmumu, pakalpojumu vai īpašo piedāvājumu Savējie kopienai.</p>{guest&&<p className="sj-ads-guest-note">Reklāmu vari pieteikt bez Savējie konta. Tev būs vajadzīga e-pasta adrese pasūtījuma informācijai.</p>}</div>
-      <div className="sj-ads-heading-mark"><Megaphone size={31}/><span>REKLĀMAS<br/>PLATFORMA</span></div>
     </div>
     <div className="sj-ads-tabs" aria-label="Reklāmas izveides soļi">
       {[['1','Plāns'],['2','Informācija'],['3','Priekšskatījums']].map(([n,label])=><div key={n} className={'sj-ads-tab '+(step===Number(n)?'active':'')+(step>Number(n)?' done':'')}><span>{step>Number(n)?<Check size={14}/>:n}</span>{label}</div>)}

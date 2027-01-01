@@ -58,3 +58,14 @@
 /* Explicit active appearance for the card payment action in the ad preview. */
 .sj-ads-preview-layout .sj-ads-order-summary>button:not(:disabled){background:linear-gradient(110deg,#e1b45f 0%,#bd813d 52%,#94602f 100%)!important;border:1px solid #f0c77e!important;color:#fff!important;opacity:1!important;filter:none!important;box-shadow:0 5px 18px rgba(201,145,67,.28),inset 0 1px 0 rgba(255,255,255,.22)!important;cursor:pointer!important;font-weight:900!important;text-shadow:0 1px 2px rgba(40,20,5,.35)!important}
 .sj-ads-preview-layout .sj-ads-order-summary>button:not(:disabled):hover{filter:brightness(1.08)!important;box-shadow:0 7px 22px rgba(201,145,67,.38)!important}
+
+
+/* Savējie preview: photographic Reklāmas banner */
+.sj-ads-heading{background-image:linear-gradient(90deg,rgba(25,21,19,.96) 0%,rgba(25,21,19,.84) 48%,rgba(25,21,19,.16) 100%),url('https://images.unsplash.com/photo-1781871670335-660e05ae7406?auto=format&fit=crop&w=1600&q=85');background-size:cover;background-position:center right}
+
+/* Refined photographic Reklāmas banner */
+.sj-ads-heading{
+ background-image:linear-gradient(90deg,rgba(25,21,19,.52) 0%,rgba(25,21,19,.24) 48%,rgba(25,21,19,.04) 100%),url('https://images.unsplash.com/photo-1781871670335-660e05ae7406?auto=format&fit=crop&w=1600&q=85')!important;
+ background-size:cover,135% auto!important;background-position:center,right center!important;background-repeat:no-repeat!important;
+}
+@media(max-width:650px){.sj-ads-heading{background-image:linear-gradient(90deg,rgba(25,21,19,.72),rgba(25,21,19,.28)),url('https://images.unsplash.com/photo-1781871670335-660e05ae7406?auto=format&fit=crop&w=1600&q=85')!important;background-size:cover,160% auto!important;background-position:center,right center!important}}
