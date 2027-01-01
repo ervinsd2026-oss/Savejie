@@ -173,7 +173,7 @@ const EZ_ENTRY_PHOTOS={
  sapni:{
   'Ūdens':commonsImage('Ocean Waves.jpg'),
   'Lidošana':commonsImage('Bird Flying.jpg'),
-  'Krišana':'https://dreamsq.org/wp-content/uploads/2025/12/Falling-from-a-Cliff.webp',
+  'Krišana':'https://images.pexels.com/photos/9395926/pexels-photo-9395926.jpeg?auto=compress&cs=tinysrgb&w=900',
   'Zobi':commonsImage('Human teeth.png'),
   'Māja':'https://www.sr-architects.com/images/works/tennyson2-min.jpg',
   'Čūska':commonsImage('Coiled Rattlesnake.jpg'),
