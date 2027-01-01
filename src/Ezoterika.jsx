@@ -133,14 +133,14 @@ const DREAMS=[
 ];
 const numberMeanings=[['1','Sākums, iniciatīva un neatkarība.'],['2','Sadarbība, līdzsvars un attiecības.'],['3','Radošums, izpausme un komunikācija.'],['4','Struktūra, stabilitāte un pamati.'],['5','Pārmaiņas, brīvība un pielāgošanās.'],['6','Rūpes, atbildība un harmonija.'],['7','Pārdomas, izpēte un iekšējā gudrība.'],['8','Mērķi, organizētība un materiālā pasaule.'],['9','Noslēgums, līdzjūtība un pieredzes apkopošana.'],['11','Dažās sistēmās uzskatīts par meistarskaitli; intuīcija un iedvesma.'],['22','Meistarskaitlis, ko saista ar lielu ideju īstenošanu.'],['33','Meistarskaitlis, ko saista ar līdzjūtību un kalpošanu.']];
 const EZ_SECTION_PHOTOS=[
-'https://images.pexels.com/photos/31901278/pexels-photo-31901278.jpeg?auto=compress&cs=tinysrgb&w=1200',
-'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1200&q=85',
+'https://images.pexels.com/photos/8219802/pexels-photo-8219802.png?auto=compress&cs=tinysrgb&w=1200',
+'https://images.unsplash.com/photo-1729335511904-9b8690184935?auto=format&fit=crop&w=1200&q=85',
 commonsImage('Amethyst (GeoDIL number - 2522).jpg'),
-'https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1200&q=85',
-'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=85',
-'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=85',
-'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=85',
-'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85'
+'https://images.pexels.com/photos/7054419/pexels-photo-7054419.jpeg?auto=compress&cs=tinysrgb&w=1200',
+'https://images.unsplash.com/photo-1548391350-968f58dedaed?auto=format&fit=crop&w=1200&q=85',
+'https://images.pexels.com/photos/3822625/pexels-photo-3822625.jpeg?auto=compress&cs=tinysrgb&w=1200',
+'https://images.pexels.com/photos/8263058/pexels-photo-8263058.jpeg?auto=compress&cs=tinysrgb&w=1200',
+'https://images.pexels.com/photos/6739035/pexels-photo-6739035.jpeg?auto=compress&cs=tinysrgb&w=1200'
 ];
 const sections=[['taro','Taro kārtis','🃏','78 kāršu simbolu un interpretāciju ceļvedis'],['astro','Astroloģija','♌','Zodiaka zīmes, elementi un planētas'],['kristali','Kristāli','💎','Minerāli, to īpašības un kopšana'],['numerologija','Numeroloģija','🔢','Skaitļu simbolika un aprēķini'],['meness','Mēness pasaule','🌙','Mēness fāzes un to tradīcijas'],['cakras','Čakras','🪷','Septiņi enerģijas centri austrumu tradīcijās'],['sapni','Sapņu vārdnīca','💭','Biežākie sapņu tēli un iespējamās nozīmes'],['runas','Rūnas','ᚠ','Vecākā Futhark 24 rūnu ceļvedis']];
 
@@ -159,7 +159,7 @@ export default function Ezoterika(){
   {section==='home'?<><div className="ez-intro"><div><span className="ez-eyebrow">ATKLĀJ SAVU NĀKAMO TĒMU</span><h2>Viena pasaule. Daudz noslēpumu.</h2><p>Izvēlies nodaļu un iepazīsti tās vēsturi, simbolus, tradīcijas un interpretācijas.</p></div><div className="ez-count"><b>8</b><span>tematiskas nodaļas</span></div></div><div className="ez-recipes-layout">
    <div className="ez-recipes-hero">
     <div className="ez-recipes-hero-copy"><span className="ez-eyebrow">ATKLĀJ SAVU NĀKAMO TĒMU</span><h2>Viena pasaule. <em>Daudz noslēpumu.</em></h2><p>Izvēlies sev interesējošo nodaļu un iepazīsti simbolus, senās tradīcijas, dabas ritmus un dažādus pasaules skaidrojumus.</p><div className="ez-recipes-hero-stats"><span><Sparkles size={15}/> 8 tematiskas nodaļas</span><span><BookOpen size={15}/> Zināšanām un pašizziņai</span></div></div>
-    <div className="ez-recipes-hero-photo"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=85" alt="Mistiska dabas ainava ar akmeņiem un miglu" loading="eager"/></div>
+    <div className="ez-recipes-hero-photo"><img src="https://images.pexels.com/photos/6014324/pexels-photo-6014324.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="Mistiska dabas ainava ar akmeņiem un miglu" loading="eager"/></div>
    </div>
    <div className="ez-recipes-section-head"><div><span className="ez-eyebrow">IZVĒLIES NODAĻU</span><h2>Ezotērikas sadaļas</h2></div><small>8 tematiskas kolekcijas</small></div>
    <div className="ez-recipes-grid">{sections.map(([id,name,icon,desc],i)=><button type="button" key={id} className="ez-recipes-card" onClick={()=>openSection(id)}><span className="ez-recipes-card-photo"><img src={EZ_SECTION_PHOTOS[i]} alt={name} loading="lazy"/><i>{icon}</i></span><span className="ez-recipes-card-copy"><small>EZOTĒRIKAS CEĻVEDIS · {String(i+1).padStart(2,'0')}</small><b>{name}</b><span>{desc}</span><em>Atvērt sadaļu <ChevronRight size={15}/></em></span></button>)}</div></div><aside className="ez-disclaimer"><Info size={17}/><p>Šis ir izglītojošs un kultūrvēsturisks saturs. Ezotēriskās interpretācijas ir tradīciju un ticējumu daļa, nevis zinātniski pierādītas prognozes vai medicīniski, finanšu vai citi profesionāli padomi.</p></aside></>:<><div className="ez-subnav"><button type="button" onClick={()=>openSection('home')}>‹ Visas nodaļas</button><span>/</span><b>{pageTitle}</b></div>
