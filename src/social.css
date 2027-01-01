@@ -4895,3 +4895,36 @@ html,body,.sj-app{
   .sj-app .sj-quick-post-actions .sj-quick-attach,
   .sj-app .sj-quick-post-actions>button[type=submit]{min-height:29px!important;padding:5px 8px!important}
 }
+
+
+/* A further small size reduction for the same controls. */
+.sj-app .sj-add-story{padding:6px 8px!important;font-size:9.5px!important;gap:4px!important}
+.sj-app .sj-add-story svg{width:13px!important;height:13px!important}
+.sj-app .sj-attach-button{padding:5px 8px!important;font-size:9.5px!important;gap:5px!important}
+.sj-app .sj-attach-button svg{width:13px!important;height:13px!important}
+.sj-app .sj-compose-bottom button{padding:7px 9px!important;font-size:9.5px!important;gap:5px!important}
+.sj-app .sj-compose-bottom button svg{width:13px!important;height:13px!important}
+.sj-app .sj-message-composer .sj-message-attach{
+  width:36px!important;min-width:36px!important;height:36px!important;
+  flex:0 0 36px!important;
+}
+.sj-app .sj-message-composer .sj-message-attach svg{width:15px!important;height:15px!important}
+.sj-app .sj-message-composer>button[type=submit]{
+  width:33px!important;min-width:33px!important;height:33px!important;
+}
+.sj-app .sj-message-composer>button[type=submit] svg{width:14px!important;height:14px!important}
+.sj-app .sj-right-report>p{font-size:9.5px!important;line-height:1.45!important}
+.sj-app .sj-report-form input,.sj-app .sj-report-form textarea{
+  padding:7px!important;font-size:10.5px!important;
+}
+.sj-app .sj-report-form textarea{min-height:70px!important}
+.sj-app .sj-report-form button{padding:6px 9px!important;font-size:9.5px!important}
+.sj-app .sj-report-form button svg{width:12px!important;height:12px!important}
+.sj-app .sj-quick-post-actions .sj-quick-attach,
+.sj-app .sj-quick-post-actions>button[type=submit]{
+  min-height:27px!important;padding:5px 7px!important;font-size:9.5px!important;
+}
+@media(max-width:700px){
+  .sj-app .sj-message-composer .sj-message-attach{width:34px!important;min-width:34px!important;height:34px!important;flex-basis:34px!important}
+  .sj-app .sj-message-composer>button[type=submit]{width:32px!important;min-width:32px!important;height:32px!important}
+}
