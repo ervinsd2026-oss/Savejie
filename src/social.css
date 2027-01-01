@@ -1306,7 +1306,7 @@
 .sj-welcome-photo-top{left:2%;top:0;width:30%;height:42%;transform:rotate(-8deg);animation-delay:-1.3s;}
 .sj-welcome-photo-side{right:1%;top:7%;width:34%;height:47%;transform:rotate(6deg);animation-delay:-2.2s;}
 .sj-welcome-photo-bottom{right:7%;bottom:0;width:35%;height:48%;transform:rotate(4deg);animation-delay:-3.1s;}
- .sj-welcome-people-note{position:absolute;z-index:4;right:4%;bottom:0;padding:4px 8px;border:1px solid #d5a35b66;border-radius:20px;background:#171416e8;color:#f5d49a;font-size:8px;line-height:1.2;letter-spacing:.2px;box-shadow:0 5px 16px #0008;}
+ .sj-welcome-people-note{position:absolute;z-index:4;right:4%;bottom:0;padding:3px 7px;border:1px solid #d5a35b66;border-radius:20px;background:#171416e8;color:#f5d49a;font-size:7px;line-height:1.2;letter-spacing:.15px;box-shadow:0 5px 16px #0008;}
 @keyframes sjWelcomeFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
 .sj-story-comment-compose{position:relative;}
 .sj-story-comment-compose input{padding-right:8px;}
