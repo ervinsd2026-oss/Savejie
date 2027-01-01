@@ -147,7 +147,7 @@ commonsImage('Amethyst (GeoDIL number - 2522).jpg'),
 // Real photographic thumbnails for the individual entries inside each Ezoterika section.
 const EZ_ENTRY_PHOTOS={
  astro:{
-  'Auns':'https://fotografias-2.larazon.es/clipping/cmsimages01/2024/05/29/8B6F1520-EE6F-40E3-8D70-23D5E884EB24/carnero-animal-signo-zodiaco-aries_58.jpg?crop=1280%2C726%2Cx0%2Cy63&format=webply&height=567&optimize=high&width=1000',
+  'Auns':commonsImage('A Ram.jpg'),
   'Vērsis':commonsImage('Bos taurus taurus face close.jpg'),
   'Dvīņi':'https://images.pexels.com/photos/37844103/pexels-photo-37844103.jpeg?auto=compress&cs=tinysrgb&w=900',
   'Vēzis':commonsImage('The Crab.jpg'),
@@ -155,9 +155,9 @@ const EZ_ENTRY_PHOTOS={
   'Jaunava':commonsImage('Woman holding a book in a floral dress stands in a wheat field during evening time.jpg'),
   'Svari':commonsImage('Balance scales cum weights.jpg'),
   'Skorpions':commonsImage('Common scorpion.jpg'),
-  'Strēlnieks':'https://img.mako.co.il/2022/05/19/shutterstock_1683169555_re_autoOrient_w.jpg',
+  'Strēlnieks':commonsImage('SagittariusCC.jpg'),
   'Mežāzis':commonsImage('Iberian.ibex.jpg'),
-  'Ūdensvīrs':'https://img.etimg.com/thumb/width-1200%2Cheight-900%2Cimgsize-142336%2Cresizemode-75%2Cmsid-129798270/astrology/horoscope/aquarius-april-2026-horoscope-monthly-predictions-financial-growth-career-progress-communication-boost.jpg',
+  'Ūdensvīrs':commonsImage('AquariusCC.jpg'),
   'Zivis':'https://images.unsplash.com/photo-1544288067-3467bd7e89a7?auto=format&fit=crop&w=900&q=85'
  },
  meness:[
@@ -171,14 +171,14 @@ const EZ_ENTRY_PHOTOS={
   'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=85'
  ],
  sapni:{
-  'Ūdens':'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=700&q=85',
+  'Ūdens':commonsImage('Ocean Waves.jpg'),
   'Lidošana':commonsImage('Bird Flying.jpg'),
   'Krišana':'https://dreamsq.org/wp-content/uploads/2025/12/Falling-from-a-Cliff.webp',
-  'Zobi':'https://cdn.shopify.com/s/files/1/0973/4753/5157/files/Untitled_design_9a051483-03dd-42ce-9ed8-1c4696f9c619.png',
+  'Zobi':commonsImage('Human teeth.png'),
   'Māja':'https://www.sr-architects.com/images/works/tennyson2-min.jpg',
-  'Čūska':'https://images.unsplash.com/photo-1753583795974-a148b8a56655?auto=format&fit=crop&w=700&q=85',
-  'Ceļš':'https://www.zf.com/master/media/corporate/m_zf_com/sustainability/sustainability_overview/Parallax_Sustainability_MobileStage45.webp',
-  'Mežs':'https://images.unsplash.com/photo-1441974231531-c6227db76e6b?auto=format&fit=crop&w=700&q=85',
+  'Čūska':commonsImage('Coiled Rattlesnake.jpg'),
+  'Ceļš':commonsImage('Winding road.jpg'),
+  'Mežs':commonsImage('Forest Image.jpg'),
   'Lietus':'https://images.unsplash.com/photo-1514277264166-8dc31e12b509?auto=format&fit=crop&w=700&q=85',
   'Durvis':commonsImage('Old wooden door.jpg'),
   'Kaķis':commonsImage('Domestic cat portrait.jpg'),
@@ -190,7 +190,7 @@ const EZ_ENTRY_PHOTOS={
   'Kāpnes':commonsImage('Stairs steps.jpg'),
   'Uguns':commonsImage('Fire.jpg'),
   'Nāve':'https://lirp.cdn-website.com/493b5755/dms3rep/multi/opt/871507b5-df09-44e7-ba51-c3d4ea607cab-1920w.jpg',
-  'Pazaudēties':'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=85'
+  'Pazaudēties':commonsImage('Windingroad.jpg')
  }
 };
 const EZ_FEATURE_PHOTOS={
