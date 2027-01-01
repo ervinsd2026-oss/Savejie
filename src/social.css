@@ -4808,3 +4808,12 @@ html,body,.sj-app{
 .ez-recipes-card-copy>em{display:flex;align-items:center;justify-content:space-between;margin-top:5px;padding-top:10px;border-top:1px solid #3a302a;color:#e8b66d;font-size:11px;font-style:normal;font-weight:750}
 @media(max-width:900px){.ez-recipes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ez-recipes-hero{grid-template-columns:1fr .8fr}}
 @media(max-width:600px){.ez-recipes-layout{gap:19px}.ez-recipes-hero{grid-template-columns:1fr;min-height:0}.ez-recipes-hero-copy{padding:24px 20px 20px}.ez-recipes-hero-copy h2{font-size:32px}.ez-recipes-hero-photo{min-height:165px}.ez-recipes-hero-photo:after{background:linear-gradient(0deg,#211c1c22,transparent)}.ez-recipes-hero-stats{gap:10px}.ez-recipes-hero-stats span{font-size:9px}.ez-recipes-grid{grid-template-columns:1fr;gap:13px}.ez-recipes-card-photo{height:205px}.ez-recipes-section-head h2{font-size:19px}}
+
+/* Real mineral specimen photography in the Ezoterika crystal catalogue. */
+.ez-page .ez-crystal-card{overflow:hidden;padding:0}
+.ez-page .ez-crystal-photo{height:190px;overflow:hidden;background:#171516;border-bottom:1px solid #4a3828}
+.ez-page .ez-crystal-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.ez-page .ez-crystal-label{padding:15px 17px 0}
+.ez-page .ez-crystal-card>p{margin-left:17px;margin-right:17px}
+.ez-page .ez-crystal-card>p.ez-tip{margin-bottom:17px}
+@media(max-width:700px){.ez-page .ez-crystal-photo{height:170px}}
