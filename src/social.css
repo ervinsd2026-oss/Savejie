@@ -4951,3 +4951,17 @@ html,body,.sj-app{
 .sj-app .sj-report-form input::placeholder{
   font-size:12px!important;
 }
+
+
+/* Writing guidance stays compact (12px), while actual user-entered text is
+   comfortably readable (minimum 15px) across Savējie writing fields. */
+.sj-app :is(input,textarea,select),
+.sj-app [contenteditable="true"],
+.sj-app .sj-rich-draft{
+  font-size:15px!important;
+}
+.sj-app :is(input,textarea,select)::placeholder,
+.sj-app [contenteditable="true"]:empty::before,
+.sj-app .sj-rich-draft:empty:before{
+  font-size:12px!important;
+}
